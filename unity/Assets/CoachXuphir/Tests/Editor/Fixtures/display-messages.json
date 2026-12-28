@@ -1,0 +1,283 @@
+{
+  "generatedBy": "packages/server/scripts/display-fixture.ts",
+  "messages": [
+    {
+      "type": "session.start",
+      "sessionId": "fixture-session"
+    },
+    {
+      "type": "queue.update",
+      "length": 0,
+      "top": []
+    },
+    {
+      "type": "leaderboard.update",
+      "top3": []
+    },
+    {
+      "type": "energy.update",
+      "percent": 0
+    },
+    {
+      "type": "turn.start",
+      "turnId": 1,
+      "split": false,
+      "durationMs": 30000,
+      "players": [
+        {
+          "slot": 0,
+          "userId": "uid-budi",
+          "name": "Pemain budi",
+          "avatarUrl": "https://example.invalid/budi.jpg",
+          "role": "jungle",
+          "requestedRole": "jungle",
+          "lane": 0,
+          "introLineId": "intro.jungle.14"
+        }
+      ]
+    },
+    {
+      "type": "card.reveal",
+      "turnId": 1,
+      "cards": [
+        {
+          "slot": 0,
+          "userId": "uid-budi",
+          "role": "jungle",
+          "stats": {
+            "mekanik": 46,
+            "makro": 30,
+            "rotasi": 35,
+            "teamfight": 41,
+            "mental": 30,
+            "heropool": 35
+          },
+          "ovr": 37,
+          "tier": "darksystem",
+          "signature": {
+            "stat": "mekanik",
+            "value": 46,
+            "label": "Mekanik 46"
+          },
+          "boosted": false,
+          "giftBoost": 0,
+          "eventBoost": 0,
+          "statLineId": "stat.low.makro.04"
+        }
+      ]
+    },
+    {
+      "type": "turn.result",
+      "turnId": 1,
+      "results": [
+        {
+          "slot": 0,
+          "userId": "uid-budi",
+          "outcome": "poke",
+          "team": null,
+          "contenders": [],
+          "text": "Poke nih dasar Dark System",
+          "targetTeam": "epos",
+          "targetRejected": true,
+          "reactLineId": "react.darksystem.05",
+          "teamLineId": null,
+          "rejectLineId": "team.epos.reject.03",
+          "rivalLineId": null
+        }
+      ]
+    },
+    {
+      "type": "fx.gift",
+      "name": "Pemain sari",
+      "coins": 5,
+      "size": "small"
+    },
+    {
+      "type": "coach.say",
+      "lineId": "gift.small.01",
+      "reason": "gift"
+    },
+    {
+      "type": "turn.skip",
+      "turnId": 9
+    },
+    {
+      "type": "event.start",
+      "name": "happyhour",
+      "durationMs": 180000,
+      "lineId": "event.happyhour.start.02"
+    },
+    {
+      "type": "event.end",
+      "name": "double",
+      "lineId": "event.double.end.02"
+    },
+    {
+      "type": "legend.add",
+      "legend": {
+        "userId": "uid-calon16",
+        "name": "Pemain calon16",
+        "avatarUrl": null,
+        "role": "mid",
+        "stats": {
+          "mekanik": 96,
+          "makro": 99,
+          "rotasi": 99,
+          "teamfight": 99,
+          "mental": 84,
+          "heropool": 96
+        },
+        "ovr": 97,
+        "team": "onik",
+        "sessionId": "fixture-session",
+        "createdAt": 1767226436200,
+        "id": 1
+      }
+    },
+    {
+      "type": "session.end",
+      "sessionId": "fixture-session"
+    },
+    {
+      "type": "queue.update",
+      "length": 2,
+      "top": [
+        {
+          "id": "q11",
+          "userId": "uid-kiri",
+          "name": "Pemain kiri",
+          "role": "exp",
+          "team": null,
+          "lane": 0
+        },
+        {
+          "id": "q12",
+          "userId": "uid-kanan",
+          "name": "Pemain kanan",
+          "role": "roam",
+          "team": null,
+          "lane": 0
+        }
+      ]
+    },
+    {
+      "type": "leaderboard.update",
+      "top3": [
+        {
+          "userId": "uid-budi",
+          "name": "Pemain budi",
+          "role": "jungle",
+          "ovr": 37,
+          "tier": "darksystem"
+        }
+      ]
+    },
+    {
+      "type": "event.start",
+      "name": "double",
+      "durationMs": 120000,
+      "lineId": "event.double.start.02"
+    },
+    {
+      "type": "event.start",
+      "name": "musimbaru",
+      "durationMs": null,
+      "lineId": "event.musimbaru.start.01"
+    },
+    {
+      "type": "event.end",
+      "name": "happyhour",
+      "lineId": "event.happyhour.end.02"
+    },
+    {
+      "type": "turn.start",
+      "turnId": 11,
+      "split": true,
+      "durationMs": 30000,
+      "players": [
+        {
+          "slot": 0,
+          "userId": "uid-kiri",
+          "name": "Pemain kiri",
+          "role": "exp",
+          "requestedRole": "exp",
+          "lane": 0,
+          "introLineId": "intro.exp.06"
+        },
+        {
+          "slot": 1,
+          "userId": "uid-kanan",
+          "name": "Pemain kanan",
+          "role": "roam",
+          "requestedRole": "roam",
+          "lane": 0,
+          "introLineId": "intro.roam.05"
+        }
+      ]
+    },
+    {
+      "type": "card.reveal",
+      "turnId": 28,
+      "cards": [
+        {
+          "slot": 0,
+          "userId": "uid-calon16",
+          "role": "mid",
+          "stats": {
+            "mekanik": 96,
+            "makro": 99,
+            "rotasi": 99,
+            "teamfight": 99,
+            "mental": 84,
+            "heropool": 96
+          },
+          "ovr": 97,
+          "tier": "legend",
+          "signature": {
+            "stat": "makro",
+            "value": 99,
+            "label": "Makro 99"
+          },
+          "boosted": false,
+          "giftBoost": 0,
+          "eventBoost": 0,
+          "statLineId": "stat.high.makro.02"
+        }
+      ]
+    },
+    {
+      "type": "turn.result",
+      "turnId": 28,
+      "results": [
+        {
+          "slot": 0,
+          "userId": "uid-calon16",
+          "outcome": "bidding",
+          "team": "onik",
+          "contenders": [
+            "dewi",
+            "likuid",
+            "onik"
+          ],
+          "text": "BIDDING WAR! ONIK menang",
+          "targetTeam": null,
+          "targetRejected": false,
+          "reactLineId": "react.legend.13",
+          "teamLineId": "team.onik.01",
+          "rejectLineId": null,
+          "rivalLineId": null
+        }
+      ]
+    },
+    {
+      "type": "coach.say",
+      "lineId": "idle.03",
+      "reason": "idle"
+    },
+    {
+      "type": "coach.say",
+      "lineId": "limit.04",
+      "reason": "limit"
+    }
+  ]
+}

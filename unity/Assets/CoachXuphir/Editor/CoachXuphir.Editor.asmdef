@@ -1,0 +1,19 @@
+{
+    "name": "CoachXuphir.Editor",
+    "rootNamespace": "CoachXuphir.EditorTools",
+    "references": [
+        "CoachXuphir.Core",
+        "CoachXuphir.Runtime"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

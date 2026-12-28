@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../Unity.props" />
+  <!-- Hanya cek kompilasi test model (Assets/CoachXuphir/Tests/Model); test ini dijalankan di Unity Test Runner. -->
+  <PropertyGroup>
+    <AssemblyName>CoachXuphir.Tests.Model</AssemblyName>
+    <DefineConstants>$(UnityDefines);UNITY_EDITOR;UNITY_EDITOR_WIN;UNITY_INCLUDE_TESTS</DefineConstants>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(ProjectAssets)CoachXuphir\Tests\Model\**\*.cs" />
+    <Reference Include="$(UnityManaged)\UnityEngine\UnityEditor.*Module.dll" Private="false" />
+    <Reference Include="nunit.framework">
+      <HintPath>$(UnityPackages)\com.unity.ext.nunit\net472\unity-custom\nunit.framework.dll</HintPath>
+    </Reference>
+    <ProjectReference Include="../Editor/Editor.csproj" />
+    <ProjectReference Include="../Runtime/Runtime.csproj" />
+    <ProjectReference Include="../Core/Core.csproj" />
+  </ItemGroup>
+</Project>

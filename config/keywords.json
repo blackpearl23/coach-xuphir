@@ -1,0 +1,10 @@
+{
+  "roles": {
+    "jungle": ["jungle", "jg"],
+    "roam": ["roam", "roamer"],
+    "gold": ["gold", "mm"],
+    "exp": ["exp", "explane"],
+    "mid": ["mid", "midlane"]
+  },
+  "scout": ["all", "scout"]
+}

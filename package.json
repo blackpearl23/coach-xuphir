@@ -1,0 +1,23 @@
+{
+  "name": "coach-xuphir",
+  "private": true,
+  "version": "0.1.0",
+  "workspaces": [
+    "packages/shared",
+    "packages/server",
+    "packages/panel"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w @xuphir/server",
+    "dev:panel": "npm run dev -w @xuphir/panel",
+    "build:panel": "npm run build -w @xuphir/panel",
+    "start": "npm run start -w @xuphir/server",
+    "test": "npm test -w @xuphir/server",
+    "typecheck": "npm run typecheck -w @xuphir/server && npm run typecheck -w @xuphir/panel",
+    "sim:1h": "npm run sim:1h -w @xuphir/server",
+    "unity:test": "dotnet run --project unity/Tools~/Check/Tests",
+    "unity:check": "dotnet build unity/Tools~/Check/ModelTests/ModelTests.csproj -nologo -v q && dotnet build unity/Tools~/Check/ModelTests/PlayModeTests.csproj -nologo -v q && npm run unity:test",
+    "unity:headless": "dotnet run --project unity/Tools~/HeadlessDisplay --",
+    "fixture:display": "npm run fixture:display -w @xuphir/server"
+  }
+}

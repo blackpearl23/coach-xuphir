@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../Unity.props" />
+  <PropertyGroup>
+    <AssemblyName>CoachXuphir.Runtime</AssemblyName>
+    <DefineConstants>$(UnityDefines)</DefineConstants>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(ProjectAssets)CoachXuphir\Runtime\**\*.cs" />
+    <ProjectReference Include="../Core/Core.csproj" />
+    <ProjectReference Include="../UGUI/UGUI.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,113 @@
+{
+  "_note": "Tim fiktif (parodi). Nama, warna, dan logo bisa diganti di sini tanpa mengubah kode. Warna dipilih supaya tidak meniru warna tim asli. tierWeights = bobot undian per tier; minTierForTarget = tier minimal agar tim incaran mau mendraft; bonuses = pengali bobot.",
+  "teams": [
+    {
+      "id": "epos",
+      "name": "EPOS",
+      "keyword": "epos",
+      "identity": "Tim veteran, sudah pernah juara EmWan tapi sekarang karatan",
+      "color": "#B87333",
+      "logo": null,
+      "rival": "ppq",
+      "minTierForTarget": "pro",
+      "tierWeights": { "prospect": 1, "rising": 1, "pro": 3, "mpl": 3, "legend": 2 },
+      "bonuses": []
+    },
+    {
+      "id": "ppq",
+      "name": "PPQ",
+      "keyword": "ppq",
+      "identity": "Tim money milking, juaranya lokal doang, tapi pemainnya auto cuan dari streaming",
+      "color": "#2E7D32",
+      "logo": null,
+      "rival": "epos",
+      "minTierForTarget": "rising",
+      "tierWeights": { "prospect": 1, "rising": 2, "pro": 2, "mpl": 2, "legend": 2 },
+      "bonuses": [{ "type": "gifter", "multiplier": 3 }]
+    },
+    {
+      "id": "onik",
+      "name": "ONIK",
+      "keyword": "onik",
+      "identity": "Dinasti juara tapi digendong pemain PH; fansnya cewek-cewek pecinta seblak",
+      "color": "#C2185B",
+      "logo": null,
+      "rival": "alterboge",
+      "minTierForTarget": "legend",
+      "tierWeights": { "prospect": 1, "rising": 0, "pro": 0, "mpl": 0, "legend": 4 },
+      "bonuses": []
+    },
+    {
+      "id": "napi",
+      "name": "NAPI",
+      "keyword": "napi",
+      "identity": "Newcomer yang mendadak jago banget",
+      "color": "#8D6E63",
+      "logo": null,
+      "rival": "begitron",
+      "minTierForTarget": "rising",
+      "tierWeights": { "prospect": 1, "rising": 3, "pro": 3, "mpl": 1, "legend": 1 },
+      "bonuses": []
+    },
+    {
+      "id": "begitron",
+      "name": "BEGITRON",
+      "keyword": "begitron",
+      "identity": "Tim berbasis data, semua keputusan pakai statistik",
+      "color": "#00ACC1",
+      "logo": null,
+      "rival": "napi",
+      "minTierForTarget": "rising",
+      "tierWeights": { "prospect": 1, "rising": 2, "pro": 2, "mpl": 2, "legend": 2 },
+      "bonuses": [{ "type": "statHigh", "stats": ["makro", "rotasi"], "threshold": 85, "multiplier": 3 }]
+    },
+    {
+      "id": "dewi",
+      "name": "DEWI",
+      "keyword": "dewi",
+      "identity": "Tim mewah dengan GH glamor, tapi tidak pernah menang",
+      "color": "#B39DDB",
+      "logo": null,
+      "rival": "gikpam",
+      "minTierForTarget": "mpl",
+      "tierWeights": { "prospect": 0.5, "rising": 0.5, "pro": 1, "mpl": 3, "legend": 3 },
+      "bonuses": []
+    },
+    {
+      "id": "gikpam",
+      "name": "GIKPAM",
+      "keyword": "gikpam",
+      "identity": "Tim pelengkap, tapi penuh bakat muda",
+      "color": "#AED581",
+      "logo": null,
+      "rival": "dewi",
+      "minTierForTarget": "prospect",
+      "tierWeights": { "prospect": 3, "rising": 3, "pro": 1, "mpl": 0.5, "legend": 0.5 },
+      "bonuses": []
+    },
+    {
+      "id": "alterboge",
+      "name": "ALTERBOGE",
+      "keyword": "alterboge",
+      "identity": "Tim kekeluargaan, jago tapi blundernya sering kumat",
+      "color": "#FF8A65",
+      "logo": null,
+      "rival": "onik",
+      "minTierForTarget": "rising",
+      "tierWeights": { "prospect": 1, "rising": 2, "pro": 1, "mpl": 1, "legend": 1 },
+      "bonuses": [{ "type": "statHigh", "stats": ["mental"], "threshold": 80, "multiplier": 3, "tiers": ["rising"] }]
+    },
+    {
+      "id": "likuid",
+      "name": "LIKUID",
+      "keyword": "likuid",
+      "identity": "Tim eksperimen, suka draft yang aneh-aneh",
+      "color": "#9E9D24",
+      "logo": null,
+      "rival": "begitron",
+      "minTierForTarget": "prospect",
+      "tierWeights": { "prospect": 1, "rising": 1, "pro": 1, "mpl": 1, "legend": 1 },
+      "bonuses": [{ "type": "scoutRole", "multiplier": 3 }]
+    }
+  ]
+}

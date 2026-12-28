@@ -1,0 +1,39 @@
+COACH XUPHIR - MODEL BLOCKY
+===========================
+
+ISI
+- coach_xuphir.glb        : model siap Unity (540 segitiga, tinggi 1,89 m, depan = +Z)
+- coach_xuphir.bbmodel    : file yang sama untuk diedit di Blockbench (File > Open)
+- coach_atlas.png         : tekstur warna (32x32) + wajah normal
+- faces/face_*.png        : 6 ekspresi wajah, 20x20 px
+                            normal, bicara, kaget, senang, kecewa, marah
+- preview.png             : render cek (depan, 3/4, kaget, kecewa, belakang)
+
+TULANG (transform hierarchy, bukan skinned mesh)
+root
+ ├ body
+ │  ├ head
+ │  ├ arm_upper_L ─ arm_lower_L
+ │  └ arm_upper_R ─ arm_lower_R
+ ├ leg_L
+ └ leg_R
+Pivot tiap tulang ada di sendinya (bahu, siku, leher, pinggul).
+Animasi = memutar transform tulang (localRotation). Tidak perlu Mixamo.
+_L = kiri karakter (sumbu +X).
+
+MASUK KE UNITY
+1. Package Manager > Add package by name: com.unity.cloud.gltfast
+2. Taruh coach_xuphir.glb dan folder faces/ di unity/Assets/Characters/
+3. Di setiap tekstur wajah: Filter Mode = Point (no filter), Compression = None,
+   supaya pixel art tetap tajam.
+4. Wajah memakai material terpisah bernama "CoachFace".
+   Ganti ekspresi = ganti texture material itu ke salah satu face_*.png.
+   Lip flap = bolak-balik face_normal <-> face_bicara mengikuti volume suara.
+
+PROMPT UNTUK CLAUDE CODE
+"Ganti placeholder Coach (kapsul biru) dengan unity/Assets/Characters/coach_xuphir.glb.
+Baca unity/Assets/Characters/BACA-DULU.txt. Buat CoachAnimator.cs: animasi procedural
+dengan memutar tulang (idle napas, bicara, kaget, tepuk tangan, geleng, facepalm,
+menunjuk, heboh berdiri, duduk santai) + FaceController.cs yang mengganti texture
+material CoachFace sesuai ekspresi dan lip flap dari amplitudo AudioSource.
+Hubungkan ke event turn.start, card.reveal, turn.result sesuai tier."

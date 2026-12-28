@@ -1,0 +1,88 @@
+# Coach Xuphir — konfigurasi Game Server.
+# Semua angka gameplay yang bisa diatur ada di sini. Teks ada di lines.json,
+# tim di teams.json, gift di gifts.json, keyword di keywords.json.
+
+server:
+  host: 0.0.0.0        # 0.0.0.0 supaya panel bisa dibuka dari HP di jaringan yang sama
+  port: 7420
+  dbPath: data/coach.db   # relatif terhadap root repo
+  audioBase: assets       # path audio di lines.json relatif terhadap folder ini
+
+turn:
+  # Satu giliran scout. PRD awal 20 dtk; diperpanjang ke 30 dtk supaya kalimat Coach terpanjang
+  # (intro/tim 7,5 dtk) selesai sebelum adegan berikutnya. Semua titik diskalakan bila operator
+  # mengubah durasi giliran dari panel.
+  durationMs: 30000
+  introAtMs: 5500         # komentar Coach (Unity): setelah avatar masuk dan duduk
+  revealAtMs: 13500       # card.reveal dikirim
+  resultAtMs: 21000       # turn.result dikirim; sisa 9 dtk untuk reaksi + komentar tim + avatar keluar
+  doneTimeoutMs: 45000    # batas tunggu turn.done dari Unity, dihitung dari turn.start
+  idleMinMs: 20000        # idle filler saat antrian kosong: setiap 20–30 detik
+  idleMaxMs: 30000
+
+queue:
+  p0ExpiryMs: 1200000     # entri P0 kedaluwarsa setelah 20 menit
+  topN: 5                 # jumlah nama antrian yang tampil di layar
+
+card:
+  jitter: 0.06            # bonus acak per sesi, ±
+  statNoise: 8            # noise stat dari hash, ±
+  profileStrength: 0.8    # offset stat per poin persen bobot di atas/bawah rata-rata
+  statMin: 30
+  statMax: 99
+  highStatLine: 90        # stat >= ini memicu stat.high.<stat>
+  lowStatLine: 40         # stat <= ini memicu stat.low.<stat>
+  # Peluang dasar dan rentang OVR. Urutan harus dari terendah ke tertinggi; total peluang = 1.
+  tiers:
+    - { id: darksystem, label: Dark System, chance: 0.05, ovrMin: 30, ovrMax: 39 }
+    - { id: rookie,     label: Rookie,      chance: 0.20, ovrMin: 40, ovrMax: 59 }
+    - { id: prospect,   label: Prospect,    chance: 0.27, ovrMin: 60, ovrMax: 69 }
+    - { id: rising,     label: Rising Star, chance: 0.22, ovrMin: 70, ovrMax: 79 }
+    - { id: pro,        label: Pro,         chance: 0.15, ovrMin: 80, ovrMax: 87 }
+    - { id: mpl,        label: MPL Ready,   chance: 0.08, ovrMin: 88, ovrMax: 94 }
+    - { id: legend,     label: Legend,      chance: 0.03, ovrMin: 95, ovrMax: 99 }
+  # Bobot OVR per role, dalam persen (total 100 per role).
+  weights:
+    jungle: { mekanik: 25, makro: 15, rotasi: 25, teamfight: 15, mental: 10, heropool: 10 }
+    roam:   { mekanik: 10, makro: 25, rotasi: 25, teamfight: 20, mental: 10, heropool: 10 }
+    gold:   { mekanik: 30, makro: 10, rotasi: 10, teamfight: 25, mental: 15, heropool: 10 }
+    exp:    { mekanik: 20, makro: 15, rotasi: 15, teamfight: 25, mental: 15, heropool: 10 }
+    mid:    { mekanik: 20, makro: 20, rotasi: 20, teamfight: 20, mental: 10, heropool: 10 }
+
+draft:
+  risingTrialChance: 0.5      # Rising Star: peluang trial tim utama (sisanya akademi)
+  legendTargetWinChance: 0.5  # tim incaran menang bidding war Legend
+  legendBiddersMin: 2
+  legendBiddersMax: 3
+  gifterCoins: 30             # PPQ: penonton dianggap "sering gift" bila total koin sesi >= ini
+  gifterLikes: 300            # ...atau total like sesi >= ini
+
+gift:
+  giftBoostEnabled: false     # WAJIB false saat peluncuran sampai aturan TikTok dicek
+  thanksMinIntervalMs: 6000   # jeda minimum antar ucapan terima kasih gift
+
+energy:
+  threshold: 2000             # like untuk memenuhi bar energi
+
+events:
+  happyhour: { durationMs: 180000, eventBoost: 0.03 }
+  ngamuk:    { durationMs: 180000 }
+  draftday:  { durationMs: 300000 }
+  double:    { durationMs: 120000 }
+  # musimbaru hanya manual dan tidak punya durasi.
+  energyPool: [happyhour, ngamuk, draftday, double]
+
+dialog:
+  allowSpicy: true            # kalimat "pedas" hanya saat Coach Ngamuk DAN toggle ini menyala
+  limitTauntChance: 0.35      # peluang Coach menyindir penonton yang slot rolenya habis
+  limitTauntPerUserMs: 120000 # paling sering sekali per 2 menit per penonton
+
+legend:
+  wallSize: 30                # jumlah kartu Legend terbaru di Wall of Legend
+
+moderation:
+  badwordsFile: badwords.txt  # relatif terhadap folder config
+  maskChar: "*"
+
+monitor:
+  recentEvents: 20

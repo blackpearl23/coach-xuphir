@@ -1,0 +1,14 @@
+# Satu kata per baris. Dicocokkan tanpa peduli huruf besar/kecil di nama tampilan,
+# lalu disamarkan. Baris yang diawali # diabaikan. Tambah sesuai kebutuhan moderasi.
+anjing
+bangsat
+babi
+kontol
+memek
+ngentot
+tolol
+goblok
+jancok
+asu
+bajingan
+kampret

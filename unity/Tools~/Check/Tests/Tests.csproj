@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../Unity.props" />
+  <!--
+    Menjalankan test EditMode (Assets/CoachXuphir/Tests/Editor) tanpa Unity:
+      dotnet run (dari folder ini)
+    Test yang sama dijalankan Unity Test Runner (Window > General > Test Runner > EditMode).
+  -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <NoUnityRefs>true</NoUnityRefs>
+    <AssemblyName>CoachXuphir.Tests.Runner</AssemblyName>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <RollForward>Major</RollForward>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(ProjectAssets)CoachXuphir\Core\**\*.cs" />
+    <Compile Include="$(ProjectAssets)CoachXuphir\Tests\Editor\**\*.cs" />
+    <Compile Include="Runner.cs" />
+    <Reference Include="nunit.framework">
+      <HintPath>$(UnityPackages)\com.unity.ext.nunit\net472\unity-custom\nunit.framework.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+</Project>

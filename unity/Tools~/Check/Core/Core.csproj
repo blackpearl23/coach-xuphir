@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../Unity.props" />
+  <!-- Sama dengan asmdef CoachXuphir.Core: tanpa referensi engine. -->
+  <PropertyGroup>
+    <NoUnityRefs>true</NoUnityRefs>
+    <AssemblyName>CoachXuphir.Core</AssemblyName>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(ProjectAssets)CoachXuphir\Core\**\*.cs" />
+  </ItemGroup>
+</Project>

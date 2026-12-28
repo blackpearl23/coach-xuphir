@@ -1,0 +1,17 @@
+{
+  "smallMinCoins": 1,
+  "bigMinCoins": 99,
+  "maxBoost": 0.05,
+  "boostTable": [
+    { "minCoins": 1, "boost": 0.01 },
+    { "minCoins": 10, "boost": 0.02 },
+    { "minCoins": 99, "boost": 0.03 },
+    { "minCoins": 299, "boost": 0.04 },
+    { "minCoins": 999, "boost": 0.05 }
+  ],
+  "fx": [
+    { "minCoins": 1, "size": "small" },
+    { "minCoins": 30, "size": "medium" },
+    { "minCoins": 99, "size": "big" }
+  ]
+}
