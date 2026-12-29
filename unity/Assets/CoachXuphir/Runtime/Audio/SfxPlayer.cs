@@ -25,6 +25,17 @@ namespace CoachXuphir
             if (Instance != null) Instance.Play(id, gain);
         }
 
+        /// <summary>
+        /// Putar dari sumber tertentu (mis. satu avatar): cooldown dihitung per <paramref name="sourceKey"/> bila entri
+        /// menandai cooldownPerSource, dan <paramref name="pan"/> −1..1 mengatur posisi stereo.
+        /// </summary>
+        public static bool TryPlayFrom(string id, int sourceKey, float gain = 1f, float pan = 0f) =>
+            Instance != null && Instance.PlayFrom(id, sourceKey, gain, pan);
+
+        /// <summary>Putar bila id ini tidak sedang berbunyi (pintu dipicu ulang sebelum selesai: suara tidak diulang).</summary>
+        public static bool TryPlayIfIdle(string id, float gain = 1f) =>
+            Instance != null && Instance.Playing(id) == 0 && Instance.Play(id, gain);
+
         public SfxLibrary library;
         public AudioMixerGroup group;
         /// <summary>Coach sedang bicara (untuk ducking dari kode bila mixer tidak men-duck).</summary>
@@ -37,9 +48,14 @@ namespace CoachXuphir
             public float Gain;
         }
 
+        private const int NoSource = int.MinValue;
+
         private readonly Dictionary<string, int> index = new Dictionary<string, int>(StringComparer.Ordinal);
         private SfxLibrary.Entry[] entries = Array.Empty<SfxLibrary.Entry>();
         private float[] lastPlay = Array.Empty<float>();
+        private int[] lastClip = Array.Empty<int>();
+        /// <summary>Cooldown per (entri, sumber): kunci = entri &lt;&lt; 32 | sumber. Kapasitas awal cukup, tidak tumbuh saat main.</summary>
+        private readonly Dictionary<long, float> lastPlayFrom = new Dictionary<long, float>(64);
         private AudioSource[] sources;
         private int[] sourceEntry;
         private float[] sourceStart;
@@ -61,7 +77,7 @@ namespace CoachXuphir
         public int SourceCount => sources != null ? sources.Length : 0;
         /// <summary>Setiap suara yang benar-benar diputar: (id, Time.time). Untuk uji sinkron; tanpa pendengar tidak ada biaya.</summary>
         public event Action<string, float> Played;
-                /// <summary>Id terakhir yang diputar (CoachTest, debug).</summary>
+        /// <summary>Id terakhir yang diputar (CoachTest, debug).</summary>
         public string LastId { get; private set; }
 
         private void Awake() => EnsureInit();
@@ -106,10 +122,13 @@ namespace CoachXuphir
             var n = list != null ? list.Count : 0;
             entries = new SfxLibrary.Entry[n];
             lastPlay = new float[n];
+            lastClip = new int[n];
+            lastPlayFrom.Clear();
             for (var i = 0; i < n; i++)
             {
                 entries[i] = list[i];
                 lastPlay[i] = -999f;
+                lastClip[i] = -1;
                 if (list[i] != null && !string.IsNullOrEmpty(list[i].id) && !index.ContainsKey(list[i].id)) index[list[i].id] = i;
             }
             if (sources != null)
@@ -118,15 +137,31 @@ namespace CoachXuphir
             codeDuck = group == null || lib == null || !lib.mixerDucks;
         }
 
-        public bool Has(string id) => id != null && index.TryGetValue(id, out var i) && entries[i].clip != null;
+        public bool Has(string id) => id != null && index.TryGetValue(id, out var i) && entries[i] != null && entries[i].ClipCount > 0;
 
-        public float ClipLength(string id) => id != null && index.TryGetValue(id, out var i) && entries[i].clip != null ? entries[i].clip.length : 0f;
+        /// <summary>Panjang klip (klip pertama bila banyak); 0 bila kosong.</summary>
+        public float ClipLength(string id)
+        {
+            if (id == null || !index.TryGetValue(id, out var i) || entries[i] == null) return 0f;
+            var c = entries[i].First;
+            return c != null ? c.length : 0f;
+        }
+
+        /// <summary>Indeks klip terakhir yang dipilih untuk id ini (−1 bila belum pernah). Untuk uji acak tanpa ulang.</summary>
+        public int LastClipIndex(string id) => id != null && index.TryGetValue(id, out var i) ? lastClip[i] : -1;
 
         /// <summary>Putar sekarang. False bila id tidak ada, klip kosong, atau masih cooldown.</summary>
         public bool Play(string id, float gain = 1f)
         {
             if (id == null || sources == null || !index.TryGetValue(id, out var e)) return false;
-            return PlayEntry(e, gain);
+            return PlayEntry(e, gain, NoSource, 0f);
+        }
+
+        /// <summary>Putar dari sumber <paramref name="sourceKey"/> (cooldown per sumber bila entri memintanya) dengan pan stereo.</summary>
+        public bool PlayFrom(string id, int sourceKey, float gain = 1f, float pan = 0f)
+        {
+            if (id == null || sources == null || !index.TryGetValue(id, out var e)) return false;
+            return PlayEntry(e, gain, sourceKey, pan);
         }
 
         /// <summary>Putar setelah <paramref name="delay"/> detik (antrean tetap, tanpa coroutine).</summary>
@@ -135,7 +170,7 @@ namespace CoachXuphir
             if (id == null || !index.TryGetValue(id, out var e)) return;
             if (delay <= 0f)
             {
-                PlayEntry(e, gain);
+                PlayEntry(e, gain, NoSource, 0f);
                 return;
             }
             if (scheduledCount >= MaxScheduled) return;
@@ -177,27 +212,49 @@ namespace CoachXuphir
             return n;
         }
 
-        private bool PlayEntry(int e, float gain)
+        private bool PlayEntry(int e, float gain, int sourceKey, float pan)
         {
             var entry = entries[e];
-            if (entry == null || entry.clip == null)
+            var count = entry != null ? entry.ClipCount : 0;
+            if (count == 0)
             {
+                // Placeholder (mis. door_close yang belum ada filenya): dilewati tanpa error.
                 SkippedEmpty++;
                 return false;
             }
             var now = Time.time;
-            if (entry.cooldown > 0f && now - lastPlay[e] < entry.cooldown)
+            if (entry.cooldown > 0f)
             {
-                SkippedCooldown++;
-                return false;
+                if (entry.cooldownPerSource && sourceKey != NoSource)
+                {
+                    var key = ((long)e << 32) | (uint)sourceKey;
+                    if (lastPlayFrom.TryGetValue(key, out var t) && now - t < entry.cooldown)
+                    {
+                        SkippedCooldown++;
+                        return false;
+                    }
+                    lastPlayFrom[key] = now;
+                }
+                else
+                {
+                    if (now - lastPlay[e] < entry.cooldown)
+                    {
+                        SkippedCooldown++;
+                        return false;
+                    }
+                }
             }
             lastPlay[e] = now;
+            var pick = SfxLibrary.PickNext(count, lastClip[e], UnityEngine.Random.value);
+            lastClip[e] = pick;
             var slot = FreeSource();
             var s = sources[slot];
             s.Stop();
-            s.clip = entry.clip;
+            s.clip = entry.ClipAt(pick);
             s.pitch = entry.pitchRange > 0f ? 1f + UnityEngine.Random.Range(-entry.pitchRange, entry.pitchRange) : 1f;
-            sourceBase[slot] = entry.volume * gain;
+            s.panStereo = Mathf.Clamp(pan, -1f, 1f);
+            var vary = entry.volumeRandom > 0f ? 1f - UnityEngine.Random.Range(0f, entry.volumeRandom) : 1f;
+            sourceBase[slot] = entry.volume * vary * gain;
             s.volume = sourceBase[slot] * CodeGain();
             s.Play();
             sourceEntry[slot] = e;
@@ -241,7 +298,7 @@ namespace CoachXuphir
                 if (scheduled[i].Time > now) continue;
                 var s = scheduled[i];
                 scheduled[i] = scheduled[--scheduledCount];
-                PlayEntry(s.Entry, s.Gain);
+                PlayEntry(s.Entry, s.Gain, NoSource, 0f);
             }
 
             if (codeDuck)

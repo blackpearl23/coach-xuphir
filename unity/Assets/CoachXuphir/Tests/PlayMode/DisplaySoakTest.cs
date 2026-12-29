@@ -90,6 +90,11 @@ namespace CoachXuphir.Tests
                 var lastPhase = TurnPhase.None;
                 var resultSeenAt = 0f;
                 var reactionsBefore = presenter.ReactionCount;
+                AvatarFootsteps.ResetStats();
+                var heldAtStart = stage.HeldAtDoor;
+                var frames = 0;
+                var slowFrames = 0;
+                var soakStart = Time.realtimeSinceStartup;
                 var seen = "";
                 var room = stage.room;
                 Assert.IsTrue(room.UsesRoutes, "ruangan asli (ScoutRoom.prefab) dipakai, bukan placeholder");
@@ -109,6 +114,8 @@ namespace CoachXuphir.Tests
                 while (Time.realtimeSinceStartup < end)
                 {
                     maxActive = Mathf.Max(maxActive, pool.ActiveCount);
+                    frames++;
+                    if (Time.unscaledDeltaTime > 1f / 30f) slowFrames++;
 
                     // Tidak menembus meja/kursi/dinding.
                     foreach (var a in pool.ActiveControllers())
@@ -207,6 +214,10 @@ namespace CoachXuphir.Tests
                           $"terakhir {portraits.LastMs:0.0} ms, maks {portraits.MaxMs:0.0} ms, RT {portraits.AllocatedTextures}");
                 var sfxPlayer = SfxPlayer.Instance;
                 Assert.IsNotNull(sfxPlayer, "SfxPlayer terpasang");
+                var avgFps = frames / Mathf.Max(1f, Time.realtimeSinceStartup - soakStart);
+                Debug.Log($"[soak] langkah kaki: FootDown {AvatarFootsteps.Steps}, berbunyi {AvatarFootsteps.Played}, saat duduk/diam {AvatarFootsteps.WhileSeated}, " +
+                          $"tidak sinkron {AvatarFootsteps.OutOfSync}, telat maks {AvatarFootsteps.MaxLag * 1000f:0} ms; menunggu pintu {stage.HeldAtDoor - heldAtStart} frame; " +
+                          $"fps rata-rata {avgFps:0.0}, frame > 33 ms {slowFrames}/{frames}");
                 Debug.Log($"[soak] SFX: diputar {sfxPlayer.PlayCount}, aktif maks {sfxPlayer.MaxActive}/{sfxPlayer.SourceCount}, cooldown {sfxPlayer.SkippedCooldown}, " +
                           $"placeholder/kosong {sfxPlayer.SkippedEmpty}, dicuri {sfxPlayer.Stolen}; mixer {(AudioMix.Mixer != null ? "ya" : "tidak")}, " +
                           $"vol V/S/M {AudioMix.Voice:0.00}/{AudioMix.Sfx:0.00}/{AudioMix.Music:0.00}");
@@ -230,6 +241,11 @@ namespace CoachXuphir.Tests
                 Assert.LessOrEqual(portraits.MaxTurnRenders, 3 * AvatarPortraitRenderer.Slots, "render potret per giliran");
                 Assert.AreEqual(2 * AvatarPortraitRenderer.Slots, portraits.AllocatedTextures, "pool RenderTexture potret tetap");
                 Assert.Greater(sfxPlayer.PlayCount, results.Count * 10, "SFX reveal diputar tiap giliran");
+                Assert.Greater(AvatarFootsteps.Played, results.Count * 4, "langkah kaki berbunyi tiap giliran (masuk dan keluar)");
+                Assert.AreEqual(0, AvatarFootsteps.WhileSeated, "bunyi langkah saat duduk/diam");
+                Assert.AreEqual(0, AvatarFootsteps.OutOfSync, "bunyi langkah tidak sinkron dengan kaki");
+                Assert.LessOrEqual(AvatarFootsteps.MaxLag, 0.1f, "bunyi langkah telat dari kaki menapak");
+                Assert.GreaterOrEqual(avgFps, 55f, "fps rata-rata turun di bawah 60");
                 Assert.AreEqual(SfxPlayer.PoolSize, sfxPlayer.SourceCount, "pool AudioSource tetap 12");
                 Assert.AreEqual(0, sfxPlayer.Stolen, "suara bertumpuk melebihi pool 12");
                 Assert.LessOrEqual(sfxPlayer.MaxActive, 10, "terlalu banyak SFX berbunyi bersamaan");

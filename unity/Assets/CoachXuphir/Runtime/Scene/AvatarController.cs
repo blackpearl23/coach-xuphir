@@ -25,6 +25,12 @@ namespace CoachXuphir
         public float LeftAt { get; private set; }
         /// <summary>Pengali kecepatan (pool mempercepat avatar yang keluar bila ada yang menunggu masuk).</summary>
         public float SpeedFactor { get; set; } = 1;
+        /// <summary>Selama bernilai true avatar berhenti di tempat (menunggu pintu cukup terbuka). Diisi PlayerStage.</summary>
+        public Func<AvatarController, bool> Hold { get; set; }
+        /// <summary>Sedang berhenti karena <see cref="Hold"/>.</summary>
+        public bool Holding { get; private set; }
+        /// <summary>Kecepatan jalan saat ini (m/s, 0 saat menunggu).</summary>
+        public float CurrentSpeed { get; private set; }
 
         [Tooltip("Batas kecepatan jalan (m/s).")]
         public float minSpeed = 0.6f;
@@ -41,6 +47,8 @@ namespace CoachXuphir
             if (c == null) c = view.gameObject.AddComponent<AvatarController>();
             c.View = view;
             c.Nametag = nametag;
+            // Langkah kaki ikut animasi (FootDown), suaranya per avatar.
+            AvatarFootsteps.Attach(view);
             return c;
         }
 
@@ -53,6 +61,7 @@ namespace CoachXuphir
             Tier = null;
             Leaving = false;
             SpeedFactor = 1;
+            Hold = null;
         }
 
         /// <summary>Hentikan jalur (dan lepaskan pintu) tanpa mengubah posisi.</summary>
@@ -62,6 +71,8 @@ namespace CoachXuphir
         {
             if (route != null) StopCoroutine(route);
             route = null;
+            Holding = false;
+            CurrentSpeed = 0;
             ReleaseGate();
             if (!keepReservation && reservedGate != null)
             {
@@ -134,6 +145,7 @@ namespace CoachXuphir
                 {
                     while (!gate.TryEnter(this))
                     {
+                        CurrentSpeed = 0;
                         View.SetMoveSpeed(0);
                         yield return null;
                     }
@@ -155,9 +167,20 @@ namespace CoachXuphir
                     Quaternion? zoneFrom = null;
                     while (seg < len)
                     {
+                        if (Hold != null && Hold(this))
+                        {
+                            // Pintu belum cukup terbuka: tunggu di depannya (kaki diam, tanpa suara langkah).
+                            Holding = true;
+                            CurrentSpeed = 0;
+                            View.SetMoveSpeed(0);
+                            yield return null;
+                            continue;
+                        }
+                        Holding = false;
                         var left = Mathf.Max(0.25f, deadline - Time.time);
                         var speed = Mathf.Clamp(remaining / left, minSpeed, maxSpeed) * Mathf.Max(0.1f, SpeedFactor);
                         View.SetMoveSpeed(speed);
+                        CurrentSpeed = speed;
                         var step = Mathf.Min(len - seg, speed * Time.deltaTime);
                         seg += step;
                         remaining -= step;
@@ -170,6 +193,8 @@ namespace CoachXuphir
                 if (heldGate != null && i - 1 == gateTo) ReleaseGate();
             }
             View.SetMoveSpeed(0);
+            CurrentSpeed = 0;
+            Holding = false;
             if (finalFacing.HasValue)
             {
                 var from = transform.rotation;

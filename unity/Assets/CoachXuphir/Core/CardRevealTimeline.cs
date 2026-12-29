@@ -39,10 +39,14 @@ namespace CoachXuphir.Core
         /// <summary>"reveal_&lt;tier&gt;" (string dibuat sekali; tier tak dikenal → reveal_rookie).</summary>
         public static string Reveal(string tier) => tier != null && reveal.TryGetValue(tier, out var id) ? id : reveal["rookie"];
 
-        /// <summary>Id yang belum punya file (pintu, langkah kaki): boleh klip kosong, dilewati tanpa error.</summary>
-        public static readonly string[] Placeholders = { DoorOpen, DoorClose, FootstepWood };
+        /// <summary>
+        /// Id yang belum punya file: boleh klip kosong, dilewati tanpa error.
+        /// TODO(audio): door_close menyusul. Taruh <c>Assets/Audio/SFX/sfx/sfx_door_close.wav</c> (atau .mp3) lalu menu
+        /// Coach Xuphir → Audio → Siapkan SFX + Mixer: klip terisi sendiri, tanpa ubah kode (RoomView sudah memutarnya).
+        /// </summary>
+        public static readonly string[] Placeholders = { DoorClose };
 
-        /// <summary>Semua id yang dipakai kode (25 file paket chiptune + 3 placeholder).</summary>
+        /// <summary>Semua id yang dipakai kode (25 file paket chiptune + pintu + langkah kaki).</summary>
         public static IEnumerable<string> All()
         {
             yield return CardWhooshIn;
@@ -64,7 +68,9 @@ namespace CoachXuphir.Core
             yield return GiftSmall;
             yield return GiftBig;
             yield return EnergyFull;
-            foreach (var p in Placeholders) yield return p;
+            yield return DoorOpen;
+            yield return DoorClose;
+            yield return FootstepWood;
         }
     }
 

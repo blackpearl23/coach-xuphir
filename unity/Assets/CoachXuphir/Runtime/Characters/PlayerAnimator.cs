@@ -58,6 +58,18 @@ namespace CoachXuphir
         [Range(0.2f, 1.2f)] public float stride = 0.55f;
         /// <summary>Jumlah kaki menapak (uji; SFX footstep_wood).</summary>
         public int Footsteps { get; private set; }
+        /// <summary>
+        /// Kaki kiri (true) atau kanan (false) menapak: dihitung dari fase ayunan kaki prosedural saat kaki melewati titik
+        /// terendahnya (kaki tegak lurus, sin fase = 0). Hanya saat berjalan (JalanMasuk/keluar), tidak saat duduk/diam.
+        /// <see cref="AvatarFootsteps"/> memutar footstep_wood dari sini.
+        /// </summary>
+        public event System.Action<PlayerAnimator, bool> FootDown;
+        /// <summary>Kaki terakhir yang menapak (true = kiri).</summary>
+        public bool LastFootLeft { get; private set; }
+        /// <summary>Fase ayunan kaki sekarang (radian; kaki menapak di kelipatan π).</summary>
+        public float WalkPhase => walkPhase;
+        /// <summary>Animasi langkah sedang tampil (berjalan, berdiri, bobot jalan &gt; 0,5).</summary>
+        public bool WalkingPose => MoveSpeed > 0.05f && walkWeight > 0.5f && sit < 0.1f;
         private int lastStep;
         [Tooltip("Ayunan kaki (derajat).")]
         [Range(0, 60)] public float legSwing = 28;
@@ -144,6 +156,7 @@ namespace CoachXuphir
             Standing = false;
             walkWeight = 0;
             walkPhase = 0;
+            lastStep = 0;
             ResetPose();
         }
 
@@ -155,6 +168,7 @@ namespace CoachXuphir
             sit = SitTarget(state);
             walkWeight = moveSpeed > 0.05f ? 1 : 0;
             walkPhase = time * moveSpeed / Mathf.Max(0.05f, stride) * Mathf.PI;
+            lastStep = Mathf.FloorToInt(walkPhase / Mathf.PI);
             var p = Evaluate(state, time, t.amplitude, t.speed, t.duration);
             AddLocomotion(ref p, state);
             Commit(p);
@@ -182,15 +196,17 @@ namespace CoachXuphir
             var moving = MoveSpeed > 0.05f;
             walkWeight = Mathf.MoveTowards(walkWeight, moving ? 1 : 0, dt * 6);
             walkPhase += dt * MoveSpeed / Mathf.Max(0.05f, stride) * Mathf.PI;
-            // Langkah kaki: satu kaki menapak tiap setengah siklus (ayunan kaki di titik terjauh).
-            var step = Mathf.FloorToInt(walkPhase / Mathf.PI + 0.5f);
+            // Kaki menapak tiap setengah siklus, saat ayunan melewati nol (kaki tegak = titik terendah kaki):
+            // langkah genap kaki kiri, ganjil kaki kanan. Irama mengikuti MoveSpeed/stride, jadi Lesu lebih lambat.
+            var step = Mathf.FloorToInt(walkPhase / Mathf.PI);
             if (step != lastStep)
             {
                 lastStep = step;
-                if (moving && walkWeight > 0.5f && sit < 0.1f)
+                if (WalkingPose)
                 {
                     Footsteps++;
-                    SfxPlayer.TryPlay(SfxId.FootstepWood, State == PlayerState.Lesu ? 0.7f : 1f);
+                    LastFootLeft = (step & 1) == 0;
+                    FootDown?.Invoke(this, LastFootLeft);
                 }
             }
 

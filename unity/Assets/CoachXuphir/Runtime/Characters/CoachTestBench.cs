@@ -492,7 +492,7 @@ namespace CoachXuphir
                     var ok = sfx.Play(id);
                     Debug.Log($"[CoachXuphir] SFX {id}: {(ok ? "diputar" : sfx.Has(id) ? "cooldown" : "klip kosong (dilewati)")}");
                 });
-                if (lib.Find(id).clip == null) root.Find("Sfx_" + id).GetComponent<Image>().color = new Color(0.25f, 0.25f, 0.28f, 0.9f);
+                if (lib.Find(id) == null || lib.Find(id).ClipCount == 0) root.Find("Sfx_" + id).GetComponent<Image>().color = new Color(0.25f, 0.25f, 0.28f, 0.9f);
             }
             y += ((ids.Count + perRow - 1) / perRow) * (h + gap) + 14;
             y = Row(root, "Reveal + suara per tier (CardRevealSequence 6 dtk)", y, SfxId.Tiers, i => { EnsureRoom(); ShowCard(SfxId.Tiers[i], true); });
@@ -581,7 +581,7 @@ namespace CoachXuphir
                         break;
                 }
             });
-            Row(root, "Draft Board, Wall of Legend, pemain", y, new[] { "Draft tim acak", "Isi Wall of Legend", "Kosongkan Wall", "Giliran 1 pemain", "Double Scout" }, i =>
+            y = Row(root, "Draft Board, Wall of Legend, pemain", y, new[] { "Draft tim acak", "Isi Wall of Legend", "Kosongkan Wall", "Giliran 1 pemain", "Double Scout" }, i =>
             {
                 switch (i)
                 {
@@ -606,6 +606,69 @@ namespace CoachXuphir
                         break;
                 }
             });
+            Row(root, "Langkah kaki dan pintu (footstep_wood per kaki menapak, door_open/door_close)", y,
+                new[] { "Jalan masuk", "Jalan keluar lesu", "Buka pintu", "Tutup pintu", "Double Scout jalan bersamaan" }, i =>
+                {
+                    switch (i)
+                    {
+                        case 2: room.SetDoor(true); break;
+                        case 3: room.SetDoor(false); break;
+                        default:
+                            StopSimulated();
+                            simulated = StartCoroutine(WalkTest(i == 4 ? 2 : 1, i == 1));
+                            break;
+                    }
+                });
+        }
+
+        /// <summary>
+        /// Uji langkah kaki: avatar masuk lewat pintu (pintu dibuka lebih awal) sampai duduk. <paramref name="sadExit"/>:
+        /// setelah duduk langsung keluar Lesu (langkah lebih lambat, −4 dB). Dua pemain: masuk bersamaan lalu keluar
+        /// (satu Lesu, satu biasa), langkah keduanya terdengar (cooldown per avatar).
+        /// </summary>
+        private IEnumerator WalkTest(int count, bool sadExit)
+        {
+            var seatedBefore = roomStage.SeatedCount;
+            var needEnter = sadExit && count == 1 ? seatedBefore == 0 : true;
+            if (needEnter)
+            {
+                roomStage.ClearAll();
+                var players = new List<TurnPlayer>();
+                for (var i = 0; i < count; i++)
+                {
+                    var p = FakePlayer();
+                    p.Slot = i;
+                    players.Add(p);
+                }
+                roomStage.BeginTurn(players, 4.4f, "uji langkah ");
+                director.Cut(Shot.Door, 0.6f, roomStage.Follow(0));
+                var t0 = Time.time;
+                while (roomStage.SeatedCount < count && Time.time - t0 < 10f)
+                {
+                    var f = roomStage.Follow(0);
+                    if (f != null) director.FollowDoorTarget(f);
+                    yield return null;
+                }
+                Debug.Log($"[CoachXuphir] Uji langkah: masuk {count} avatar, langkah {AvatarFootsteps.Steps} (berbunyi {AvatarFootsteps.Played}), " +
+                          $"saat duduk {AvatarFootsteps.WhileSeated}, menunggu pintu {roomStage.HeldAtDoor} frame.");
+            }
+            if (sadExit || count > 1)
+            {
+                var exitedBefore = roomStage.Exited;
+                yield return Tween.Wait(0.8f);
+                director.Cut(Shot.Wide);
+                if (count == 1) roomStage.ExitAll(PlayerExit.Lesu);
+                else
+                {
+                    roomStage.React(0, "rookie", 2.4f);
+                    roomStage.React(1, "pro", 2.4f);
+                }
+                var t1 = Time.time;
+                while (roomStage.Exited < exitedBefore + count && Time.time - t1 < 14f) yield return null;
+                Debug.Log($"[CoachXuphir] Uji langkah: keluar, langkah {AvatarFootsteps.Steps} (berbunyi {AvatarFootsteps.Played}), " +
+                          $"saat duduk {AvatarFootsteps.WhileSeated}, tidak sinkron {AvatarFootsteps.OutOfSync}.");
+            }
+            simulated = null;
         }
 
         private void AddTestLegend()

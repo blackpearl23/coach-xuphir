@@ -152,13 +152,59 @@ namespace CoachXuphir
         {
             if (room == null) return;
             room.SetDoor(true);
+            stageOpenedDoor = true;
             doorCloseAt = Mathf.Max(doorCloseAt, Time.time + seconds);
         }
+
+        /// <summary>Pintu dibuka oleh giliran (bukan tombol manual CoachTest): hanya itu yang ditutup otomatis.</summary>
+        private bool stageOpenedDoor;
+
+        /// <summary>Jarak berhenti di depan pintu bila belum cukup terbuka (m).</summary>
+        public const float DoorHoldDistance = 0.8f;
+        /// <summary>Pintu mulai dibuka sekian detik sebelum avatar sampai di ambang (± panjang klip door_open).</summary>
+        public static float DoorLeadSeconds => RoomView.DoorOpenSeconds;
+
+        /// <summary>Perkiraan detik sampai avatar tiba di ambang pintu (jarak / kecepatan, minimal <paramref name="nominal"/> m/s).</summary>
+        public float DoorEta(AvatarController a, float nominal)
+        {
+            var door = room != null ? room.Doorway : null;
+            if (door == null) return float.MaxValue;
+            var d = a.transform.position - door.Value;
+            d.y = 0;
+            return d.magnitude / Mathf.Max(0.3f, Mathf.Max(a.CurrentSpeed, nominal));
+        }
+
+        /// <summary>
+        /// Avatar berhenti sebentar di depan pintu bila pintu belum cukup terbuka (≥ 75%): hanya saat memegang lorong,
+        /// sudah dekat (≤ 0,8 m) dan masih menuju ambang (belum lewat). Pintu yang belum dibuka dibuka sekarang.
+        /// </summary>
+        private bool HoldAtDoor(AvatarController a)
+        {
+            if (room == null || !a.HoldsGate || room.DoorPassable) return false;
+            var door = room.Doorway;
+            if (door == null) return false;
+            var to = door.Value - a.transform.position;
+            to.y = 0;
+            if (to.magnitude > DoorHoldDistance) return false;
+            if (Vector3.Dot(to, a.transform.forward) <= 0f && to.magnitude > 0.05f) return false; // sudah lewat ambang
+            if (!room.DoorOpen) UseDoor(DoorLeadSeconds + 1f);
+            HeldAtDoor++;
+            return true;
+        }
+
+        /// <summary>Jumlah frame avatar menunggu pintu (statistik).</summary>
+        public int HeldAtDoor { get; private set; }
 
         private void Update()
         {
             // Tutup lagi setelah lewat: tidak ada yang memegang lorong dan tidak ada avatar di ambang pintu.
-            if (room != null && room.DoorOpen && Time.time > doorCloseAt && !room.Gate.Busy && !NearDoor()) room.SetDoor(false);
+            if (room == null) return;
+            if (!room.DoorOpen) stageOpenedDoor = false;
+            else if (stageOpenedDoor && Time.time > doorCloseAt && !room.Gate.Busy && !NearDoor())
+            {
+                stageOpenedDoor = false;
+                room.SetDoor(false);
+            }
         }
 
         /// <summary>Ada avatar aktif dalam 1,2 m dari titik dalam pintu (masih di ambang).</summary>
@@ -216,15 +262,18 @@ namespace CoachXuphir
 
             var done = false;
             var enterPath = room.EnterPath(slot, out var gateFrom, out var gateTo);
+            a.Hold = HoldAtDoor;
             a.WalkPath(enterPath, left, room.SeatFacing(slot), () => done = true, true, room.Gate, gateFrom, gateTo);
-            // Pintu dibuka saat avatar mendapat giliran lewat (bukan selama menunggu di luar).
+            // Pintu mulai dibuka ±1,5 dtk (panjang klip door_open) sebelum avatar sampai, setelah avatar mendapat giliran
+            // lewat (bukan selama menunggu di luar). Belum cukup terbuka saat tiba: avatar menunggu sebentar (HoldAtDoor).
             var opened = false;
+            var nominal = RoomView.Length(a.transform.position, enterPath) / left;
             while (!done && pool.IsActive(a))
             {
-                if (!opened && a.HoldsGate)
+                if (!opened && a.HoldsGate && DoorEta(a, nominal) <= DoorLeadSeconds)
                 {
                     opened = true;
-                    UseDoor(Mathf.Max(1.2f, left * 0.45f));
+                    UseDoor(Mathf.Max(1.2f, left * 0.45f) + DoorLeadSeconds);
                 }
                 yield return null;
             }
@@ -302,15 +351,18 @@ namespace CoachXuphir
             var seconds = RoomView.Length(a.transform.position, path) / speed;
             if (a.Nametag != null) a.Nametag.Fade(0, seconds * 0.9f);
             var finished = false;
+            a.Hold = HoldAtDoor;
             a.WalkPath(path, seconds, null, () => finished = true, kind == PlayerExit.Biasa, room.Gate, gateFrom, gateTo);
             var doorOpened = false;
             while (!finished && pool.IsActive(a))
             {
-                // Buka pintu saat sudah dekat (≤ 2,5 m).
-                if (!doorOpened && Vector3.Distance(a.transform.position, (room.exitInsidePoint != null ? room.exitInsidePoint : room.insidePoint).position) < 2.5f)
+                // Buka pintu lebih awal: ±1,5 dtk (panjang klip door_open) sebelum sampai, dari jarak dan kecepatan jalan.
+                // Lesu jalan lebih pelan, jadi pintu dibuka dari jarak yang lebih dekat.
+                var nominal = speed * a.SpeedFactor;
+                if (!doorOpened && DoorEta(a, nominal) <= DoorLeadSeconds)
                 {
                     doorOpened = true;
-                    UseDoor(2.5f / Mathf.Max(0.3f, speed * a.SpeedFactor) + 0.6f);
+                    UseDoor(DoorLeadSeconds + 1.2f / Mathf.Max(0.3f, nominal) + 0.6f);
                 }
                 yield return null;
             }

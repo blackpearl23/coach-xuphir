@@ -55,12 +55,12 @@ namespace CoachXuphir.Tests
             Assert.IsTrue(room.DoorClosed);
             var closed = room.hallwayLight.intensity;
             room.SetDoor(true);
-            yield return new WaitForSeconds(0.8f);
+            yield return new WaitForSeconds(RoomView.DoorOpenSeconds + 0.2f);
             Assert.AreEqual(room.doorOpenAngle, room.DoorAngle, 0.5f);
             Assert.AreEqual(80f, Mathf.Abs(room.DoorAngle), 0.5f);
             Assert.Greater(room.hallwayLight.intensity, closed + 0.5f, "Light_Hallway lebih terang saat pintu terbuka");
             room.SetDoor(false);
-            yield return new WaitForSeconds(0.8f);
+            yield return new WaitForSeconds(RoomView.DoorCloseSeconds + 0.2f);
             Assert.IsTrue(room.DoorClosed);
             Assert.AreEqual(closed, room.hallwayLight.intensity, 0.01f);
         }

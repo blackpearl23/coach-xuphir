@@ -104,8 +104,15 @@ Aturan balasan (`TurnSequencer`, diuji di `Tests/Editor/TurnSequencerTests.cs`):
     SFX ±4 dB dan Music ±8 dB. Bila mixer tidak bisa men-duck, SfxPlayer/CoachVoice men-duck dari kode dengan angka sama.
   - `Resources/CoachXuphir/SfxLibrary.asset`: id = nama file tanpa `sfx_`; per id volume, pitch acak
     (`ovr_counter_tick` ±0,08, `stat_tick` ±0,04), cooldown (`stat_tick` 0,05 dtk, `ovr_counter_tick` 0,03 dtk).
-    Nilai yang sudah disetel di Inspector tidak ditimpa. `door_open`, `door_close`, `footstep_wood` = placeholder
-    tanpa klip (isi slot klipnya bila file sudah ada; sebelum itu dilewati tanpa error).
+    Nilai yang sudah disetel di Inspector tidak ditimpa. Satu id boleh punya banyak klip (`clips`): dipilih acak,
+    tidak pernah klip yang sama dua kali berturut-turut; volume acak (`volumeRandom`) dan cooldown per sumber
+    (`cooldownPerSource`, per avatar) juga per id.
+  - Langkah kaki: `Assets/Audio/SFX/footsteps/footstep_wood_01..11.wav` → satu id `footstep_wood` (11 klip),
+    pitch 0,94–1,06, volume 0,85–1,0, cooldown 0,12 dtk **per avatar** (Double Scout: dua langkah tetap terdengar).
+    `demo_jalan_masuk_lalu_keluar_lesu.wav` dipindah ke `footsteps/demo~` (tidak masuk build).
+  - Pintu: `sfx/sfx_door_open.mp3` → `door_open` (volume 0,9). `door_close` belum ada file: entri kosong,
+    dilewati tanpa error. Taruh `sfx/sfx_door_close.wav` (atau .mp3) lalu jalankan menu ini: klipnya terisi sendiri,
+    tanpa ubah kode (TODO di `SfxId.Placeholders`).
   - **Buat Ulang Mixer** menghapus dan membuat mixer lagi.
 - `SfxPlayer` (singleton): `Play(id)`, `PlayAt(id, delay)`, `Stop(id)`; pool 12 AudioSource 2D di grup SFX, dibuat
   sekali, tanpa alokasi per Play; bila semua sibuk, yang paling lama dipakai ulang (tercatat "dicuri" di F1).
@@ -114,8 +121,21 @@ Aturan balasan (`TurnSequencer`, diuji di `Tests/Editor/TurnSequencerTests.cs`):
   (juga saat tersambung). Slider dikalikan level dasar mixer (SFX tetap −6 dB di bawah Voice).
 - Dipanggil dari: CardRevealSequence (lihat bawah), cap tim `drafted_stamp`, gift `gift_small`/`gift_big`,
   bar energi penuh `energy_full` (server mengosongkan bar saat penuh, jadi terdeteksi sebagai turun ke 0),
-  pintu `door_open`/`door_close` (DoorLeaf 0→80° dan sebaliknya), langkah `footstep_wood` (setiap kaki menapak
-  di PlayerAnimator saat jalan masuk/keluar).
+  pintu dan langkah kaki (lihat bawah).
+
+### Langkah kaki dan pintu
+
+- `PlayerAnimator.FootDown(animator, kiri)`: dihitung dari fase ayunan kaki prosedural, tepat saat kaki melewati titik
+  terendahnya (ayunan melewati nol, kaki tegak). Hanya saat berjalan (JalanMasuk, keluar), tidak saat duduk/diam.
+  Tanpa timer tetap: irama ikut kecepatan jalan, jadi keluar **Lesu** (Rookie/Dark System) lebih lambat.
+- `AvatarFootsteps` (dipasang otomatis per avatar oleh pool): setiap FootDown → `footstep_wood` lewat SfxPlayer,
+  Lesu −4 dB, pan stereo −0,3 (kiri layar) … +0,3 (kanan layar).
+- Pintu: `door_open` tepat saat DoorLeaf mulai berputar 0→80°; lama animasi buka = panjang klip (±1,5 dtk).
+  `door_close` saat mulai kembali ke 0 (sekarang dilewati, klip belum ada); lama tutup = panjang klipnya, 0,8 dtk
+  sampai klip ada. Dipicu ulang sebelum selesai: suara yang masih berbunyi tidak diputar lagi.
+- Pintu dibuka **lebih awal**: ±1,5 dtk (panjang klip) sebelum avatar sampai di ambang, dihitung dari jarak dan
+  kecepatan jalan. Kalau pintu belum ≥ 75% terbuka saat avatar tinggal 0,8 m, avatar berhenti sebentar di depannya.
+  PlayerStage hanya menutup otomatis pintu yang dibukanya sendiri (tombol manual CoachTest tetap terbuka).
 
 ## Layout layar (zona aman TikTok)
 
@@ -294,6 +314,10 @@ Fake-out diputuskan klien (server tidak tahu): Rookie/Prospect, ±25%, determini
 "Reveal + suara per tier" (7 tier), "Fake-out (Rookie)", "Suara Coach (uji duck)" (suara uji + `card_spin` 0,3 dtk
 kemudian, dengarkan SFX turun), meter level Voice/SFX (RMS sumber + gain grup) dan statistik SfxPlayer.
 
+**Scene `CoachTest`**, panel Ruangan → "Langkah kaki dan pintu": **Jalan masuk**, **Jalan keluar lesu** (masuk dulu
+bila kursi kosong), **Buka pintu**, **Tutup pintu**, **Double Scout jalan bersamaan** (dua masuk lalu keluar, satu
+Lesu satu biasa). Console mencatat jumlah langkah, yang berbunyi, langkah saat duduk (harus 0) dan frame menunggu pintu.
+
 **Scene `CoachTest`**, panel Ruangan → "Kartu dan potret avatar": **Kartu acak**, **Kartu Legend**, dan
 **Render potret (280 PNG)** = 10 avatar × 4 ekspresi × 7 tier ke `unity/Screenshots/portraits/`
 (`<avatar>_<ekspresi>_<tier>.png`).
@@ -391,8 +415,10 @@ Di Unity: **Window → General → Test Runner → EditMode → Run All** menjal
 - kartu & potret (`CardPortraitTests`): CardTierStyle tiap tier, prefab kartu di katalog, semua slot di 7 Front,
   isi kartu sama dengan data `card.reveal`, nama dipotong 14 huruf, kepala tiap avatar di dalam frame potret
   (tinggi ±60%, tengah atas), semua avatar menghasilkan potret tanpa error dengan pool RT tetap.
-- audio (`SfxAudioTests`): semua id SfxLibrary punya klip kecuali 3 placeholder, tidak ada id duplikat, pitch/cooldown,
-  setelan import wav, demo tidak di Assets, mixer Master › Voice/SFX/Music dengan SFX −6 dB + 2 Duck Volume + 2 Send,
+- audio (`SfxAudioTests`): semua id SfxLibrary punya klip kecuali `door_close`, tidak ada id duplikat, pitch/cooldown,
+  `footstep_wood` 11 klip (pitch/volume acak, cooldown per avatar), acak tanpa klip sama berturut-turut (1000 percobaan,
+  lewat `PickNext` dan lewat SfxPlayer), `door_close` kosong dilewati tanpa error, lama buka pintu = panjang klip,
+  pan stereo, setelan import wav/mp3 + langkah kaki, demo tidak di Assets, mixer Master › Voice/SFX/Music dengan SFX −6 dB + 2 Duck Volume + 2 Send,
   pool 12 AudioSource 2D di grup SFX tanpa sumber baru, Play tanpa alokasi GC, cooldown dan placeholder dilewati;
 - timeline reveal (`CardRevealTimelineTests`, juga di `unity:test`): waktu dasar 0/0.6/1.2/2.8/3.0/4.2/4.6,
   stat tiap 0,15 dtk, Legend slow-mo + riser, penskalaan menggeser animasi dan SFX sama rata, Dark System, fake-out.
@@ -402,6 +428,10 @@ PlayMode tanpa server (`CardRevealPlayTests`): setiap SFX reveal berbunyi ≤ 0,
 
 PlayMode tanpa server (`ScoutRoomPlayTests`): pintu 0→80→0 + lampu lorong, Ngamuk/Happy Hour/Normal,
 plakat menyala 2 detik, Wall of Legend tersimpan lalu dimuat lagi oleh ruangan baru.
+
+PlayMode tanpa server (`FootstepDoorPlayTests`): Double Scout masuk (pintu ≥ 75% terbuka saat dilewati, `door_open`
+saat sudut < 2°, langkah kedua avatar terdengar, sinkron ≤ 1 frame dari kaki menapak, sunyi saat duduk), keluar Lesu
+(−4 dB), pintu tertutup lagi; pintu dipicu ulang di tengah klip tidak mengulang suara, `door_close` dilewati.
 
 **Uji soak melawan simulasi** (PlayMode, `Tests/PlayMode/DisplaySoakTest.cs`; tanpa variabel lingkungan
 test ini di-skip). Tutup editor project ini dulu (Unity tidak bisa membuka project yang sama dua kali):
@@ -420,7 +450,9 @@ Lulus bila:
 - pintu tidak pernah dibiarkan terbuka > 6 detik tanpa ada yang lewat, dan tertutup di akhir;
 - setiap bingkai Wall of Legend punya PNG tersimpan;
 - render potret maks 3× per kartu per giliran dan RenderTexture potret tetap 4.
-- SFX diputar tiap giliran, pool tetap 12 AudioSource, tidak ada suara yang "dicuri" (pool tidak pernah penuh), maks 10 bersamaan.
+- SFX diputar tiap giliran, pool tetap 12 AudioSource, tidak ada suara yang "dicuri" (pool tidak pernah penuh), maks 10 bersamaan;
+- langkah kaki berbunyi tiap giliran, 0 langkah saat duduk/diam, 0 tidak sinkron, telat ≤ 0,1 dtk dari kaki menapak;
+- fps rata-rata ≥ 55 (target 60).
 
 Tambahkan `XUPHIR_WALL_FOLDER=WallOfLegend-Soak` supaya legend simulasi tidak mengisi Wall of Legend asli.
 

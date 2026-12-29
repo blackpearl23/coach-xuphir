@@ -144,7 +144,7 @@ namespace CoachXuphir.Tests
             foreach (var fake in new[] { false, true })
                 foreach (var cue in Cues(CardRevealTimeline.For(tier, fake, 6.75f)))
                     Assert.IsTrue(ids.Contains(cue.Id), cue.Id);
-            Assert.AreEqual(28, ids.Count, "25 file paket + 3 placeholder");
+            Assert.AreEqual(28, ids.Count, "25 file chiptune + door_open, door_close, footstep_wood");
         }
     }
 }

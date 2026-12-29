@@ -117,12 +117,27 @@ namespace CoachXuphir
 
         public bool DoorOpen { get; private set; }
 
-        public void SetDoor(bool open, float seconds = 0.6f)
+        /// <summary>Lama animasi buka 0→80°: mengikuti panjang klip door_open (±1,5 dtk), 1,5 dtk bila klip belum ada.</summary>
+        public static float DoorOpenSeconds => ClipSeconds(SfxId.DoorOpen, 1.5f);
+        /// <summary>Lama animasi tutup: panjang klip door_close bila sudah ada, kalau belum 0,8 dtk.</summary>
+        public static float DoorCloseSeconds => ClipSeconds(SfxId.DoorClose, 0.8f);
+
+        private static float ClipSeconds(string id, float fallback)
+        {
+            var lib = SfxLibrary.Load();
+            var clip = lib != null ? lib.Find(id)?.First : null;
+            return clip != null ? Mathf.Clamp(clip.length, 0.6f, 2.5f) : fallback;
+        }
+
+        /// <summary>Buka/tutup pintu. <paramref name="seconds"/> &lt; 0 = ikut panjang klip suaranya.</summary>
+        public void SetDoor(bool open, float seconds = -1f)
         {
             if (doorPivot == null || DoorOpen == open) return;
             DoorOpen = open;
-            // Klip pintu belum ada (placeholder di SfxLibrary): dilewati tanpa error.
-            SfxPlayer.TryPlay(open ? SfxId.DoorOpen : SfxId.DoorClose);
+            if (seconds < 0f) seconds = open ? DoorOpenSeconds : DoorCloseSeconds;
+            // Suara tepat saat daun pintu mulai berputar. Dipicu ulang sebelum selesai: suara yang masih berbunyi tidak diulang.
+            // door_close belum ada filenya (placeholder): dilewati tanpa error.
+            SfxPlayer.TryPlayIfIdle(open ? SfxId.DoorOpen : SfxId.DoorClose);
             if (doorRoutine != null) StopCoroutine(doorRoutine);
             doorRoutine = StartCoroutine(Door(open ? doorOpenAngle : 0f, seconds));
         }
@@ -131,6 +146,14 @@ namespace CoachXuphir
         public float DoorAngle => doorAngle;
         /// <summary>Pintu benar-benar tertutup (tidak sedang bergerak).</summary>
         public bool DoorClosed => !DoorOpen && Mathf.Abs(doorAngle) < 0.5f;
+        /// <summary>Seberapa terbuka (0 = tertutup, 1 = 80°).</summary>
+        public float DoorOpenFraction => Mathf.Abs(doorOpenAngle) > 0.01f ? Mathf.Clamp01(doorAngle / doorOpenAngle) : 1f;
+        /// <summary>Cukup terbuka untuk dilewati avatar (≥ 75%). Kalau belum, avatar menunggu sebentar di depan pintu.</summary>
+        public bool DoorPassable => doorPivot == null || DoorOpen && DoorOpenFraction >= 0.75f;
+        /// <summary>Titik ambang pintu (tengah antara titik luar dan dalam pintu, dunia); null bila pintu tidak ada.</summary>
+        public Vector3? Doorway => doorPivot != null && insidePoint != null && outsidePoint != null
+            ? Vector3.Lerp(insidePoint.position, outsidePoint.position, 0.5f)
+            : (Vector3?)null;
 
         private IEnumerator Door(float target, float seconds)
         {

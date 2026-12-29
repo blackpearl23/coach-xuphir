@@ -1,0 +1,9 @@
+FOOTSTEP KAYU - dipotong dari Preview.ogg detik 14,3 - 17,4
+11 langkah terpisah: footstep_wood_01.wav .. footstep_wood_11.wav (WAV 44,1 kHz mono, 0,25-0,39 s).
+Tiap langkah diawali tepat di hentakan kaki, fade-out pendek, kekerasan disamakan, puncak maks -3 dB.
+
+Cara pakai di Unity (SfxLibrary id "footstep_wood"):
+- Masukkan ke-11 klip sebagai satu id; tiap langkah pilih ACAK (hindari klip yang sama 2x berturut).
+- Random pitch 0.94-1.06, random volume 0.85-1.0.
+- Putar setiap kaki menapak (event dari PlayerAnimator), bukan dengan timer tetap.
+- Jalan keluar lesu (Rookie/Dark System): langkah lebih lambat, volume -4 dB.

@@ -13,16 +13,27 @@ using Object = UnityEngine.Object;
 namespace CoachXuphir.EditorTools
 {
     /// <summary>
-    /// Setelan import SFX chiptune (<c>Assets/Audio/SFX/sfx/sfx_*.wav</c>): Decompress On Load, Preload, Force To Mono.
+    /// Setelan import SFX (<c>Assets/Audio/SFX/sfx/sfx_*.wav|mp3</c> dan <c>Assets/Audio/SFX/footsteps/footstep_wood_*.wav</c>):
+    /// Decompress On Load, Preload, Force To Mono.
     /// </summary>
     public sealed class SfxImportRules : AssetPostprocessor
     {
         public const string Folder = "Assets/Audio/SFX/sfx/";
+        public const string FootstepFolder = "Assets/Audio/SFX/footsteps/";
 
-        public static bool Applies(string path) =>
-            path.Replace('\\', '/').StartsWith(Folder, StringComparison.OrdinalIgnoreCase) &&
-            Path.GetFileName(path).StartsWith("sfx_", StringComparison.OrdinalIgnoreCase) &&
-            path.EndsWith(".wav", StringComparison.OrdinalIgnoreCase);
+        public static bool Applies(string path)
+        {
+            if (string.IsNullOrEmpty(path)) return false;
+            path = path.Replace('\\', '/');
+            var name = Path.GetFileName(path);
+            var audio = path.EndsWith(".wav", StringComparison.OrdinalIgnoreCase) || path.EndsWith(".mp3", StringComparison.OrdinalIgnoreCase);
+            if (!audio) return false;
+            if (path.StartsWith(Folder, StringComparison.OrdinalIgnoreCase))
+                return name.StartsWith("sfx_", StringComparison.OrdinalIgnoreCase) && path.IndexOf('/', Folder.Length) < 0;
+            if (path.StartsWith(FootstepFolder, StringComparison.OrdinalIgnoreCase))
+                return name.StartsWith("footstep_", StringComparison.OrdinalIgnoreCase) && path.IndexOf('/', FootstepFolder.Length) < 0;
+            return false;
+        }
 
         private void OnPreprocessAudio()
         {
@@ -58,6 +69,9 @@ namespace CoachXuphir.EditorTools
     {
         public const string SfxFolder = "Assets/Audio/SFX/sfx";
         public const string DemoFolder = "Assets/Audio/SFX/demo";
+        public const string FootstepFolder = "Assets/Audio/SFX/footsteps";
+        /// <summary>Contoh suara (demo_*.wav) di footsteps/ dipindah ke sini: diabaikan Unity, tidak ikut build.</summary>
+        public const string FootstepDemoFolder = FootstepFolder + "/demo~";
         public const string ResourcesDir = "Assets/CoachXuphir/Resources/CoachXuphir";
         public const string LibraryPath = ResourcesDir + "/SfxLibrary.asset";
         public const string MixerPath = ResourcesDir + "/CoachXuphirMixer.mixer";
@@ -81,7 +95,9 @@ namespace CoachXuphir.EditorTools
             if (!AssetDatabase.IsValidFolder(SfxFolder)) return;
             var lib = AssetDatabase.LoadAssetAtPath<SfxLibrary>(LibraryPath);
             var needs = lib == null || AssetDatabase.LoadAssetAtPath<AudioMixer>(MixerPath) == null || AssetDatabase.IsValidFolder(DemoFolder) ||
-                        SfxId.All().Any(id => lib.Find(id) == null);
+                        lib.version < SfxLibrary.CurrentVersion || SfxId.All().Any(id => lib.Find(id) == null) ||
+                        Directory.Exists(FootstepFolder) && Directory.GetFiles(FootstepFolder, "demo_*").Length > 0 ||
+                        BuildFiles().Any(kv => lib.Find(kv.Key) == null || lib.Find(kv.Key).ClipCount < kv.Value.Count);
             if (needs) Run(false);
         }
 
@@ -120,7 +136,7 @@ namespace CoachXuphir.EditorTools
                 EditorUtility.SetDirty(lib);
             }
             AssetDatabase.SaveAssets();
-            var withClip = lib != null ? lib.entries.Count(e => e.clip != null) : 0;
+            var withClip = lib != null ? lib.entries.Count(e => e.ClipCount > 0) : 0;
             var msg = $"SfxLibrary {lib?.entries.Count ?? 0} id ({withClip} dengan klip), mixer {(mixer != null ? "ada" : "GAGAL")}, " +
                       $"ducking {(ducks ? "sidechain Duck Volume di mixer" : "dari kode")}.";
             Debug.Log("[CoachXuphir] Audio: " + msg);
@@ -131,6 +147,25 @@ namespace CoachXuphir.EditorTools
         /// <summary>demo/ → demo~ (folder berakhiran ~ tidak di-import Unity, jadi tidak ikut build).</summary>
         public static void MoveDemoOut()
         {
+            // footsteps/demo_*.wav → footsteps/demo~/ (rekaman contoh jalan masuk lalu keluar lesu, hanya untuk didengar).
+            if (Directory.Exists(FootstepFolder))
+            {
+                var demos = Directory.GetFiles(FootstepFolder, "demo_*").Where(f => !f.EndsWith(".meta")).ToArray();
+                if (demos.Length > 0)
+                {
+                    Directory.CreateDirectory(FootstepDemoFolder);
+                    foreach (var f in demos)
+                    {
+                        var dst = Path.Combine(FootstepDemoFolder, Path.GetFileName(f));
+                        if (File.Exists(dst)) File.Delete(f);
+                        else File.Move(f, dst);
+                        if (File.Exists(f + ".meta")) File.Delete(f + ".meta");
+                    }
+                    AssetDatabase.Refresh();
+                    Debug.Log("[CoachXuphir] Audio: demo langkah kaki dipindah ke footsteps/demo~ (tidak masuk build).");
+                }
+            }
+
             var full = Path.GetFullPath(DemoFolder);
             if (!Directory.Exists(full)) return;
             var target = full + "~";
@@ -155,10 +190,14 @@ namespace CoachXuphir.EditorTools
             Debug.Log("[CoachXuphir] Audio: folder demo dipindah ke demo~ (tidak di-import, tidak masuk build).");
         }
 
+        private static string[] AudioFolders() =>
+            new[] { SfxFolder, FootstepFolder }.Where(AssetDatabase.IsValidFolder).ToArray();
+
         private static void ReimportSfx()
         {
-            if (!AssetDatabase.IsValidFolder(SfxFolder)) return;
-            foreach (var guid in AssetDatabase.FindAssets("t:AudioClip", new[] { SfxFolder }))
+            var folders = AudioFolders();
+            if (folders.Length == 0) return;
+            foreach (var guid in AssetDatabase.FindAssets("t:AudioClip", folders))
             {
                 var path = AssetDatabase.GUIDToAssetPath(guid);
                 if (!SfxImportRules.Applies(path)) continue;
@@ -166,8 +205,36 @@ namespace CoachXuphir.EditorTools
             }
         }
 
-        /// <summary>Id dari nama file: sfx_card_spin.wav → card_spin.</summary>
-        public static string IdOf(string path) => Path.GetFileNameWithoutExtension(path).Substring(4);
+        /// <summary>
+        /// Id dari nama file: sfx_card_spin.wav → card_spin, sfx_door_open.mp3 → door_open,
+        /// footstep_wood_07.wav → footstep_wood (varian bernomor = satu id dengan banyak klip).
+        /// </summary>
+        public static string IdOf(string path)
+        {
+            var name = Path.GetFileNameWithoutExtension(path);
+            if (name.StartsWith("sfx_", StringComparison.OrdinalIgnoreCase)) name = name.Substring(4);
+            var cut = name.LastIndexOf('_');
+            if (cut > 0 && cut < name.Length - 1 && name.Skip(cut + 1).All(char.IsDigit) && name.StartsWith("footstep_", StringComparison.OrdinalIgnoreCase))
+                name = name.Substring(0, cut);
+            return name;
+        }
+
+        /// <summary>File audio per id (klip bervarian diurutkan menurut nama).</summary>
+        private static Dictionary<string, List<AudioClip>> BuildFiles()
+        {
+            var files = new Dictionary<string, List<AudioClip>>();
+            var folders = AudioFolders();
+            if (folders.Length == 0) return files;
+            foreach (var path in AssetDatabase.FindAssets("t:AudioClip", folders).Select(AssetDatabase.GUIDToAssetPath).Where(SfxImportRules.Applies).OrderBy(p => p, StringComparer.Ordinal))
+            {
+                var clip = AssetDatabase.LoadAssetAtPath<AudioClip>(path);
+                if (clip == null) continue;
+                var id = IdOf(path);
+                if (!files.TryGetValue(id, out var list)) files[id] = list = new List<AudioClip>();
+                list.Add(clip);
+            }
+            return files;
+        }
 
         public static SfxLibrary BuildLibrary()
         {
@@ -178,28 +245,39 @@ namespace CoachXuphir.EditorTools
                 lib = ScriptableObject.CreateInstance<SfxLibrary>();
                 AssetDatabase.CreateAsset(lib, LibraryPath);
             }
-            var files = new Dictionary<string, AudioClip>();
-            if (AssetDatabase.IsValidFolder(SfxFolder))
-                foreach (var guid in AssetDatabase.FindAssets("t:AudioClip", new[] { SfxFolder }))
-                {
-                    var path = AssetDatabase.GUIDToAssetPath(guid);
-                    if (!SfxImportRules.Applies(path)) continue;
-                    files[IdOf(path)] = AssetDatabase.LoadAssetAtPath<AudioClip>(path);
-                }
+            var files = BuildFiles();
             var ids = SfxId.All().ToList();
             foreach (var id in files.Keys.OrderBy(k => k)) if (!ids.Contains(id)) ids.Add(id);
+            var upgrade = lib.version < SfxLibrary.CurrentVersion;
             foreach (var id in ids)
             {
                 var e = lib.Find(id);
                 if (e == null)
                 {
-                    SfxLibrary.Defaults(id, out var vol, out var pitch, out var cd);
-                    e = new SfxLibrary.Entry { id = id, volume = vol, pitchRange = pitch, cooldown = cd };
+                    e = SfxLibrary.NewEntry(id);
                     lib.entries.Add(e);
                 }
-                if (e.clip == null && files.TryGetValue(id, out var clip)) e.clip = clip;
-                e.placeholder = SfxId.Placeholders.Contains(id) && e.clip == null;
+                else if (upgrade && (id == SfxId.FootstepWood || id == SfxId.DoorOpen))
+                {
+                    // v2: langkah kaki dan pintu dari placeholder menjadi klip asli, nilai bawaannya baru.
+                    SfxLibrary.ApplyDefaults(e);
+                }
+                if (e.clips == null) e.clips = new List<AudioClip>();
+                // Migrasi: klip tunggal lama → daftar klip.
+                if (e.clip != null)
+                {
+                    if (!e.clips.Contains(e.clip)) e.clips.Insert(0, e.clip);
+                    e.clip = null;
+                }
+                e.clips.RemoveAll(c => c == null);
+                // Tambah klip yang belum ada (tidak pernah menghapus pilihan manual di Inspector).
+                if (files.TryGetValue(id, out var found))
+                    foreach (var c in found)
+                        if (!e.clips.Contains(c)) e.clips.Add(c);
+                // TODO(audio): door_close belum punya file; entri tetap ada dengan klip kosong dan dilewati tanpa error.
+                e.placeholder = SfxId.Placeholders.Contains(id) && e.ClipCount == 0;
             }
+            lib.version = SfxLibrary.CurrentVersion;
             EditorUtility.SetDirty(lib);
             return lib;
         }
