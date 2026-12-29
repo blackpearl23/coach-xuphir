@@ -49,7 +49,16 @@ namespace CoachXuphir
         public void UseRoom(ScoutRoomFx fx)
         {
             roomFx = fx;
-            if (fx != null) keyIntensity = fx.keyIntensity;
+            if (fx != null)
+            {
+                keyIntensity = fx.keyIntensity;
+                if (key != null)
+                {
+                    key.transform.rotation = Quaternion.Euler(fx.sunEuler);
+                    key.shadows = LightShadows.Soft;
+                    key.shadowStrength = 0.65f;
+                }
+            }
             ApplyNow();
         }
 
@@ -57,16 +66,17 @@ namespace CoachXuphir
         {
             if (roomFx != null)
             {
-                // Ruangan asli sudah punya lampu meja/lorong/sorot: ambient tetap gelap, hanya diwarnai mood.
+                // Ruangan asli terang (matahari dari jendela di belakang kamera); mood mewarnai matahari dan ambient.
+                var tint = roomFx.moodTint;
                 switch (mood)
                 {
                     case Mood.Ngamuk:
-                        lc = Palette.AmbientNgamuk;
-                        amb = Color.Lerp(roomFx.ambientNormal, Palette.AmbientNgamuk * 0.25f, 0.6f);
+                        lc = Color.Lerp(roomFx.keyNormal, Palette.AmbientNgamuk, tint);
+                        amb = Color.Lerp(roomFx.ambientNormal, Palette.AmbientNgamuk * 0.45f, tint);
                         return;
                     case Mood.HappyHour:
-                        lc = Palette.AmbientHappyHour;
-                        amb = Color.Lerp(roomFx.ambientNormal, Palette.AmbientHappyHour * 0.3f, 0.55f);
+                        lc = Color.Lerp(roomFx.keyNormal, Palette.AmbientHappyHour, tint);
+                        amb = Color.Lerp(roomFx.ambientNormal, Palette.AmbientHappyHour * 0.5f, tint);
                         return;
                     default:
                         lc = roomFx.keyNormal;

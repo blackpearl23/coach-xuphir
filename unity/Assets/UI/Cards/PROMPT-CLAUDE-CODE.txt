@@ -1,0 +1,54 @@
+Konteks: proyek Coach Xuphir (docs/PRD.md, bagian Sistem kartu dan Gameplay loop).
+Model kartu ada di unity/Assets/UI/Cards/player_card.glb, posisi slot di
+unity/Assets/UI/Cards/card_slots.json (baca BACA-DULU.txt di folder itu).
+Tunjukkan rencana singkat sebelum mulai.
+
+1. CardView (prefab dari player_card.glb), muncul di Marker_CardReveal dan menghadap Camera_Card:
+   - Aktifkan hanya Front_<tier> yang sesuai; Back selalu aktif (sisi -Z).
+   - Isi slot (cari node Slot_* di Front aktif, ukuran dari card_slots.json):
+     Slot_ovr: angka OVR besar (TextMeshPro world-space, font pixel, outline gelap).
+     Slot_role: ikon role (jungle/roam/gold/exp/mid) + singkatan JG/RM/GL/EXP/MID.
+     Slot_photo: foto profil TikTok (avatarUrl, async + cache, fallback ikon role).
+     Slot_portrait: RenderTexture kepala avatar blocky pemain (kamera kecil khusus,
+       latar warna tier, ekspresi mengikuti PlayerFace).
+     Slot_name: nama tampilan (auto-shrink, maksimal 14 karakter + "...").
+     Slot_tier: DARK SYSTEM / ROOKIE / PROSPECT / RISING STAR / PRO / MPL READY / LEGEND.
+     Slot_statN_label: MEK, MAK, ROT, TFT, MEN, HPL.
+     Slot_statN_bar: TIMPA bar bawaan gambar: quad latar gelap seukuran slot, lalu bar
+       dinamis (panjang = nilai/99) + angka di kanan. Bar >= 90 warna emas, lainnya warna tier.
+       Stat signature diberi tanda ★ dan berdenyut.
+     Slot_stamp: kosong saat reveal; diisi logo/warna tim saat turn.result ("DRAFTED").
+   - Material kartu transparan (BLEND) di URP, tidak tertutup objek ruangan.
+
+2. CardTierStyle (ScriptableObject per tier): warna utama, warna glow, preset partikel,
+   SFX flip, jumlah putaran spin, slow-mo (Legend 0.5x), durasi total.
+
+3. CardRevealSequence (dipicu card.reveal, total 6 detik):
+   0.0-0.6 kartu (sisi Back menghadap kamera) terbang dari DeskItems/Folders ke Marker_CardReveal, scale 0.3 -> 1
+   0.6-1.2 melayang goyang, "?" berdenyut (emission naik turun)
+   1.2-2.8 spin 3-5 putaran ease-out di sumbu Y; OVR berputar seperti mesin slot lalu berhenti di nilai asli;
+           tepi kartu (Core) bocor glow warna tier
+   2.8     berhenti dengan sisi Front menghadap kamera: flash putih, shockwave ring,
+           overlay layar warna tier 0.4 detik
+   3.0-4.2 stat muncul satu per satu (0.15 detik/stat, SFX tick), bar mengisi
+   4.2-4.6 teks tier dicap (punch scale), avatar di potret ganti ekspresi
+   4.6-6.0 kartu mengecil dan pindah ke slot UI samping (di luar zona aman TikTok)
+   Kirim event ke CoachAnimator di detik 2.8 supaya reaksi Coach sinkron.
+
+4. Variasi tier:
+   - Dark System: setelah flip, glitch + retakan merah, kartu pecah jadi kubus kecil yang jatuh,
+     cap "POKE NIH" dihantam ke layar.
+   - Rookie: glow redup, SFX datar. Prospect/Rising Star: partikel perunggu/perak.
+   - Pro: hujan percikan emas. MPL Ready: petir ungu + camera shake ringan.
+   - Legend: spin slow-mo, layar gelap sesaat, sinar emas, camera shake, lalu kartu terbang ke
+     Frame kosong berikutnya di Wall of Legend (Camera_Wall). Total ±8 detik; timeline giliran menunggu.
+
+5. Fake-out (flag config, default 10%): saat spin, glow tepi emas walaupun tier asli Rookie/Dark System;
+   saat flip glow padam dengan SFX kecewa. Kirim flag fakeout ke server untuk kalimat Coach.
+
+6. Uji: di CoachTest.unity tombol reveal untuk tiap tier, tombol fake-out, slider kecepatan, dan
+   input nama panjang untuk cek auto-shrink. EditMode test: tiap tier punya CardTierStyle; semua
+   Slot_* ditemukan di ketujuh Front; nilai OVR dan stat di kartu sama dengan data card.reveal.
+
+Batasan: jangan ubah logika Game Server kecuali menambah field fakeout. Jaga 60 fps.
+Ringkas perubahan dan cara saya mengeceknya.

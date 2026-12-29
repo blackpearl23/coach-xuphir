@@ -130,7 +130,7 @@ namespace CoachXuphir.Tests
             for (var i = 0; i < 2; i++)
             {
                 var legend = new LegendEntry { Id = 9000 + i, UserId = "u" + i, Name = "Legend Uji " + i, Role = "mid", Ovr = 96, Team = "t1", CreatedAt = 1000 + i };
-                Assert.IsTrue(room.wallOfLegend.Add(legend, data, null, true));
+                Assert.IsTrue(room.wallOfLegend.Add(legend, data, true));
             }
             var t = Time.realtimeSinceStartup;
             while (room.wallOfLegend.PendingRenders > 0 && Time.realtimeSinceStartup - t < 8) yield return null;
@@ -138,7 +138,7 @@ namespace CoachXuphir.Tests
             Assert.AreEqual(1, room.wallOfLegend.FrameOf(9001), "legend berikutnya → bingkai kosong berikutnya");
             var tex = room.wallOfLegend.FrameTexture(0);
             Assert.IsNotNull(tex, "render kartu → Texture2D");
-            Assert.AreEqual(FilterMode.Point, tex.filterMode);
+            Assert.AreEqual(FilterMode.Bilinear, tex.filterMode, "kartu Legend 512×768 dihaluskan");
             var dir = room.wallOfLegend.SaveDir;
             Assert.AreEqual(2, Directory.GetFiles(dir, "*.png").Length, "PNG tersimpan di " + dir);
 

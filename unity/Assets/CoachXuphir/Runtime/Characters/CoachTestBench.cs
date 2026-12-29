@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.IO;
 using CoachXuphir.Core;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -42,7 +43,7 @@ namespace CoachXuphir
         private RoomView stageRoom;
         private PlayerAvatarPool pool;
         private PlayerStage stage;
-        private ImageCache images;
+        private AvatarPortraitRenderer portraits;
         private AvatarController shown;
         private string selectedId;
         private int turnCounter;
@@ -58,6 +59,9 @@ namespace CoachXuphir
         private PlayerStage roomStage;
         private BootstrapData fakeData;
         private int legendCounter;
+        private readonly CardViewBase[] roomCards = new CardViewBase[2];
+        private int cardCounter;
+        private Coroutine portraitBatch;
         private Color benchAmbient;
         private int panel;
         public const string TestWallFolder = "WallOfLegend-CoachTest";
@@ -69,6 +73,8 @@ namespace CoachXuphir
             BuildStage();
             BuildPlayers();
             BuildUi();
+            // Studio potret tidak boleh terlihat kamera uji.
+            cam.cullingMask &= ~AvatarPortraitRenderer.Mask;
         }
 
         private void BuildStage()
@@ -161,9 +167,10 @@ namespace CoachXuphir
             stageRoom.boardApproachPoints = new[] { A("BoardApproach0", new Vector3(1.6f, 0, 1.9f)) };
             stageRoom.boardSideSpots = new[] { A("BoardSide0", new Vector3(1.7f, 0, 0.6f), Quaternion.Euler(0, 210, 0)) };
 
-            images = gameObject.AddComponent<ImageCache>();
+            portraits = AvatarPortraitRenderer.Create(transform, AvatarCatalog.Load());
+            portraits.Warmup();
             pool = root.gameObject.AddComponent<PlayerAvatarPool>();
-            pool.Build(AvatarCatalog.Load(), PrefabCatalog.Load() != null ? PrefabCatalog.Load().playerAvatar : null, images, null);
+            pool.Build(AvatarCatalog.Load(), PrefabCatalog.Load() != null ? PrefabCatalog.Load().playerAvatar : null, null);
             stage = root.gameObject.AddComponent<PlayerStage>();
             stage.room = stageRoom;
             stage.pool = pool;
@@ -277,13 +284,21 @@ namespace CoachXuphir
             {
                 EnsureRoom();
                 director.enabled = true;
-                RenderSettings.ambientLight = room.fx != null ? room.fx.ambientNormal : benchAmbient;
+                var rig = GetComponent<LightingRig>();
+                if (room.fx != null) rig.UseRoom(room.fx);
                 director.Cut(Shot.Wide, 0);
                 director.Snap();
                 return;
             }
             if (director != null) director.enabled = false;
-            if (room != null) RenderSettings.ambientLight = benchAmbient;
+            if (room != null)
+            {
+                var rig = GetComponent<LightingRig>();
+                rig.UseRoom(null);
+                rig.keyIntensity = 1.15f;
+                if (rig.key != null) rig.key.transform.rotation = Quaternion.Euler(40, 160, 0);
+                rig.ApplyNow();
+            }
             cameraMode = panel == 1 ? 2 : 0;
             Frame();
         }
@@ -400,10 +415,29 @@ namespace CoachXuphir
             director.coachFocus = roomCoach.Head;
             RoomPostProcessing.Enable(cam, room);
 
-            fakeData = new BootstrapData();
+            fakeData = BootstrapData.Defaults();
+            fakeData.Teams.Clear();
             for (var i = 1; i <= 9; i++)
-                fakeData.Teams.Add(new TeamInfo { Id = "uji" + i, Name = "Tim Uji " + i, Color = "#888888", Plaque = i });
-            if (room.draftBoard != null) room.draftBoard.SetTeams(fakeData.Teams, null, null, images);
+                fakeData.Teams.Add(new TeamInfo { Id = "uji" + i, Name = "UJI" + i, Color = "#" + ColorUtility.ToHtmlStringRGB(Color.HSVToRGB(i / 9f, 0.6f, 0.85f)), Plaque = i });
+            if (room.draftBoard != null) room.draftBoard.SetTeams(fakeData.Teams, null, null, null);
+
+            // Kartu glb (atau kartu cadangan) + perender kartu Legend, sama seperti GameRoot.
+            var catalog = PrefabCatalog.Load();
+            for (var i = 0; i < 2; i++)
+            {
+                CardViewBase c;
+                if (catalog != null && catalog.card != null)
+                {
+                    c = Instantiate(catalog.card, room.transform);
+                    c.gameObject.SetActive(false);
+                }
+                else c = CardView.Create(room.transform, "Card" + i);
+                c.portraits = portraits;
+                c.portraitSlot = i;
+                roomCards[i] = c;
+            }
+            if (catalog != null && catalog.card is PlayerCardView glbCard && room.wallOfLegend != null)
+                room.wallOfLegend.cardRenderer = LegendCardRenderer.Create(transform, glbCard, portraits);
 
             roomStage = room.gameObject.AddComponent<PlayerStage>();
             roomStage.room = room;
@@ -431,6 +465,17 @@ namespace CoachXuphir
                         var mood = i == 3 ? Mood.Ngamuk : i == 4 ? Mood.HappyHour : Mood.Normal;
                         if (room.fx != null) room.fx.SetMood(mood);
                         roomCoach.SetBaseExpression(mood == Mood.Ngamuk ? CoachExpression.Marah : CoachExpression.Normal);
+                        break;
+                }
+            });
+            y = Row(root, "Kartu dan potret avatar (avatar = pilihan di panel Pemain)", y, new[] { "Kartu acak", "Kartu Legend", "Render potret (280 PNG)" }, i =>
+            {
+                switch (i)
+                {
+                    case 0: ShowCard(CardTierStyle.Tiers[UnityEngine.Random.Range(0, CardTierStyle.Tiers.Length)]); break;
+                    case 1: ShowCard("legend"); break;
+                    case 2:
+                        if (portraitBatch == null) portraitBatch = StartCoroutine(RenderAllPortraits());
                         break;
                 }
             });
@@ -475,10 +520,79 @@ namespace CoachXuphir
                 Team = fakeData.Teams[legendCounter % fakeData.Teams.Count].Id,
                 CreatedAt = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(),
             };
-            legend.Stats.Add(new KeyValuePair<string, int>("mekanik", 96));
-            legend.Stats.Add(new KeyValuePair<string, int>("gamesense", 94));
-            room.wallOfLegend.Add(legend, fakeData, images, true);
+            foreach (var id in PlayerCardView.StatOrder)
+                legend.Stats.Add(new KeyValuePair<string, int>(id, UnityEngine.Random.Range(90, 100)));
+            // Kartu Legend memakai avatar yang dipilih di panel Pemain.
+            if (item != null) portraits.Remember(legend.UserId, item.Id);
+            room.wallOfLegend.Add(legend, fakeData, true);
             director.Cut(Shot.Wall);
+        }
+
+        /// <summary>Kartu tier tertentu dengan avatar pilihan: reveal lengkap di Marker_CardReveal, lalu cap tim.</summary>
+        private void ShowCard(string tier)
+        {
+            var c = roomCards[0];
+            if (c == null) return;
+            cardCounter++;
+            var item = pool.Find(selectedId);
+            var role = item?.Role ?? "jungle";
+            var player = new TurnPlayer { Slot = 0, UserId = "uji-kartu-" + cardCounter, Name = cardCounter % 3 == 0 ? "NamaPenontonPanjangSekali" + cardCounter : "Penonton " + cardCounter, Role = role };
+            var range = fakeData.Tiers.Find(t => t.Id == tier);
+            var ovr = range != null ? UnityEngine.Random.Range(range.OvrMin, range.OvrMax + 1) : 70;
+            var card = new CardData { Slot = 0, UserId = player.UserId, Role = role, Tier = tier, Ovr = ovr };
+            foreach (var id in PlayerCardView.StatOrder)
+                card.Stats.Add(new KeyValuePair<string, int>(id, Mathf.Clamp(ovr + UnityEngine.Random.Range(-9, 10), 30, 99)));
+            card.Signature = new Signature { Stat = PlayerCardView.StatOrder[cardCounter % 6] };
+            c.transform.SetPositionAndRotation(room.cardAnchor.position, room.cardAnchor.rotation);
+            c.transform.localScale = Vector3.one;
+            if (roomCards[1] != null) roomCards[1].Hide(0);
+            portraits.BeginTurn();
+            c.Prepare(player, fakeData);
+            c.SetAvatar(selectedId);
+            c.BeginReveal(card, fakeData, 4.5f, null);
+            director.Cut(Shot.Card, 0.6f, c.transform);
+            StartCoroutine(StampLater(c, 5.2f));
+        }
+
+        private IEnumerator StampLater(CardViewBase c, float seconds)
+        {
+            yield return Tween.Wait(seconds);
+            var team = fakeData.Teams[UnityEngine.Random.Range(0, fakeData.Teams.Count)];
+            c.ApplyResult(new TurnResultData { Slot = 0, Team = team.Id, Outcome = "starter", Text = "" }, fakeData, null);
+            Debug.Log($"[CoachXuphir] Uji kartu: potret {portraits.LastMs:0.0} ms, {portraits.TurnRenders} render giliran ini (maks {portraits.MaxTurnRenders}).");
+        }
+
+        /// <summary>Folder hasil tombol Render potret: unity/Screenshots/portraits (di build: di samping folder Data).</summary>
+        public static string PortraitFolder => Path.GetFullPath(Path.Combine(Application.dataPath, "..", "Screenshots", "portraits"));
+
+        /// <summary>10 avatar × 4 ekspresi × 7 tier → PNG 512² di <see cref="PortraitFolder"/>. 4 render per frame.</summary>
+        private IEnumerator RenderAllPortraits()
+        {
+            var catalog = AvatarCatalog.Load();
+            if (catalog == null)
+            {
+                portraitBatch = null;
+                yield break;
+            }
+            Directory.CreateDirectory(PortraitFolder);
+            var rt = portraits.PortraitTexture(0);
+            var n = 0;
+            var ms = 0f;
+            var expressions = (PlayerExpression[])Enum.GetValues(typeof(PlayerExpression));
+            foreach (var e in catalog.avatars)
+            foreach (var x in expressions)
+            foreach (var tier in CardTierStyle.Tiers)
+            {
+                if (!portraits.RenderInto(rt, e.id, x, tier, false)) continue;
+                ms += portraits.LastMs;
+                var tex = AvatarPortraitRenderer.ReadBack(rt);
+                File.WriteAllBytes(Path.Combine(PortraitFolder, $"{e.id}_{x.ToString().ToLowerInvariant()}_{tier}.png"), tex.EncodeToPNG());
+                Destroy(tex);
+                if (++n % 4 == 0) yield return null;
+            }
+            portraits.Invalidate(0);
+            Debug.Log($"[CoachXuphir] Render potret: {n} PNG di {PortraitFolder} (rata-rata {(n > 0 ? ms / n : 0):0.00} ms per potret).");
+            portraitBatch = null;
         }
 
         /// <summary>Giliran di ruangan asli: masuk lewat pintu (shot Door), duduk/berdiri, Coach, kartu, reaksi, keluar.</summary>

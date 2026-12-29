@@ -30,7 +30,6 @@ namespace CoachXuphir
 
         private readonly List<Item> items = new List<Item>();
         private List<KeyValuePair<string, string>> pairs = new List<KeyValuePair<string, string>>();
-        private ImageCache images;
         private System.Func<BootstrapData> data;
 
         public IReadOnlyList<Item> Items => items;
@@ -45,9 +44,8 @@ namespace CoachXuphir
         public AvatarChoice LastChoice { get; private set; }
 
         /// <summary>Buat semua instance. <paramref name="fallbackPrefab"/> dipakai bila katalog kosong (slot playerAvatar PrefabCatalog).</summary>
-        public void Build(AvatarCatalog catalog, PlayerAvatarViewBase fallbackPrefab, ImageCache imageCache, System.Func<BootstrapData> bootstrap)
+        public void Build(AvatarCatalog catalog, PlayerAvatarViewBase fallbackPrefab, System.Func<BootstrapData> bootstrap)
         {
-            images = imageCache;
             data = bootstrap;
             if (catalog != null)
                 foreach (var e in catalog.avatars)
@@ -130,7 +128,7 @@ namespace CoachXuphir
             var d = data?.Invoke() ?? BootstrapData.Defaults();
             var roleColor = Palette.Role(role);
             c.View.SetJersey(roleColor);
-            item.Nametag.Set(p.Name, d.RoleLabel(role), role, roleColor, p.AvatarUrl, images);
+            item.Nametag.Set(p.Name, d.RoleLabel(role), role, roleColor);
             item.View.gameObject.SetActive(true);
             item.View.ResetForPool();
             controller = c;

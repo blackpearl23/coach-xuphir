@@ -15,5 +15,5 @@ MonoBehaviour:
   room: {fileID: 4334470483177656656, guid: 5edfbeed16f9df14d9cecc038b73b96e, type: 3}
   coach: {fileID: 337716676071461243, guid: 977eb2ee5f2862b48b25fc8dc5fcf2ca, type: 3}
   playerAvatar: {fileID: 0}
-  card: {fileID: 0}
+  card: {fileID: 2414759053061705083, guid: 5db8ee123fb3a004b8ca55852de215d2, type: 3}
   music: {fileID: 0}

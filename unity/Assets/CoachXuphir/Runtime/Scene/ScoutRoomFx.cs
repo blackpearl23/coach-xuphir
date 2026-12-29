@@ -34,10 +34,16 @@ namespace CoachXuphir
         public Light discoLight;
         public ParticleSystem confetti;
 
-        [Header("Ambient ruangan (LightingRig)")]
-        public Color ambientNormal = new Color(0.17f, 0.19f, 0.32f);
-        public Color keyNormal = new Color(0.72f, 0.76f, 0.98f);
-        public float keyIntensity = 0.6f;
+        [Header("Cahaya ruangan (LightingRig)")]
+        [Tooltip("Ambient: ruangan terang seperti siang hari.")]
+        public Color ambientNormal = new Color(0.62f, 0.62f, 0.66f);
+        [Tooltip("Matahari dari jendela besar di belakang kamera (directional light kunci).")]
+        public Color keyNormal = new Color(1f, 0.93f, 0.8f);
+        public float keyIntensity = 1.5f;
+        [Tooltip("Arah matahari: dari sisi kamera (-Z) ke dinding belakang, sedikit dari atas kanan.")]
+        public Vector3 sunEuler = new Vector3(32, -12, 0);
+        [Tooltip("Seberapa kuat warna mood (Ngamuk merah, Happy Hour emas) mewarnai matahari dan ambient.")]
+        [Range(0, 1)] public float moodTint = 0.55f;
 
         private Mood mood = Mood.Normal;
         private float blend = 1;

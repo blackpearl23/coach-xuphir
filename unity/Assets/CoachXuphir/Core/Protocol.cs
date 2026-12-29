@@ -4,7 +4,8 @@ using System.Collections.Generic;
 namespace CoachXuphir.Core
 {
     // Model pesan WebSocket server -> Unity. Sumber kebenarannya: packages/shared/src/index.ts
-    // (ServerToDisplay / DisplayToServer). Field yang tidak dikenal diabaikan.
+    // (ServerToDisplay / DisplayToServer). Field yang tidak dikenal diabaikan, termasuk avatarUrl: gambar di kartu,
+    // nametag, dan Wall of Legend memakai avatar blocky pemain, bukan foto profil TikTok.
 
     public abstract class DisplayMessage
     {
@@ -18,7 +19,6 @@ namespace CoachXuphir.Core
         public int Slot;
         public string UserId;
         public string Name;
-        public string AvatarUrl;
         public string Role;
         public string RequestedRole;
         /// <summary>2 = Langsung, 1 = Priority, 0 = Normal.</summary>
@@ -132,7 +132,6 @@ namespace CoachXuphir.Core
         public long Id;
         public string UserId;
         public string Name;
-        public string AvatarUrl;
         public string Role;
         public List<KeyValuePair<string, int>> Stats = new List<KeyValuePair<string, int>>();
         public int Ovr;
@@ -250,7 +249,6 @@ namespace CoachXuphir.Core
                             Id = l.Long("id"),
                             UserId = l.Str("userId"),
                             Name = l.Str("name", ""),
-                            AvatarUrl = l.Str("avatarUrl"),
                             Role = l.Str("role"),
                             Stats = ParseStats(l.Obj("stats")),
                             Ovr = l.Int("ovr"),
@@ -296,7 +294,6 @@ namespace CoachXuphir.Core
             Slot = d.Int("slot"),
             UserId = d.Str("userId"),
             Name = d.Str("name", ""),
-            AvatarUrl = d.Str("avatarUrl"),
             Role = d.Str("role"),
             RequestedRole = d.Str("requestedRole"),
             Lane = d.Int("lane"),

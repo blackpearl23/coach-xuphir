@@ -5,10 +5,9 @@ using UnityEngine.UI;
 namespace CoachXuphir
 {
     /// <summary>
-    /// Nametag di atas kepala avatar: foto profil TikTok (bingkai warna role) + nama + role. Selalu menghadap
-    /// kamera, dan digeser supaya tidak masuk zona UI TikTok (atas 0–180 px, bawah ≥ 65%). Dibuat sekali per
-    /// avatar di pool lalu diisi ulang tiap giliran (<see cref="Set"/> / <see cref="Clear"/>).
-    /// Foto dimuat async lewat ImageCache; bila gagal atau kosong tampil ikon role.
+    /// Nametag di atas kepala avatar: ikon role (bingkai warna role) + nama tampilan + role. Tanpa foto profil.
+    /// Selalu menghadap kamera, dan digeser supaya tidak masuk zona UI TikTok (atas 0–180 px, bawah ≥ 65%).
+    /// Dibuat sekali per avatar di pool lalu diisi ulang tiap giliran (<see cref="Set"/> / <see cref="Clear"/>).
     /// </summary>
     public sealed class Nametag : MonoBehaviour
     {
@@ -19,7 +18,7 @@ namespace CoachXuphir
         private Transform content;
         private Image frame;
         private Image stripe;
-        private RawImage photo;
+        private RawImage icon;
         private Text nameLabel;
         private Text roleLabel;
         private float alpha = 1;
@@ -30,8 +29,8 @@ namespace CoachXuphir
         /// <summary>Geser terakhir karena zona aman (px layar 1080×1920, positif = ke bawah).</summary>
         public float SafeShiftPx { get; private set; }
         public string Shown => nameLabel != null ? nameLabel.text : null;
-        /// <summary>Foto profil sudah tampil (bukan ikon role).</summary>
-        public bool HasPhoto { get; private set; }
+        /// <summary>Tekstur ikon role yang tampil.</summary>
+        public Texture Icon => icon != null ? icon.texture : null;
 
         public static Nametag Create(Transform anchor)
         {
@@ -43,11 +42,11 @@ namespace CoachXuphir
             return tag;
         }
 
-        /// <summary>Cara lama (satu kali pakai).</summary>
-        public static Nametag Create(Transform anchor, string name, string roleLabel, Color roleColor, string avatarUrl, ImageCache images, string roleId = null)
+        /// <summary>Satu kali pakai.</summary>
+        public static Nametag Create(Transform anchor, string name, string roleLabel, Color roleColor, string roleId = null)
         {
             var tag = Create(anchor);
-            tag.Set(name, roleLabel, roleId, roleColor, avatarUrl, images);
+            tag.Set(name, roleLabel, roleId, roleColor);
             return tag;
         }
 
@@ -59,16 +58,16 @@ namespace CoachXuphir
             group = canvas.gameObject.AddComponent<CanvasGroup>();
             var bg = Ui.Fill(content, "Bg", new Color(0.04f, 0.04f, 0.06f, 0.82f));
             stripe = Ui.Panel(bg.transform, "RoleStripe", 0, 0, 12, 120, Color.white);
-            frame = Ui.Panel(bg.transform, "PhotoFrame", 18, 6, 108, 108, Color.white);
-            photo = Ui.Raw(frame.transform, "Photo", 5, 5, 98, 98, Color.white);
+            frame = Ui.Panel(bg.transform, "RoleFrame", 18, 6, 108, 108, Color.white);
+            icon = Ui.Raw(frame.transform, "RoleIcon", 5, 5, 98, 98, Color.white);
             nameLabel = Ui.Label(bg.transform, "Name", 136, 8, 370, 62, "", 42, TextAnchor.MiddleLeft, Color.white, FontStyle.Bold, bestFit: true);
             roleLabel = Ui.Label(bg.transform, "Role", 136, 68, 370, 44, "", 30, TextAnchor.MiddleLeft, Color.white);
         }
 
-        /// <summary>Isi nametag. Foto dimuat async; selama belum ada (atau gagal) tampil ikon role.</summary>
-        public void Set(string displayName, string role, string roleId, Color roleColor, string avatarUrl, ImageCache images)
+        /// <summary>Isi nametag: nama tampilan + ikon role.</summary>
+        public void Set(string displayName, string role, string roleId, Color roleColor)
         {
-            var v = ++version;
+            version++;
             nameLabel.text = Ui.Clip(displayName ?? "", 22);
             roleLabel.text = role ?? "";
             roleLabel.color = roleColor;
@@ -77,23 +76,13 @@ namespace CoachXuphir
             ShowIcon(roleId, roleColor);
             alpha = targetAlpha = 1;
             if (group != null) group.alpha = 1;
-            if (string.IsNullOrEmpty(avatarUrl) || images == null) return;
-            images.Get(avatarUrl, tex =>
-            {
-                if (this == null || v != version || tex == null) return;
-                photo.texture = tex;
-                photo.color = Color.white;
-                photo.uvRect = new Rect(0, 0, 1, 1);
-                HasPhoto = true;
-            });
         }
 
         private void ShowIcon(string roleId, Color roleColor)
         {
-            HasPhoto = false;
-            photo.texture = RoleIcons.Get(roleId);
+            icon.texture = RoleIcons.Get(roleId);
             // Ikon putih di atas bingkai warna role (RawImage transparan di luar bentuk ikon).
-            photo.color = Color.Lerp(Color.white, roleColor, 0.15f);
+            icon.color = Color.Lerp(Color.white, roleColor, 0.15f);
         }
 
         /// <summary>Kosongkan saat avatar kembali ke pool (callback foto lama diabaikan).</summary>
@@ -102,8 +91,7 @@ namespace CoachXuphir
             version++;
             nameLabel.text = "";
             roleLabel.text = "";
-            photo.texture = null;
-            HasPhoto = false;
+            icon.texture = null;
             SafeShiftPx = 0;
             alpha = targetAlpha = 1;
             if (content != null) content.localPosition = Vector3.zero;

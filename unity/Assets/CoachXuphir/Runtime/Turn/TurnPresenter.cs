@@ -25,7 +25,7 @@ namespace CoachXuphir
         public HudView hud;
         public CoachVoice voice;
         public Sfx sfx;
-        public ImageCache images;
+        public AvatarPortraitRenderer portraits;
         public CardViewBase[] cards = new CardViewBase[2];
         public PlayerStage stage;
         public Func<BootstrapData> data;
@@ -70,6 +70,7 @@ namespace CoachXuphir
             coach.Lean(0);
             coach.ResetExpression();
 
+            if (portraits != null) portraits.BeginTurn();
             var enter = (float)tl.EnterLength;
             stage.BeginTurn(msg.Players, enter * 0.8f, $"giliran {msg.TurnId} ");
 
@@ -83,7 +84,7 @@ namespace CoachXuphir
                 var anchor = split ? room.cardSplitAnchors[slot] : room.cardAnchor;
                 card.transform.SetPositionAndRotation(anchor.position, anchor.rotation);
                 card.transform.localScale = Vector3.one * (split ? 0.82f : 1f);
-                card.Prepare(p, Data, images);
+                card.Prepare(p, Data);
             }
             if (!split && cards[1] != null) cards[1].Hide(0);
 
@@ -137,7 +138,11 @@ namespace CoachXuphir
             foreach (var c in msg.Cards)
             {
                 var card = cards[Mathf.Clamp(c.Slot, 0, 1)];
-                if (card != null) card.BeginReveal(c, d, length, sfx);
+                if (card != null)
+                {
+                    AssignAvatar(card, Mathf.Clamp(c.Slot, 0, 1), c.UserId, c.Role);
+                    card.BeginReveal(c, d, length, sfx);
+                }
                 if (best == null || Palette.TierRank(c.Tier) > Palette.TierRank(best.Tier)) best = c;
                 stage.SetTier(Mathf.Clamp(c.Slot, 0, 1), c.Tier);
             }
@@ -260,7 +265,12 @@ namespace CoachXuphir
             {
                 var slot = Mathf.Clamp(r.Slot, 0, 1);
                 var card = cards[slot];
-                if (card != null) card.ApplyResult(r, d, sfx);
+                if (card != null)
+                {
+                    // Pool baru mendapat avatar setelah reveal (antrian penuh): potret ikut avatar yang benar-benar masuk.
+                    AssignAvatar(card, slot, turn?.Players.Find(x => x.Slot == r.Slot)?.UserId, null);
+                    card.ApplyResult(r, d, sfx);
+                }
                 if (r.Contenders.Count > 1)
                 {
                     room.draftBoard.Contest(r.Contenders, outro * 0.35f);
@@ -309,6 +319,24 @@ namespace CoachXuphir
             if (first == null) return;
             coach.LookAt(first.position + Vector3.up * 1.2f);
             director.FollowDoorTarget(first);
+        }
+
+        /// <summary>
+        /// Potret kartu memakai avatar yang SAMA dengan yang dipakai pool di ruangan (id + ekspresi saat ini); bila
+        /// avatar belum masuk, pilihan AvatarSelector untuk penonton ini.
+        /// </summary>
+        private void AssignAvatar(CardViewBase card, int slot, string userId, string role)
+        {
+            var a = stage != null ? stage.Avatar(slot) : null;
+            if (a != null)
+            {
+                var expr = a.View is BlockyPlayerView b && b.face != null ? b.face.Shown : PlayerExpression.Normal;
+                card.SetAvatar(a.View.AvatarId, expr);
+                portraits?.Remember(userId, a.View.AvatarId);
+                return;
+            }
+            if (card.AvatarId != null || portraits == null || role == null) return;
+            card.SetAvatar(portraits.AvatarFor(userId, role));
         }
 
         private string TierOf(int slot)

@@ -30,7 +30,10 @@ namespace CoachXuphir
         public Renderer[] borders = new Renderer[0];
         [Tooltip("Subfolder di Application.persistentDataPath untuk PNG kartu (tetap ada setelah restart).")]
         public string saveFolder = "WallOfLegend";
+        [Tooltip("Ukuran render kartu cadangan (tanpa prefab kartu glb). Kartu glb selalu 512×768.")]
         public Vector2Int renderSize = new Vector2Int(300, 440);
+        /// <summary>Perender kartu Legend glb + potret avatar (diisi GameRoot). Null = kartu cadangan buatan kode.</summary>
+        [System.NonSerialized] public LegendCardRenderer cardRenderer;
         public Color emptyColor = new Color(0.06f, 0.07f, 0.1f);
         [Tooltip("Quad kartu di depan Picture: disembunyikan saat bingkai kosong.")]
         public bool hideEmptyPictures = true;
@@ -148,13 +151,13 @@ namespace CoachXuphir
         }
 
         /// <returns>true bila legend ini baru ditambahkan (bukan duplikat dari sambung ulang).</returns>
-        public bool Add(LegendEntry legend, BootstrapData data, ImageCache images, bool highlight)
+        public bool Add(LegendEntry legend, BootstrapData data, bool highlight)
         {
-            if (UsesPictures) return AddPicture(legend, data, images, highlight);
+            if (UsesPictures) return AddPicture(legend, data, highlight);
             if (legend == null || ids.Contains(legend.Id)) return false;
             if (framesRoot == null) framesRoot = transform;
             ids.Add(legend.Id);
-            var f = Build(legend, data, images);
+            var f = Build(legend, data);
             f.Glow = highlight ? 6f : 0f;
             frames.Insert(0, f);
             while (frames.Count > capacity)
@@ -183,7 +186,7 @@ namespace CoachXuphir
             }
         }
 
-        private Frame Build(LegendEntry legend, BootstrapData data, ImageCache images)
+        private Frame Build(LegendEntry legend, BootstrapData data)
         {
             var root = new GameObject("Legend_" + legend.Id);
             root.transform.SetParent(framesRoot, false);
@@ -195,19 +198,8 @@ namespace CoachXuphir
             canvas.transform.localPosition = new Vector3(0, 0, -0.02f);
             var t = canvas.transform;
             var gold = Palette.TierAccent("legend");
-            var photo = Ui.Raw(t, "Photo", 60, 20, 180, 180, Palette.Role(legend.Role) * 0.8f);
-            var initial = Ui.Label(photo.transform, "Initial", 0, 0, 180, 180, Ui.Initials(legend.Name), 90, TextAnchor.MiddleCenter, Color.white, FontStyle.Bold);
-            if (!string.IsNullOrEmpty(legend.AvatarUrl) && images != null)
-            {
-                images.Pin(legend.AvatarUrl);
-                images.Get(legend.AvatarUrl, tex =>
-                {
-                    if (photo == null || tex == null) return;
-                    photo.texture = tex;
-                    photo.color = Color.white;
-                    initial.enabled = false;
-                });
-            }
+            var photo = Ui.Raw(t, "RoleIcon", 60, 20, 180, 180, Color.white);
+            photo.texture = RoleIcons.Get(legend.Role);
             Ui.Label(t, "Ovr", 0, 205, 300, 90, legend.Ovr.ToString(), 84, TextAnchor.MiddleCenter, gold, FontStyle.Bold);
             Ui.Label(t, "Name", 10, 292, 280, 60, Ui.Clip(legend.Name, 18), 40, TextAnchor.MiddleCenter, Color.white, FontStyle.Bold, bestFit: true);
             Ui.Label(t, "Role", 10, 345, 280, 40, data?.RoleLabel(legend.Role) ?? legend.Role, 30, TextAnchor.MiddleCenter, Palette.Role(legend.Role));
@@ -258,7 +250,7 @@ namespace CoachXuphir
                         Destroy(tex);
                         continue;
                     }
-                    tex.filterMode = FilterMode.Point;
+                    tex.filterMode = FilterMode.Bilinear;
                     slotsByFrame[frame] = new Slot { Id = id, CreatedAt = created, Order = ord, Texture = tex, File = parts[4] };
                     ids.Add(id);
                     order = Mathf.Max(order, ord + 1);
@@ -291,7 +283,7 @@ namespace CoachXuphir
             }
         }
 
-        private bool AddPicture(LegendEntry legend, BootstrapData data, ImageCache images, bool highlight)
+        private bool AddPicture(LegendEntry legend, BootstrapData data, bool highlight)
         {
             EnsureLoaded();
             if (legend == null || pictures.Length == 0 || FrameOf(legend.Id) >= 0) return false;
@@ -316,7 +308,7 @@ namespace CoachXuphir
             var slot = new Slot { Id = legend.Id, CreatedAt = legend.CreatedAt, Order = order++, Glow = highlight ? 6f : 0f };
             slotsByFrame[frame] = slot;
             ids.Add(legend.Id);
-            StartCoroutine(RenderInto(frame, slot, legend, data, images));
+            StartCoroutine(RenderInto(frame, slot, legend, data));
             return true;
         }
 
@@ -334,35 +326,43 @@ namespace CoachXuphir
             }
         }
 
-        private IEnumerator RenderInto(int frame, Slot slot, LegendEntry legend, BootstrapData data, ImageCache images)
+        private IEnumerator RenderInto(int frame, Slot slot, LegendEntry legend, BootstrapData data)
         {
             PendingRenders++;
-            var stage = new GameObject("LegendCardRender");
+            GameObject stage = null;
             try
             {
-                // Jauh dari ruangan; kamera ortografis sendiri merender kartu ke RenderTexture.
-                stage.transform.position = new Vector3(0, -400 - frame * 3, 0);
-                var px = renderSize;
-                const float metersPerPx = 0.002f;
-                var canvas = Ui.WorldCanvas(stage.transform, "Card", new Vector2(px.x, px.y), metersPerPx);
-                var photoReady = BuildCard(canvas.transform, legend, data, images, px);
-                var camGo = new GameObject("Cam");
-                camGo.transform.SetParent(stage.transform, false);
-                camGo.transform.localPosition = new Vector3(0, 0, -1);
-                var cam = camGo.AddComponent<Camera>();
-                cam.orthographic = true;
-                cam.orthographicSize = px.y * metersPerPx / 2;
-                cam.aspect = px.x / (float)px.y;
-                cam.nearClipPlane = 0.1f;
-                cam.farClipPlane = 3;
-                cam.clearFlags = CameraClearFlags.SolidColor;
-                cam.backgroundColor = Palette.Tier("legend");
-                cam.enabled = false;
-                // Tunggu foto TikTok (maks 3 detik), lalu render.
-                var until = Time.realtimeSinceStartup + 3f;
-                while (!photoReady() && Time.realtimeSinceStartup < until) yield return null;
                 yield return null;
-                var tex = Capture(cam, px.x, px.y);
+                Texture2D tex;
+                if (cardRenderer != null)
+                {
+                    // Kartu glb lengkap dengan potret avatar, 512×768.
+                    tex = cardRenderer.Render(legend, data);
+                }
+                else
+                {
+                    stage = new GameObject("LegendCardRender");
+                    // Jauh dari ruangan; kamera ortografis sendiri merender kartu ke RenderTexture.
+                    stage.transform.position = new Vector3(0, -400 - frame * 3, 0);
+                    var px = renderSize;
+                    const float metersPerPx = 0.002f;
+                    var canvas = Ui.WorldCanvas(stage.transform, "Card", new Vector2(px.x, px.y), metersPerPx);
+                    BuildCard(canvas.transform, legend, data, px);
+                    var camGo = new GameObject("Cam");
+                    camGo.transform.SetParent(stage.transform, false);
+                    camGo.transform.localPosition = new Vector3(0, 0, -1);
+                    var cam = camGo.AddComponent<Camera>();
+                    cam.orthographic = true;
+                    cam.orthographicSize = px.y * metersPerPx / 2;
+                    cam.aspect = px.x / (float)px.y;
+                    cam.nearClipPlane = 0.1f;
+                    cam.farClipPlane = 3;
+                    cam.clearFlags = CameraClearFlags.SolidColor;
+                    cam.backgroundColor = Palette.Tier("legend");
+                    cam.enabled = false;
+                    yield return null;
+                    tex = Capture(cam, px.x, px.y);
+                }
                 tex.name = "legend_" + legend.Id;
                 if (slotsByFrame[frame] != slot)
                 {
@@ -386,7 +386,7 @@ namespace CoachXuphir
             }
             finally
             {
-                Destroy(stage);
+                if (stage != null) Destroy(stage);
                 PendingRenders--;
             }
         }
@@ -406,7 +406,7 @@ namespace CoachXuphir
                     cam.targetTexture = null;
                 }
                 RenderTexture.active = rt;
-                var tex = new Texture2D(w, h, TextureFormat.RGB24, false) { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp };
+                var tex = new Texture2D(w, h, TextureFormat.RGB24, false) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
                 tex.ReadPixels(new Rect(0, 0, w, h), 0, 0);
                 tex.Apply();
                 return tex;
@@ -418,35 +418,23 @@ namespace CoachXuphir
             }
         }
 
-        /// <summary>Isi kartu Legend (foto, OVR, nama, role, tim). Mengembalikan "foto sudah siap".</summary>
-        private static Func<bool> BuildCard(Transform t, LegendEntry legend, BootstrapData data, ImageCache images, Vector2Int px)
+        /// <summary>Kartu Legend cadangan (ikon role, OVR, nama, role, tim) bila prefab kartu glb belum ada.</summary>
+        private static void BuildCard(Transform t, LegendEntry legend, BootstrapData data, Vector2Int px)
         {
             var gold = Palette.TierAccent("legend");
             var sx = px.x / 300f;
             var sy = px.y / 440f;
             Ui.Fill(t, "Border", gold);
             Ui.Fill(t, "Inner", Palette.Tier("legend"), 12 * sx);
-            var photo = Ui.Raw(t, "Photo", 60 * sx, 24 * sy, 180 * sx, 180 * sx, Palette.Role(legend.Role) * 0.8f);
-            var initial = Ui.Label(photo.transform, "Initial", 0, 0, 180 * sx, 180 * sx, Ui.Initials(legend.Name), (int)(90 * sx), TextAnchor.MiddleCenter, Color.white, FontStyle.Bold);
-            var ready = string.IsNullOrEmpty(legend.AvatarUrl) || images == null;
-            if (!ready)
-            {
-                images.Get(legend.AvatarUrl, tex =>
-                {
-                    ready = true;
-                    if (photo == null || tex == null) return;
-                    photo.texture = tex;
-                    photo.color = Color.white;
-                    initial.enabled = false;
-                });
-            }
+            var frameBg = Ui.Panel(t, "RoleFrame", 60 * sx, 24 * sy, 180 * sx, 180 * sx, Palette.Role(legend.Role) * 0.8f);
+            var icon = Ui.Raw(frameBg.transform, "RoleIcon", 0, 0, 180 * sx, 180 * sx, Color.white);
+            icon.texture = RoleIcons.Get(legend.Role);
             Ui.Label(t, "Legend", 0, 205 * sy, px.x, 34 * sy, "LEGEND", (int)(28 * sx), TextAnchor.MiddleCenter, gold, FontStyle.Bold);
             Ui.Label(t, "Ovr", 0, 236 * sy, px.x, 80 * sy, legend.Ovr.ToString(), (int)(76 * sx), TextAnchor.MiddleCenter, gold, FontStyle.Bold);
             Ui.Label(t, "Name", 10 * sx, 316 * sy, px.x - 20 * sx, 50 * sy, Ui.Clip(legend.Name, 18), (int)(36 * sx), TextAnchor.MiddleCenter, Color.white, FontStyle.Bold, bestFit: true);
             Ui.Label(t, "Role", 10 * sx, 362 * sy, px.x - 20 * sx, 34 * sy, data?.RoleLabel(legend.Role) ?? legend.Role, (int)(26 * sx), TextAnchor.MiddleCenter, Palette.Role(legend.Role));
             var team = legend.Team != null ? data?.TeamName(legend.Team) ?? legend.Team : "";
             Ui.Label(t, "Team", 10 * sx, 396 * sy, px.x - 20 * sx, 36 * sy, team, (int)(28 * sx), TextAnchor.MiddleCenter, Palette.Hex(data?.Team(legend.Team)?.Color, gold), FontStyle.Bold);
-            return () => ready;
         }
 
         private void ShowEmpty(int frame)

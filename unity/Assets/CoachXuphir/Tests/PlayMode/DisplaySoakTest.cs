@@ -31,11 +31,14 @@ namespace CoachXuphir.Tests
         {
             var pos = a.transform.position;
             // Duduk/bangkit di kursi (sampai 0,65 m, langkah pertama menjauh): tubuh memang di atas/menyentuh PlayerChair.
-            var nearSeat = Vector3.Distance(new Vector3(pos.x, 0, pos.z), new Vector3(room.Seat(0).x, 0, room.Seat(0).z)) < 0.65f;
+            var flat = new Vector3(pos.x, 0, pos.z);
+            var nearSeat = false;
+            for (var s = 0; s < room.seats.Length; s++)
+                if (Vector3.Distance(flat, new Vector3(room.Seat(s).x, 0, room.Seat(s).z)) < 0.65f) nearSeat = true;
             foreach (var (y0, y1, hw, hd) in Body)
                 foreach (var c in Physics.OverlapBox(pos + Vector3.up * ((y0 + y1) / 2), new Vector3(hw, (y1 - y0) / 2, hd), a.transform.rotation))
                 {
-                    if (!solids.Contains(c) || (nearSeat && c.name == "PlayerChair")) continue;
+                    if (!solids.Contains(c) || (nearSeat && c.name.StartsWith("PlayerChair"))) continue;
                     return $"{a.View.AvatarId} menembus {c.name} di {pos} (lapis {y0:0.00}-{y1:0.00}, {a.View.Current})";
                 }
             return null;
@@ -198,6 +201,10 @@ namespace CoachXuphir.Tests
                           $"reconnect {root.Connection.Reconnects - reconnectsAtStart}, warning {warnings}; avatar masuk {stage.Entered}, keluar {exited} " +
                           $"(dipercepat {pool.Forced - forcedAtStart}), log pilihan {avatarLogs}, aktif maks {maxActive} (pool {pool.MaxActiveSeen})\n{log}");
 
+                var portraits = presenter.portraits;
+                Assert.IsNotNull(portraits, "AvatarPortraitRenderer terpasang");
+                Debug.Log($"[soak] potret avatar: total {portraits.RenderCount}, maks {portraits.MaxTurnRenders}x/giliran ({portraits.MaxCardRenders}x/kartu), " +
+                          $"terakhir {portraits.LastMs:0.0} ms, maks {portraits.MaxMs:0.0} ms, RT {portraits.AllocatedTextures}");
                 Assert.GreaterOrEqual(results.Count, Mathf.FloorToInt(minutes * 60 / 30f) - 2, "giliran terlalu sedikit");
                 Assert.AreEqual(reconnectsAtStart, root.Connection.Reconnects, "koneksi sempat putus");
                 Assert.AreEqual(0, root.Sequencer.ForcedDone, "turn.done dipaksa deadline");
@@ -214,6 +221,9 @@ namespace CoachXuphir.Tests
                 Assert.AreEqual(0, doorStuck, $"pintu dibiarkan terbuka setelah pemain lewat (maks {maxDoorIdle:0.0} dtk)");
                 Assert.IsTrue(room.DoorClosed, "pintu tertutup lagi di akhir");
                 Assert.AreEqual(wall.Count, savedPngs, "setiap bingkai Wall of Legend tersimpan sebagai PNG");
+                Assert.LessOrEqual(portraits.MaxCardRenders, 3, "lebih dari 3 render potret untuk satu kartu dalam satu giliran");
+                Assert.LessOrEqual(portraits.MaxTurnRenders, 3 * AvatarPortraitRenderer.Slots, "render potret per giliran");
+                Assert.AreEqual(2 * AvatarPortraitRenderer.Slots, portraits.AllocatedTextures, "pool RenderTexture potret tetap");
             }
             finally
             {

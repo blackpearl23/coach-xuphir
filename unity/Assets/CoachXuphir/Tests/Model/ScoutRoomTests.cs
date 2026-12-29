@@ -88,10 +88,20 @@ namespace CoachXuphir.Tests
             Assert.AreEqual(2.3f, desk.size.x, 0.06f, "lebar meja");
             Assert.Less(Flat(room.insidePoint.position, Node("Marker_DoorInside").position), 0.1f);
             Assert.Less(Flat(room.outsidePoint.position, Node("Marker_DoorOutside").position), 0.1f);
-            Assert.Less(Flat(room.routes[0].points[1].position, Node("Marker_WalkMid").position), 0.1f);
-            Assert.Less(Flat(room.routes[0].points[2].position, Node("Marker_PlayerSeatApproach").position), 0.3f);
-            Assert.Less(Flat(room.Seat(0), Node("Marker_PlayerSeat").position), 0.1f, "pemain di Marker_PlayerSeat");
-            Assert.Less(Flat(room.Seat(1), Node("Marker_DoubleScoutSeat2").position), 0.6f, "pemain kedua dekat Marker_DoubleScoutSeat2");
+            Assert.Less(Flat(room.Seat(0), Node("Marker_PlayerSeat").position), 0.01f, "pemain di Marker_PlayerSeat");
+            Assert.Less(Flat(room.Seat(1), Node("Marker_PlayerSeat2").position), 0.01f, "pemain kedua di kursi salinan");
+            // Kedua kursi di depan meja (antara kamera dan meja), kiri-kanan, menghadap Coach.
+            var coachSeat = Node("Marker_CoachSeat").position;
+            var deskFront = Node("Desk").GetComponent<Renderer>().bounds.min.z;
+            for (var s = 0; s < 2; s++)
+            {
+                Assert.Less(room.Seat(s).z, deskFront, $"kursi {s} di depan meja");
+                var toCoach = coachSeat - room.Seat(s);
+                toCoach.y = 0;
+                Assert.Less(Vector3.Angle(room.SeatFacing(s) * Vector3.forward, toCoach), 3f, $"kursi {s} menghadap Coach");
+            }
+            Assert.Greater(room.Seat(0).x, coachSeat.x + 0.5f);
+            Assert.Less(room.Seat(1).x, coachSeat.x - 0.5f);
             Assert.Less(Vector3.Distance(room.cardAnchor.position, Node("Marker_CardReveal").position), 0.01f, "kartu di Marker_CardReveal");
             // Coach: model di prefab Coach digeser 0,30 m ke belakang → pinggul tepat di Marker_CoachSeat.
             var hip = room.coachSpot.TransformPoint(CoachModelSetup.ModelOffset);
@@ -100,7 +110,7 @@ namespace CoachXuphir.Tests
             Assert.AreEqual(0.57f, room.playerSeatHeight, 0.01f);
             Assert.IsTrue(room.UsesRoutes);
             Assert.IsFalse(room.IsStandingSeat(0));
-            Assert.IsTrue(room.IsStandingSeat(1), "pemain kedua Double Scout berdiri");
+            Assert.IsFalse(room.IsStandingSeat(1), "pemain kedua Double Scout duduk");
         }
 
         [Test]
@@ -138,6 +148,37 @@ namespace CoachXuphir.Tests
         }
 
         [Test]
+        public void Lorong_sungguhan_di_balik_pintu_tanpa_blok_Hallway()
+        {
+            // Blok "Hallway" padat dari glb (tempat pemain dulu muncul seperti dari tembok) harus hilang.
+            foreach (var r in room.GetComponentsInChildren<MeshRenderer>(false))
+            {
+                var mesh = r.GetComponent<MeshFilter>()?.sharedMesh;
+                var mats = r.sharedMaterials;
+                for (var i = 0; i < mats.Length && mesh != null && i < mesh.subMeshCount; i++)
+                    if (mats[i] != null && mats[i].name == "Hallway")
+                        Assert.AreEqual(0, mesh.GetSubMesh(i).indexCount, $"{r.name}: blok Hallway masih digambar");
+            }
+
+            var corridor = Node("Corridor");
+            var floor = Node("CorridorFloor").GetComponent<Renderer>().bounds;
+            foreach (var p in new[] { room.outsidePoint.position })
+            {
+                Assert.IsTrue(p.x > floor.min.x && p.x < floor.max.x && p.z > floor.min.z && p.z < floor.max.z, "titik luar pintu berdiri di lantai lorong");
+                for (var y = 0.2f; y < 1.9f; y += 0.2f)
+                {
+                    var q = new Vector3(p.x, y, p.z);
+                    foreach (var r in corridor.GetComponentsInChildren<Renderer>())
+                        Assert.IsFalse(r.bounds.Contains(q), $"{r.name} menghalangi pemain di luar pintu");
+                }
+            }
+            // Pemain di luar pintu terlihat di depan dinding seberang, ada jarak lega (bukan menempel tembok).
+            var far = Node("CorridorWallFar").GetComponent<Renderer>().bounds;
+            Assert.Greater(far.min.x - room.outsidePoint.position.x, 1.2f, "jarak ke dinding seberang lorong");
+            Assert.Less(Vector3.Distance(room.hallwayLight.transform.position, ScoutRoomSetup.CorridorLamp), 0.3f, "lampu lorong di lampu plafon lorong");
+        }
+
+        [Test]
         public void Lima_shot_dari_marker_kamera()
         {
             Assert.AreEqual(5, room.shotRigs.Length);
@@ -151,7 +192,9 @@ namespace CoachXuphir.Tests
                 Assert.IsNotNull(rig.virtualCamera, $"CinemachineCamera untuk {shot} (paket com.unity.cinemachine terpasang?)");
                 Assert.AreEqual("CinemachineCamera", rig.virtualCamera.GetType().Name);
             }
-            Assert.AreEqual(70f, room.Rig(Shot.Wide).fov, 0.01f, "Wide = shot utama, FOV vertikal 70");
+            Assert.AreEqual(50f, room.Rig(Shot.Wide).fov, 0.01f, "Wide = shot utama, FOV 50 (sedekat layout awal)");
+            var coachSeat = Node("Marker_CoachSeat").position;
+            Assert.AreEqual(ScoutRoomSetup.WideDistance, coachSeat.z - room.Rig(Shot.Wide).position.position.z, 0.05f, "jarak kamera Wide ke Coach");
         }
 
         [Test]
@@ -164,7 +207,9 @@ namespace CoachXuphir.Tests
             Assert.IsNotNull(volume, "URP Volume");
             Assert.IsTrue(volume.sharedProfile.Has<UnityEngine.Rendering.Universal.Bloom>(), "Bloom");
             Assert.IsNotNull(room.fx);
-            Assert.Less(room.fx.ambientNormal.r, room.fx.ambientNormal.b, "ambient kebiruan");
+            Assert.Greater(room.fx.ambientNormal.grayscale, 0.4f, "ruangan terang");
+            Assert.Greater(room.fx.keyIntensity, 1f, "matahari dari belakang kamera");
+            Assert.Greater(Vector3.Dot(Quaternion.Euler(room.fx.sunEuler) * Vector3.forward, Vector3.forward), 0.5f, "matahari menyinari ke arah dinding belakang (+Z)");
         }
 
         [Test]
@@ -257,7 +302,7 @@ namespace CoachXuphir.Tests
                 foreach (var c in Physics.OverlapBox(center, new Vector3(hw, (y1 - y0) / 2, hd), facing))
                 {
                     if (!solids.Contains(c)) continue;
-                    if (ignoreChair && c.name == "PlayerChair") continue;
+                    if (ignoreChair && c.name.StartsWith("PlayerChair")) continue;
                     hits.Add($"{c.name} di {pos} (lapis {y0:0.00}-{y1:0.00})");
                 }
             }
@@ -308,12 +353,14 @@ namespace CoachXuphir.Tests
                 var board = room.BoardPath(slot, out var facing);
                 Assert.IsNotNull(board, "titik selebrasi slot " + slot);
                 Walk(room, fails, $"selebrasi slot {slot}", room.Seat(slot), room.SeatFacing(slot), board, facing, s => s == 0);
-                fails.AddRange(Hits(room, board[board.Count - 1], facing, false).Select(h => $"selebrasi slot {slot} berdiri: {h}"));
+                // Selebrasi = berdiri di depan kursinya sendiri menghadap Draft Board (kursi itu boleh tersentuh).
+                fails.AddRange(Hits(room, board[board.Count - 1], facing, true).Select(h => $"selebrasi slot {slot} berdiri: {h}"));
                 var fromBoard = room.ExitPath(slot, true, out _, out _);
-                Walk(room, fails, $"keluar dari selebrasi slot {slot}", board[board.Count - 1], facing, fromBoard, null, s => false);
+                Walk(room, fails, $"keluar dari selebrasi slot {slot}", board[board.Count - 1], facing, fromBoard, null, s => s == 0);
             }
-            // Berdiri gugup di Seat2 (tanpa kursi).
-            fails.AddRange(Hits(room, room.Seat(1), room.SeatFacing(1), false).Select(h => "berdiri di Seat2: " + h));
+            // Duduk di kedua kursi (kursinya sendiri boleh disentuh).
+            for (var slot = 0; slot < 2; slot++)
+                fails.AddRange(Hits(room, room.Seat(slot), room.SeatFacing(slot), true).Select(h => $"di kursi {slot}: {h}"));
             Assert.IsEmpty(fails, string.Join("\n", fails.Take(20)));
         }
     }

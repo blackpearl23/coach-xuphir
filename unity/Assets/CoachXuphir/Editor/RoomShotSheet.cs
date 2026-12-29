@@ -102,9 +102,10 @@ namespace CoachXuphir.EditorTools
                 var seated = Spawn(avatars.avatars[0], room.Seat(0), room.SeatFacing(0));
                 seated.animator.SetSeatTop(room.playerSeatHeight);
                 seated.animator.Sample(PlayerState.Duduk, 2f);
-                var standing = Spawn(avatars.avatars[1], room.Seat(1), room.SeatFacing(1));
-                standing.animator.Standing = true;
-                standing.animator.Sample(PlayerState.GugupMenunggu, 1.2f);
+                var second = Spawn(avatars.avatars[1], room.Seat(1), room.SeatFacing(1));
+                second.animator.SetSeatTop(room.playerSeatHeight);
+                second.animator.Standing = room.IsStandingSeat(1);
+                second.animator.Sample(PlayerState.GugupMenunggu, 1.2f);
                 var walker = Spawn(avatars.avatars[2], room.insidePoint.position, Quaternion.LookRotation(Vector3.left));
                 walker.animator.Sample(PlayerState.JalanMasuk, 0.3f, 1.5f);
             }

@@ -40,6 +40,7 @@ namespace CoachXuphir
         private CoachVoice voice;
         private AudioLibrary audioLibrary;
         private ImageCache images;
+        private AvatarPortraitRenderer portraits;
         private Sfx sfx;
         private GiftFx giftFx;
         private PrefabCatalog catalog;
@@ -159,13 +160,17 @@ namespace CoachXuphir
             Presenter.hud = Hud;
             Presenter.voice = voice;
             Presenter.sfx = sfx;
-            Presenter.images = images;
+            // Studio potret avatar (layer Portrait, tidak terlihat kamera utama) untuk kartu dan Wall of Legend.
+            portraits = AvatarPortraitRenderer.Create(transform, AvatarCatalog.Load());
+            portraits.Warmup();
+            cam.cullingMask &= ~AvatarPortraitRenderer.Mask;
+            Presenter.portraits = portraits;
             Presenter.data = () => data;
             // Semua avatar dibuat sekali di sini (nonaktif); giliran hanya mengambil dan mengembalikan.
             var poolRoot = new GameObject("PlayerAvatars");
             poolRoot.transform.SetParent(room.transform, false);
             Avatars = poolRoot.AddComponent<PlayerAvatarPool>();
-            Avatars.Build(AvatarCatalog.Load(), catalog != null ? catalog.playerAvatar : null, images, () => data);
+            Avatars.Build(AvatarCatalog.Load(), catalog != null ? catalog.playerAvatar : null, () => data);
             Stage = poolRoot.AddComponent<PlayerStage>();
             Stage.room = room;
             Stage.pool = Avatars;
@@ -183,8 +188,12 @@ namespace CoachXuphir
                 {
                     card = CardView.Create(room.transform, "Card" + i);
                 }
+                card.portraits = portraits;
+                card.portraitSlot = i;
                 Presenter.cards[i] = card;
             }
+            if (catalog != null && catalog.card is PlayerCardView glbCard && room.wallOfLegend != null)
+                room.wallOfLegend.cardRenderer = LegendCardRenderer.Create(transform, glbCard, portraits);
             Sequencer = new TurnSequencer(Presenter, id => Connection.SendTurnDone(id));
         }
 
@@ -291,7 +300,7 @@ namespace CoachXuphir
                     Hud.SetTop3(lb);
                     break;
                 case LegendAddMsg la:
-                    room.wallOfLegend.Add(la.Legend, data, images, Sequencer.ActiveTurnId != null);
+                    room.wallOfLegend.Add(la.Legend, data, Sequencer.ActiveTurnId != null);
                     break;
                 case EnergyMsg en:
                     Hud.SetEnergy(en.Percent);
@@ -409,6 +418,8 @@ namespace CoachXuphir
             sb.AppendLine($"Avatar aktif {Avatars.ActiveCount}/{Avatars.maxActive} (maks {Avatars.MaxActiveSeen}, pool {Avatars.Capacity}" +
                           $"{(Avatars.UsesCatalog ? "" : " placeholder")})  duduk {Presenter.Seated}  menunggu {Stage.Waiting}   Legend {room.wallOfLegend.Count}");
             sb.AppendLine($"Kamera {director.Current}   Mood {lighting.Current}");
+            if (portraits != null)
+                sb.AppendLine($"Potret avatar {portraits.LastMs:0.0} ms (maks {portraits.MaxMs:0.0})  giliran ini {portraits.TurnRenders}x (maks {portraits.MaxTurnRenders}x, per kartu maks {portraits.MaxCardRenders}x)  total {portraits.RenderCount}  RT {portraits.AllocatedTextures}");
             if (!string.IsNullOrEmpty(lastError)) sb.AppendLine("Error terakhir: " + lastError);
             sb.Append("F1: sembunyikan");
             return sb.ToString();

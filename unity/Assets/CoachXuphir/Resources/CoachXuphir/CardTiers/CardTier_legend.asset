@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4535c1786e9688542add1388dca69fc1, type: 3}
+  m_Name: CardTier_legend
+  m_EditorClassIdentifier: CoachXuphir.Runtime::CoachXuphir.CardTierStyle
+  tier: legend
+  primary: {r: 0.9490196, g: 0.75686276, b: 0.30588236, a: 1}
+  glow: {r: 0.9490196, g: 0.75686276, b: 0.30588236, a: 1}
+  portraitTop: {r: 1, g: 0.90588236, b: 0.627451, a: 1}
+  portraitBottom: {r: 0.22745098, g: 0.16470589, b: 0.03137255, a: 1}
+  vignette: 0.5

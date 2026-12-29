@@ -201,7 +201,7 @@ namespace CoachXuphir.Tests
             var go = new GameObject("PoolTest");
             created.Add(go);
             var pool = go.AddComponent<PlayerAvatarPool>();
-            pool.Build(Catalog(), null, null, null);
+            pool.Build(Catalog(), null, null);
             return pool;
         }
 

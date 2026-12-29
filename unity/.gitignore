@@ -22,3 +22,5 @@
 /Tools~/**/obj-*/
 # csproj di Tools~ adalah project cek buatan tangan (bukan hasil generate Unity)
 !/Tools~/**/*.csproj
+# Hasil tombol "Render potret" di CoachTest (cek manual, tidak di-commit)
+/[Ss]creenshots/

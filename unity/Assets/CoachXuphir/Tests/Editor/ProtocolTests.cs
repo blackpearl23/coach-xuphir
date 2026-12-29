@@ -53,7 +53,7 @@ namespace CoachXuphir.Tests
             Assert.IsNotEmpty(p.Name);
             CollectionAssert.Contains(new[] { "jungle", "roam", "gold", "exp", "mid" }, p.Role);
             StringAssert.StartsWith("intro.", p.IntroLineId);
-            Assert.AreEqual("https://example.invalid/budi.jpg", p.AvatarUrl);
+            // avatarUrl dari server diabaikan: kartu dan nametag memakai avatar blocky pemain.
         }
 
         [Test]

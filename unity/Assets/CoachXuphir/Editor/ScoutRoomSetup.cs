@@ -47,20 +47,25 @@ namespace CoachXuphir.EditorTools
         /// <summary>Yaw glTF (maju = (sin, cos) di bidang x,z glTF) ke yaw Unity.</summary>
         public static Quaternion Yaw(float gltfYaw) => Quaternion.Euler(0, 180 - gltfYaw, 0);
 
-        // Titik jalur yang sudah dicek bebas tabrakan (kotak tubuh 0,50/0,84/0,56 m) terhadap mesh ruangan.
+        // Pintu: lajur digeser 6 cm dari marker supaya tubuh tidak menyerempet daun pintu yang terbuka.
         public static readonly Vector3 DoorOutside = G(2.6f, 0, 1.135f);
         public static readonly Vector3 DoorInside = G(1.8f, 0, 1.135f);
-        public static readonly Vector3 WalkMid = G(1.68f, 0, 0.75f);
-        public static readonly Vector3 SeatApproach = G(1.5f, 0, 0.55f);
-        public static readonly Vector3 Seat0 = G(1.46f, 0, -0.04f);
-        public const float Seat0Yaw = -75;
-        public static readonly Vector3 Celebrate0 = G(1.5f, 0, 0.6f);
-        public const float Celebrate0Yaw = 190;
-        public static readonly Vector3 Front1 = G(1.0f, 0, 1.1f);
-        public static readonly Vector3 Front2 = G(-0.6f, 0, 1.1f);
-        public static readonly Vector3 Seat1 = G(-0.97f, 0, 0.57f);
-        public const float Seat1Yaw = 150;
-        public const float Seat1BoardYaw = 147;
+
+        // Kursi pemain di depan meja, kiri-kanan, menghadap Coach (seperti layout placeholder). Koordinat Unity.
+        // Kedua kursi = PlayerChair dari glb (dipindah) + salinannya untuk pemain kedua Double Scout.
+        public static readonly Vector3 Seat0 = new Vector3(0.8f, 0, -0.45f);
+        public static readonly Vector3 Seat1 = new Vector3(-0.8f, 0, -0.45f);
+        // Lorong: dari pintu ke belakang kursi, lalu maju lewat celah tengah antara kedua kursi, geser ke kursi.
+        public static readonly Vector3 DoorTurn = new Vector3(1.3f, 0, -1.35f);
+        public static readonly Vector3 AisleBack = new Vector3(0, 0, -1.35f);
+        public static readonly Vector3 Aisle = new Vector3(0, 0, -0.45f);
+        /// <summary>Kamera Wide: jarak horizontal dari kursi Coach dan tinggi (placeholder: 6,25 m; kursi voxel lebih besar).</summary>
+        public const float WideDistance = 7.6f;
+        public const float WideHeight = 2.0f;
+        /// <summary>Naikkan bila tata letak prefab berubah: prefab lama dibuat ulang otomatis.</summary>
+        public const string LayoutMarker = "Layout_v4";
+        /// <summary>Tengah Draft Board (arah hadap saat selebrasi).</summary>
+        public static readonly Vector3 BoardCenter = G(1.0f, 0, -2.5f);
         public static readonly Vector3 CoatStandTo = G(-1.9f, 0, 2.15f);
         public static readonly Vector3 TrashBinTo = G(-1.9f, 0, 1.28f);
         public const float PlayerSeatHeight = 0.57f;
@@ -68,13 +73,13 @@ namespace CoachXuphir.EditorTools
 
         public static readonly (Shot shot, string name, float fov)[] Shots =
         {
-            (Shot.Wide, "Wide", 70), (Shot.Door, "Door", 55), (Shot.Coach, "Coach", 40), (Shot.Card, "Card", 50), (Shot.Wall, "Wall", 50),
+            (Shot.Wide, "Wide", 50), (Shot.Door, "Door", 55), (Shot.Coach, "Coach", 40), (Shot.Card, "Card", 50), (Shot.Wall, "Wall", 50),
         };
 
         /// <summary>Benda padat yang tidak boleh ditembus pemain (uji tembus memakai collider-nya).</summary>
         public static readonly string[] SolidNames =
         {
-            "Walls", "Desk", "CoachChair", "PlayerChair", "DraftBoard", "Whiteboard", "TrophyShelf", "Cabinet", "CoatStand", "Jacket",
+            "Walls", "Desk", "CoachChair", "PlayerChair", "PlayerChair2", "DraftBoard", "Whiteboard", "TrophyShelf", "Cabinet", "CoatStand", "Jacket",
             "TrashBin", "Plant", "VelvetRope", "Post",
         };
 
@@ -86,21 +91,30 @@ namespace CoachXuphir.EditorTools
 
         private static void AutoSetup()
         {
-            if (SessionState.GetBool("CoachXuphir.ScoutRoomSetup.v1", false)) return;
-            if (File.Exists(PrefabPath) || !File.Exists(ModelPath)) return;
+            if (SessionState.GetBool("CoachXuphir.ScoutRoomSetup.v4", false)) return;
+            if (!File.Exists(ModelPath) || (File.Exists(PrefabPath) && IsCurrentLayout())) return;
             if (EditorApplication.isPlayingOrWillChangePlaymode || EditorApplication.isCompiling || EditorApplication.isUpdating)
             {
                 EditorApplication.delayCall += AutoSetup;
                 return;
             }
-            SessionState.SetBool("CoachXuphir.ScoutRoomSetup.v1", true);
+            SessionState.SetBool("CoachXuphir.ScoutRoomSetup.v4", true);
             if (AssetDatabase.LoadAssetAtPath<GameObject>(ModelPath) == null)
             {
                 Debug.LogWarning($"[CoachXuphir] {ModelPath} belum terimpor sebagai model (glTFast). Jalankan Coach Xuphir → Ruangan → Buat Prefab ScoutRoom.");
                 return;
             }
-            Debug.Log("[CoachXuphir] Prefab ruangan belum ada: membuat dari scout_room.glb …");
+            Debug.Log(File.Exists(PrefabPath)
+                ? "[CoachXuphir] Prefab ruangan masih layout lama: membuat ulang dari scout_room.glb …"
+                : "[CoachXuphir] Prefab ruangan belum ada: membuat dari scout_room.glb …");
             BuildAll();
+        }
+
+        /// <summary>Prefab sudah layout terbaru (kursi kedua di depan meja). Prefab lama dibuat ulang otomatis.</summary>
+        public static bool IsCurrentLayout()
+        {
+            var go = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath);
+            return go != null && Find(go.transform, LayoutMarker) != null;
         }
 
         [MenuItem("Coach Xuphir/Ruangan/Buat Prefab ScoutRoom (dari scout_room.glb)")]
@@ -351,6 +365,7 @@ namespace CoachXuphir.EditorTools
                 MoveProps(inst.transform);
                 BuildAnchors(root.transform, room);
                 BuildDoor(inst.transform, room);
+                BuildCorridor(root.transform, inst.transform);
                 BuildLights(root.transform, inst.transform, room);
                 BuildVolume(root.transform);
                 BuildFx(root.transform, inst.transform, room);
@@ -410,7 +425,7 @@ namespace CoachXuphir.EditorTools
             return false;
         }
 
-        /// <summary>Gantungan jas dan tempat sampah digeser keluar lajur pemain (lorong pintu → kursi terlalu sempit).</summary>
+        /// <summary>Gantungan jas dan tempat sampah digeser keluar lajur pemain; kursi pemain dipindah ke depan meja.</summary>
         private static void MoveProps(Transform inst)
         {
             var coat = Need(inst, "CoatStand");
@@ -418,6 +433,27 @@ namespace CoachXuphir.EditorTools
             coat.rotation = Quaternion.Euler(0, 180, 0) * coat.rotation;
             var bin = Need(inst, "TrashBin");
             bin.position = TrashBinTo;
+
+            // Kursi pemain ke depan meja menghadap Coach (kiri-kanan), salinannya untuk pemain kedua.
+            var coach = Need(inst, "Marker_CoachSeat").position;
+            var chair = Need(inst, "PlayerChair");
+            var marker = Need(chair, "Marker_PlayerSeat");
+            var chair2 = Object.Instantiate(chair.gameObject, chair.parent).transform;
+            chair2.name = "PlayerChair2";
+            Need(chair2, "Marker_PlayerSeat").name = "Marker_PlayerSeat2";
+            PlaceChair(chair, marker, Seat0, coach);
+            PlaceChair(chair2, Need(chair2, "Marker_PlayerSeat2"), Seat1, coach);
+
+            // Shot Wide lebih dekat: 7,6 m dari Coach, FOV 50 (marker glb: 9 m, FOV 70). Lebar terlihat ±4 m di meja.
+            Need(inst, "Camera_Wide_Pos").position = new Vector3(coach.x, WideHeight, coach.z - WideDistance);
+            Need(inst, "Camera_Wide_Target").position = new Vector3(coach.x, 1.35f, coach.z - 0.85f);
+
+            // Kartu dan kamera Card ke tengah (lorong antara kedua kursi): di x marker asli (0,6 m) terhalang kursi kanan.
+            foreach (var n in new[] { "Marker_CardReveal", "Camera_Card_Pos", "Camera_Card_Target" })
+            {
+                var t = Need(inst, n);
+                t.position = new Vector3(coach.x, t.position.y, t.position.z);
+            }
         }
 
         private static Transform Anchor(Transform parent, string name, Vector3 pos, Quaternion? rot = null)
@@ -428,34 +464,62 @@ namespace CoachXuphir.EditorTools
             return t;
         }
 
+        private static Vector3 Flat(Vector3 p) => new Vector3(p.x, 0, p.z);
+
+        private static Quaternion LookFlat(Vector3 d)
+        {
+            d.y = 0;
+            return d.sqrMagnitude > 1e-6f ? Quaternion.LookRotation(d) : Quaternion.identity;
+        }
+
+        private static Quaternion Facing(Transform t) => LookFlat(t.forward);
+
+        /// <summary>Putar (yaw) dan geser kursi sehingga markernya tepat di <paramref name="seat"/> menghadap <paramref name="look"/>.</summary>
+        private static void PlaceChair(Transform chair, Transform marker, Vector3 seat, Vector3 look)
+        {
+            var f = marker.forward;
+            f.y = 0;
+            var want = look - seat;
+            want.y = 0;
+            chair.rotation = Quaternion.AngleAxis(Vector3.SignedAngle(f, want, Vector3.up), Vector3.up) * chair.rotation;
+            var off = marker.position - chair.position;
+            chair.position = new Vector3(seat.x - off.x, chair.position.y, seat.z - off.z);
+        }
+
         private static void BuildAnchors(Transform root, RoomView room)
         {
             var a = new GameObject("Anchors").transform;
             a.SetParent(root, false);
             var inst = root.Find("Model");
 
+            Anchor(a, LayoutMarker, Vector3.zero);
             room.outsidePoint = Anchor(a, "DoorOutside", DoorOutside);
             room.insidePoint = Anchor(a, "DoorInside", DoorInside);
-            var mid0 = Anchor(a, "Route0_WalkMid", WalkMid);
-            var app0 = Anchor(a, "Route0_SeatApproach", SeatApproach);
-            var mid1 = Anchor(a, "Route1_WalkMid", WalkMid);
-            var f1 = Anchor(a, "Route1_Front1", Front1);
-            var f2 = Anchor(a, "Route1_Front2", Front2);
+            var turn = Anchor(a, "Route_DoorTurn", DoorTurn);
+            var back = Anchor(a, "Route_AisleBack", AisleBack);
+            var aisle = Anchor(a, "Route_Aisle", Aisle);
             room.routes = new[]
             {
-                new RoomView.Route { points = new[] { room.insidePoint, mid0, app0 } },
-                new RoomView.Route { points = new[] { room.insidePoint, mid1, f1, f2 } },
+                new RoomView.Route { points = new[] { room.insidePoint, turn, back, aisle } },
+                new RoomView.Route { points = new[] { room.insidePoint, turn, back, aisle } },
             };
-            room.seats = new[] { Anchor(a, "Seat0_PlayerSeat", Seat0, Yaw(Seat0Yaw)), Anchor(a, "Seat1_DoubleScout", Seat1, Yaw(Seat1Yaw)) };
-            room.standingSeats = new[] { false, true };
-            room.approachPoints = new[] { app0, f2 };
+            // Titik duduk = Marker_PlayerSeat (ikut kursinya yang sudah dipindah di MoveProps).
+            var m0 = Need(inst, "Marker_PlayerSeat");
+            var m1 = Need(inst, "Marker_PlayerSeat2");
+            room.seats = new[]
+            {
+                Anchor(a, "Seat0_PlayerSeat", Flat(m0.position), Facing(m0)),
+                Anchor(a, "Seat1_DoubleScout", Flat(m1.position), Facing(m1)),
+            };
+            room.standingSeats = new[] { false, false };
+            room.approachPoints = new[] { aisle, aisle };
             room.playerSeatHeight = PlayerSeatHeight;
             room.coachSeatHeight = CoachSeatHeight;
             // Selebrasi: berdiri di depan kursi menghadap Draft Board (lorong ke Marker_DraftBoardStand terlalu sempit).
             room.boardSideSpots = new[]
             {
-                Anchor(a, "Celebrate0", Celebrate0, Yaw(Celebrate0Yaw)),
-                Anchor(a, "Celebrate1", Seat1, Yaw(Seat1BoardYaw)),
+                Anchor(a, "Celebrate0", Flat(m0.position), LookFlat(BoardCenter - m0.position)),
+                Anchor(a, "Celebrate1", Flat(m1.position), LookFlat(BoardCenter - m1.position)),
             };
             room.boardApproachPoints = new Transform[0];
             room.exitApproachPoints = new Transform[0];
@@ -501,6 +565,104 @@ namespace CoachXuphir.EditorTools
             room.doorOpenAngle = plus < minus ? 80 : -80;
         }
 
+        // --- Lorong di luar pintu ----------------------------------------------------------------------
+
+        /// <summary>Lorong di luar pintu (koordinat glTF meter): dinding ruangan sisi luar x 2,4, lorong 2 m ke x 4,4.</summary>
+        public const float CorridorNear = 2.4f, CorridorFar = 4.4f, CorridorMinZ = -2.2f, CorridorMaxZ = 4.6f, CorridorHeight = 2.6f;
+        public static readonly Vector3 CorridorLamp = G(3.4f, CorridorHeight - 0.05f, 1.135f);
+
+        /// <summary>
+        /// glb menaruh blok "Hallway" padat (30 cm, oranye menyala) tepat di balik kusen, dan Marker_DoorOutside ada di
+        /// dalamnya, sehingga pemain terlihat keluar dari tembok. Blok itu dibuang dari mesh Door, lalu dibangun lorong
+        /// sungguhan: lantai, dua dinding, dinding seberang, plafon, plint, lampu, poster, dan tanaman.
+        /// </summary>
+        private static void BuildCorridor(Transform root, Transform inst)
+        {
+            RemoveSubmeshes(Need(inst, "Door"), "Hallway");
+
+            var c = new GameObject("Corridor").transform;
+            c.SetParent(root, false);
+            var wall = EnsureSimpleMaterial("CorridorWall", new Color(0.80f, 0.73f, 0.62f), false);
+            var floor = EnsureSimpleMaterial("CorridorFloor", new Color(0.56f, 0.36f, 0.21f), false);
+            var ceil = EnsureSimpleMaterial("CorridorCeiling", new Color(0.86f, 0.84f, 0.80f), false);
+            var trim = AssetDatabase.LoadAssetAtPath<Material>($"{MaterialsDir}/Baseboard.mat") ?? floor;
+            var paper = AssetDatabase.LoadAssetAtPath<Material>($"{MaterialsDir}/Paper.mat") ?? ceil;
+            var frame = AssetDatabase.LoadAssetAtPath<Material>($"{MaterialsDir}/DoorFrame.mat") ?? trim;
+            var poster = AssetDatabase.LoadAssetAtPath<Material>($"{MaterialsDir}/Board.mat") ?? trim;
+            var bulb = AssetDatabase.LoadAssetAtPath<Material>($"{MaterialsDir}/Bulb.mat") ?? paper;
+
+            const float t = 0.1f;
+            float x0 = CorridorNear, x1 = CorridorFar, z0 = CorridorMinZ, z1 = CorridorMaxZ, h = CorridorHeight;
+            float cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, w = x1 - x0, len = z1 - z0;
+            Box(c, "CorridorFloor", floor, cx, -t / 2, cz, w + 2 * t, t, len + 2 * t);
+            Box(c, "CorridorCeiling", ceil, cx, h + t / 2, cz, w + 2 * t, t, len + 2 * t);
+            Box(c, "CorridorWallFar", wall, x1 + t / 2, h / 2, cz, t, h, len);
+            Box(c, "CorridorWallEndA", wall, cx, h / 2, z0 - t / 2, w, h, t);
+            Box(c, "CorridorWallEndB", wall, cx, h / 2, z1 + t / 2, w, h, t);
+            // Sisi dekat: dinding ruangan sudah berlubang pintu; panel tipis di luar menutup sisa dinding di atas dan
+            // samping kusen (z 0,6–1,8, tinggi 2,3) supaya lorong tidak melihat bagian luar dinding ruangan yang gelap.
+            const float dz0 = 0.6f, dz1 = 1.8f, dh = 2.3f;
+            Box(c, "CorridorWallNearA", wall, x0 + t / 2, h / 2, (z0 + dz0) / 2, t, h, dz0 - z0);
+            Box(c, "CorridorWallNearB", wall, x0 + t / 2, h / 2, (dz1 + z1) / 2, t, h, z1 - dz1);
+            Box(c, "CorridorWallNearTop", wall, x0 + t / 2, (dh + h) / 2, (dz0 + dz1) / 2, t, h - dh, dz1 - dz0);
+            Box(c, "CorridorBaseboardFar", trim, x1 - 0.02f, 0.06f, cz, 0.04f, 0.12f, len);
+            Box(c, "CorridorBaseboardNearA", trim, x0 + t + 0.02f, 0.06f, (z0 + dz0) / 2, 0.04f, 0.12f, dz0 - z0);
+            Box(c, "CorridorBaseboardNearB", trim, x0 + t + 0.02f, 0.06f, (dz1 + z1) / 2, 0.04f, 0.12f, z1 - dz1);
+            // Lampu plafon dan poster di dinding seberang, terlihat lewat pintu dari shot Door.
+            Box(c, "CorridorLampBase", frame, CorridorLamp.x, h - 0.02f, -CorridorLamp.z, 0.4f, 0.04f, 0.4f);
+            Box(c, "CorridorLamp", bulb, CorridorLamp.x, h - 0.06f, -CorridorLamp.z, 0.3f, 0.05f, 0.3f).shadowCastingMode = ShadowCastingMode.Off;
+            Box(c, "CorridorPosterFrame", frame, x1 - 0.03f, 1.45f, 1.2f, 0.04f, 0.8f, 0.62f);
+            Box(c, "CorridorPoster", poster, x1 - 0.055f, 1.45f, 1.2f, 0.02f, 0.7f, 0.52f);
+            Box(c, "CorridorPosterStripe", paper, x1 - 0.07f, 1.6f, 1.2f, 0.01f, 0.08f, 0.4f);
+            var plant = Find(inst, "Plant");
+            if (plant != null)
+            {
+                // Salin di bawah induk aslinya dulu supaya skala voxel (0,05) ikut, baru pindah ke Corridor.
+                var copy = Object.Instantiate(plant.gameObject, plant.parent).transform;
+                copy.SetParent(c, true);
+                copy.name = "CorridorPlant";
+                copy.position = G(x1 - 0.3f, 0, 2.3f);
+                foreach (var col in copy.GetComponentsInChildren<Collider>(true)) Object.DestroyImmediate(col);
+            }
+        }
+
+        private static Renderer Box(Transform parent, string name, Material mat, float x, float y, float z, float sx, float sy, float sz)
+        {
+            var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            go.name = name;
+            Object.DestroyImmediate(go.GetComponent<Collider>());
+            go.transform.SetParent(parent, false);
+            go.transform.position = G(x, y, z);
+            go.transform.localScale = new Vector3(sx, sy, sz);
+            var r = go.GetComponent<Renderer>();
+            r.sharedMaterial = mat;
+            r.shadowCastingMode = ShadowCastingMode.On;
+            return r;
+        }
+
+        /// <summary>Kosongkan submesh bermaterial <paramref name="material"/> (mesh disalin ke Generated/Meshes).</summary>
+        private static void RemoveSubmeshes(Transform node, string material)
+        {
+            foreach (var r in node.GetComponentsInChildren<MeshRenderer>(true))
+            {
+                if (r.transform != node && r.transform.parent != node) continue; // bukan DoorLeaf dsb.
+                var mats = r.sharedMaterials;
+                var idx = Enumerable.Range(0, mats.Length).Where(i => mats[i] != null && CleanName(mats[i].name) == material).ToList();
+                if (idx.Count == 0) continue;
+                if (idx.Count == mats.Length) { r.gameObject.SetActive(false); continue; }
+                var mf = r.GetComponent<MeshFilter>();
+                var dir = GeneratedDir + "/Meshes";
+                CoachModelSetup.EnsureFolder(dir);
+                var path = $"{dir}/{node.name}_{r.name}.asset";
+                var mesh = Object.Instantiate(mf.sharedMesh);
+                mesh.name = $"{node.name} (tanpa {material})";
+                foreach (var i in idx) mesh.SetTriangles(Array.Empty<int>(), i);
+                AssetDatabase.DeleteAsset(path);
+                AssetDatabase.CreateAsset(mesh, path);
+                mf.sharedMesh = mesh;
+            }
+        }
+
         private static Light AddLight(Transform parent, string name, LightType type, Vector3 pos, Color color, float intensity, float range)
         {
             var go = new GameObject(name);
@@ -525,9 +687,9 @@ namespace CoachXuphir.EditorTools
             var deskLight = AddLight(lights, "Light_Desk (Point hangat)", LightType.Point, desk != null ? desk.position : G(-0.55f, 1.3f, -0.7f),
                 new Color(1f, 0.74f, 0.45f), 2.2f, 3.2f);
             deskLight.shadows = LightShadows.Soft;
-            var hall = Find(inst, "Light_Hallway");
-            room.hallwayLight = AddLight(lights, "Light_Hallway", LightType.Point, hall != null ? hall.position : G(2.5f, 1.5f, 1.2f),
-                new Color(1f, 0.77f, 0.47f), 0.6f, 3.2f);
+            // Lampu lorong di bawah lampu plafon lorong (bukan di marker glb, yang ada di dalam blok Hallway lama).
+            room.hallwayLight = AddLight(lights, "Light_Hallway", LightType.Point, CorridorLamp + Vector3.down * 0.15f,
+                new Color(1f, 0.85f, 0.65f), 0.6f, 3.4f);
             room.hallwayClosedIntensity = 0.5f;
             room.hallwayOpenIntensity = 2.4f;
             var ceil = Find(inst, "Light_Ceiling");
