@@ -61,6 +61,10 @@ export const configSchema = z.object({
   }),
   gift: z.object({ giftBoostEnabled: z.boolean(), thanksMinIntervalMs: z.number().int().nonnegative() }),
   energy: z.object({ threshold: z.number().int().positive() }),
+  /** Volume grup AudioMixer di Unity (0..1, dikalikan dengan level dasar mixer). Diubah lewat Operator Panel. */
+  audio: z
+    .object({ voiceVolume: z.number().min(0).max(1), sfxVolume: z.number().min(0).max(1), musicVolume: z.number().min(0).max(1) })
+    .default({ voiceVolume: 1, sfxVolume: 1, musicVolume: 1 }),
   events: z.object({
     happyhour: z.object({ durationMs: z.number().int().positive(), eventBoost: z.number().min(0).max(0.2) }),
     ngamuk: z.object({ durationMs: z.number().int().positive() }),

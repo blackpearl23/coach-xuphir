@@ -1,3 +1,4 @@
+using CoachXuphir.Core;
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -120,6 +121,8 @@ namespace CoachXuphir
         {
             if (doorPivot == null || DoorOpen == open) return;
             DoorOpen = open;
+            // Klip pintu belum ada (placeholder di SfxLibrary): dilewati tanpa error.
+            SfxPlayer.TryPlay(open ? SfxId.DoorOpen : SfxId.DoorClose);
             if (doorRoutine != null) StopCoroutine(doorRoutine);
             doorRoutine = StartCoroutine(Door(open ? doorOpenAngle : 0f, seconds));
         }

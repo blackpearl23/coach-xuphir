@@ -35,11 +35,11 @@ Unity.exe -batchmode -projectPath unity -executeMethod CoachXuphir.EditorTools.C
 | --- | --- |
 | Argumen exe | `CoachXuphirDisplay.exe -server http://192.168.1.10:7420 -debug -native -fps 60` (`-gameServer` = sama, aman juga untuk Unity Editor) |
 | Variabel lingkungan | `XUPHIR_SERVER=http://192.168.1.10:7420` |
-| `display.json` di folder exe (atau di `unity/` saat di editor) | `{"server": "http://127.0.0.1:7420", "showDebug": false, "nativeWindow": false, "sfxVolume": 0.5, "musicVolume": 0.35}` |
+| `display.json` di folder exe (atau di `unity/` saat di editor) | `{"server": "http://127.0.0.1:7420", "showDebug": false, "nativeWindow": false, "voiceVolume": 1, "sfxVolume": 1, "musicVolume": 1}` (volume awal 0..1, diganti slider Operator Panel begitu tersambung)` |
 
 - `-native`: paksa jendela 1080×1920 walau lebih tinggi dari layar. Tanpa flag ini, jendela diperkecil
   dengan rasio 9:16 tetap bila layar laptop lebih pendek. Argumen Unity `-screen-width/-screen-height` tetap berlaku.
-- **F1**: overlay debug (FPS, status koneksi, giliran, `turn.done`, antrean suara, audio termuat, waktu render potret avatar).
+- **F1**: overlay debug (FPS, status koneksi, giliran, `turn.done`, antrean suara, audio termuat, waktu render potret avatar, SFX aktif/maks/cooldown, volume Voice/SFX/Music).
 - Saat koneksi putus, status tampil di pojok kiri bawah dan klien menyambung ulang otomatis (0,5 → 5 detik).
 - Console menulis `WS connected to ws://…`, `WS disconnected, retry in Xs`, dan `WS ← <tipe>` untuk setiap
   pesan (matikan dengan `-quietLog` atau `"logMessages": false`). Overlay F1 menampilkan ● status WS,
@@ -90,8 +90,32 @@ Aturan balasan (`TurnSequencer`, diuji di `Tests/Editor/TurnSequencerTests.cs`):
   (stat, tim/tolak/rival, sapaan pemain kedua Double Scout) hanya diputar bila masih muat di jendelanya,
   teksnya tetap tampil di banner. Terima kasih gift saat giliran berjalan hanya diputar bila selesai
   sebelum titik timeline berikutnya.
-- Lip flap dari amplitudo AudioSource. Musik latar (opsional) di-duck -8 dB saat Coach bicara:
-  isi slot `music` di PrefabCatalog. Efek suara sintetis sebagai placeholder (`Sfx.Override` untuk klip asli).
+- Lip flap dari amplitudo AudioSource. Musik latar (opsional): isi slot `music` di PrefabCatalog.
+
+### AudioMixer dan efek suara (paket SFX chiptune)
+
+- File: `Assets/Audio/SFX/sfx/sfx_*.wav` (25 klip, urutan dan timing di `BACA-DULU.txt`). Import otomatis
+  Decompress On Load, Preload Audio Data, Force To Mono (`SfxImportRules`). Folder demo dipindah ke
+  `Assets/Audio/SFX/demo~` (diabaikan Unity, tidak masuk build; tetap bisa didengar dari Explorer).
+- **Menu Coach Xuphir → Audio → Siapkan SFX + Mixer** (juga otomatis saat editor dibuka bila belum ada):
+  - `Resources/CoachXuphir/CoachXuphirMixer.mixer`: Master › Voice (suara Coach), SFX (−6 dB), Music. Volume grup
+    di-expose `VoiceVolume`/`SfxVolume`/`MusicVolume`. Duck Volume di SFX dan Music, sidechain dari Send di Voice:
+    threshold −30 dB, attack 50 ms, release 300 ms, ratio dipilih supaya suara Coach (±−16 dBFS) menurunkan
+    SFX ±4 dB dan Music ±8 dB. Bila mixer tidak bisa men-duck, SfxPlayer/CoachVoice men-duck dari kode dengan angka sama.
+  - `Resources/CoachXuphir/SfxLibrary.asset`: id = nama file tanpa `sfx_`; per id volume, pitch acak
+    (`ovr_counter_tick` ±0,08, `stat_tick` ±0,04), cooldown (`stat_tick` 0,05 dtk, `ovr_counter_tick` 0,03 dtk).
+    Nilai yang sudah disetel di Inspector tidak ditimpa. `door_open`, `door_close`, `footstep_wood` = placeholder
+    tanpa klip (isi slot klipnya bila file sudah ada; sebelum itu dilewati tanpa error).
+  - **Buat Ulang Mixer** menghapus dan membuat mixer lagi.
+- `SfxPlayer` (singleton): `Play(id)`, `PlayAt(id, delay)`, `Stop(id)`; pool 12 AudioSource 2D di grup SFX, dibuat
+  sekali, tanpa alokasi per Play; bila semua sibuk, yang paling lama dipakai ulang (tercatat "dicuri" di F1).
+- Volume: slider **Voice / SFX / Music** di Operator Panel → Konfigurasi. Disimpan di database server (tabel
+  `settings`, default `audio:` di `config/config.yaml`) dan dikirim ke Unity lewat pesan `audio.volume`
+  (juga saat tersambung). Slider dikalikan level dasar mixer (SFX tetap −6 dB di bawah Voice).
+- Dipanggil dari: CardRevealSequence (lihat bawah), cap tim `drafted_stamp`, gift `gift_small`/`gift_big`,
+  bar energi penuh `energy_full` (server mengosongkan bar saat penuh, jadi terdeteksi sebagai turun ke 0),
+  pintu `door_open`/`door_close` (DoorLeaf 0→80° dan sebaliknya), langkah `footstep_wood` (setiap kaki menapak
+  di PlayerAnimator saat jalan masuk/keluar).
 
 ## Layout layar (zona aman TikTok)
 
@@ -244,8 +268,31 @@ server diabaikan klien).
 | Komponen | Isi |
 | --- | --- |
 | `AvatarPortraitRenderer` | studio tersembunyi (layer `Portrait`, tidak terlihat kamera utama) di y −300: kamera sempit, 1 lampu lembut, latar gradasi warna tier + vignette. Avatar dan ekspresi sama dengan yang dipilih `AvatarSelector`/pool; badan diputar 15°, kepala menghadap kamera; kepala ±60% tinggi gambar di tengah atas. Pool 2 slot (potret 512² + kepala 128²) = 4 RenderTexture tetap. Render ulang hanya bila avatar/ekspresi/tier berubah: sekali saat kartu muncul, sekali saat ekspresi berganti (4,2–4,6 dtk). `Warmup()` saat start supaya render pertama tidak tersendat (~2 ms per render sesudahnya). |
-| `PlayerCardView` | kartu glb; reveal sama seperti sebelumnya (putar, stat satu per satu, OVR naik, tier, kilau pro/mpl/legend). |
+| `PlayerCardView` | kartu glb dengan CardRevealSequence (di bawah). |
 | `LegendCardRenderer` | render kartu Legend lengkap 512×768 untuk Wall of Legend (memakai potret slot bila masih ada, kalau tidak render sementara). |
+
+**CardRevealSequence** (`Core/CardRevealTimeline.cs`, 6 dtk dasar). Animasi dan suara dihitung dari angka yang sama:
+setiap frame posisi kartu = f(t, timeline), dan SFX diputar dari daftar cue timeline itu. Ubah satu konstanta
+`Base…` → animasi dan SFX bergeser bersama. Bila jendela reveal server lebih pendek, semua waktu diskalakan sama rata.
+
+| dtk | Animasi | SFX |
+| --- | --- | --- |
+| 0.0 | kartu terbang dari meja Coach | `card_whoosh_in` |
+| 0.6 | sisi "?" berdenyut | `card_question_pulse` |
+| 1.2–2.8 | spin melambat, angka OVR berganti seperti mesin slot | `card_spin` + `ovr_counter_tick` tiap angka berganti (Legend: spin 3 dtk, `card_spin_slowmo_legend` + `legend_riser` bersamaan, timeline diskalakan ke 6,75 dtk) |
+| 2.8 | flip menghadap depan, kilatan, OVR asli, glow tier | `card_flip_flash` + `reveal_<tier>` |
+| 3.0 | 6 stat satu per satu, jeda 0,15 dtk | `stat_tick` (`stat_tick_high` bila ≥ 90) |
+| 4.2 | cap pita tier, ekspresi potret berganti | `tier_stamp` |
+| 4.6 | kartu mengecil ke samping (kartu tunggal; kamera ke wide) | `card_to_side` |
+| Dark System 4.6 | kartu pecah jadi 36 kubus, lalu cap merah "POKE NIH" | `darksystem_shatter`, `poke_stamp` |
+| fake-out 3.05 | glow emas selama spin padam setelah flip | `fakeout_fail` |
+| turn.result | logo tim dicap | `drafted_stamp` |
+
+Fake-out diputuskan klien (server tidak tahu): Rookie/Prospect, ±25%, deterministik dari userId + OVR.
+
+**Scene `CoachTest`**, panel **Audio** (tombol "Panel: …" sampai Audio): tombol tiap SFX (abu-abu = placeholder),
+"Reveal + suara per tier" (7 tier), "Fake-out (Rookie)", "Suara Coach (uji duck)" (suara uji + `card_spin` 0,3 dtk
+kemudian, dengarkan SFX turun), meter level Voice/SFX (RMS sumber + gain grup) dan statistik SfxPlayer.
 
 **Scene `CoachTest`**, panel Ruangan → "Kartu dan potret avatar": **Kartu acak**, **Kartu Legend**, dan
 **Render potret (280 PNG)** = 10 avatar × 4 ekspresi × 7 tier ke `unity/Screenshots/portraits/`
@@ -344,6 +391,14 @@ Di Unity: **Window → General → Test Runner → EditMode → Run All** menjal
 - kartu & potret (`CardPortraitTests`): CardTierStyle tiap tier, prefab kartu di katalog, semua slot di 7 Front,
   isi kartu sama dengan data `card.reveal`, nama dipotong 14 huruf, kepala tiap avatar di dalam frame potret
   (tinggi ±60%, tengah atas), semua avatar menghasilkan potret tanpa error dengan pool RT tetap.
+- audio (`SfxAudioTests`): semua id SfxLibrary punya klip kecuali 3 placeholder, tidak ada id duplikat, pitch/cooldown,
+  setelan import wav, demo tidak di Assets, mixer Master › Voice/SFX/Music dengan SFX −6 dB + 2 Duck Volume + 2 Send,
+  pool 12 AudioSource 2D di grup SFX tanpa sumber baru, Play tanpa alokasi GC, cooldown dan placeholder dilewati;
+- timeline reveal (`CardRevealTimelineTests`, juga di `unity:test`): waktu dasar 0/0.6/1.2/2.8/3.0/4.2/4.6,
+  stat tiap 0,15 dtk, Legend slow-mo + riser, penskalaan menggeser animasi dan SFX sama rata, Dark System, fake-out.
+
+PlayMode tanpa server (`CardRevealPlayTests`): setiap SFX reveal berbunyi ≤ 0,12 dtk dari waktu animasinya
+(pro, legend, dark system, fake-out), kartu ke samping, pecah + POKE NIH, glow padam, slider volume masuk ke mixer.
 
 PlayMode tanpa server (`ScoutRoomPlayTests`): pintu 0→80→0 + lampu lorong, Ngamuk/Happy Hour/Normal,
 plakat menyala 2 detik, Wall of Legend tersimpan lalu dimuat lagi oleh ruangan baru.
@@ -365,6 +420,7 @@ Lulus bila:
 - pintu tidak pernah dibiarkan terbuka > 6 detik tanpa ada yang lewat, dan tertutup di akhir;
 - setiap bingkai Wall of Legend punya PNG tersimpan;
 - render potret maks 3× per kartu per giliran dan RenderTexture potret tetap 4.
+- SFX diputar tiap giliran, pool tetap 12 AudioSource, tidak ada suara yang "dicuri" (pool tidak pernah penuh), maks 10 bersamaan.
 
 Tambahkan `XUPHIR_WALL_FOLDER=WallOfLegend-Soak` supaya legend simulasi tidak mengisi Wall of Legend asli.
 

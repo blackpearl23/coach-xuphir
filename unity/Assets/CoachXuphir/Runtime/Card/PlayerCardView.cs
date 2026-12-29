@@ -99,6 +99,34 @@ namespace CoachXuphir
         private readonly List<StatRow> rows = new List<StatRow>();
         private ParticleSystem sparkles;
         private bool built;
+
+        // CardRevealSequence: daftar dipakai ulang tiap reveal.
+        private readonly List<int> statValues = new List<int>(6);
+        private readonly List<RevealCue> cues = new List<RevealCue>(48);
+        private readonly List<float> ovrTicks = new List<float>(32);
+        private GameObject glowGo;
+        private Material glowMat;
+        private Canvas pokeCanvas;
+        private RectTransform pokeRt;
+        private const int Shards = 36;
+
+        private sealed class Shard
+        {
+            public GameObject Go;
+            public Renderer Renderer;
+            public Vector3 Start;
+            public Vector3 Velocity;
+            public Vector3 Spin;
+            public float Size;
+        }
+
+        private Shard[] shards;
+
+        /// <summary>Kartu Dark System sudah pecah (uji).</summary>
+        public bool Shattered => pivot != null && !pivot.gameObject.activeSelf;
+        public bool PokeVisible => pokeCanvas != null && pokeCanvas.gameObject.activeSelf;
+        public bool GlowVisible => glowGo != null && glowGo.activeSelf;
+        public Color GlowColor => glowMat != null ? glowMat.color : Color.clear;
         private string tier;
         private string signature;
         private Vector3 canvasBase;
@@ -187,7 +215,55 @@ namespace CoachXuphir
             stampRt.gameObject.SetActive(false);
 
             sparkles = BuildSparkles(pivot);
+            BuildRevealFx();
             foreach (var t in GetComponentsInChildren<Transform>(true)) t.gameObject.layer = gameObject.layer;
+        }
+
+        /// <summary>Glow lembut di belakang kartu, 36 kubus pecahan Dark System, dan cap "POKE NIH" (dibuat sekali).</summary>
+        private void BuildRevealFx()
+        {
+            glowGo = GameObject.CreatePrimitive(PrimitiveType.Quad);
+            glowGo.name = "Glow";
+            Kill(glowGo.GetComponent<Collider>());
+            glowGo.transform.SetParent(transform, false);
+            var gr = glowGo.GetComponent<MeshRenderer>();
+            var shader = Shader.Find("UI/Default");
+            glowMat = new Material(shader != null ? shader : Mats.ParticleShader) { name = "CardGlow", mainTexture = Mats.SoftDot, renderQueue = 2990 };
+            gr.sharedMaterial = glowMat;
+            gr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            gr.receiveShadows = false;
+            glowGo.SetActive(false);
+
+            var shardRoot = new GameObject("Shards").transform;
+            shardRoot.SetParent(transform, false);
+            shards = new Shard[Shards];
+            for (var i = 0; i < Shards; i++)
+            {
+                var go = Mats.Primitive(PrimitiveType.Cube, "Shard" + i, shardRoot, Vector3.zero, Vector3.one * 0.05f, Color.red);
+                Kill(go.GetComponent<Collider>());
+                var r = go.GetComponent<Renderer>();
+                r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                go.SetActive(false);
+                shards[i] = new Shard { Go = go, Renderer = r };
+            }
+
+            pokeCanvas = Ui.WorldCanvas(transform, "Poke", new Vector2(900, 360), 1f / PxPerM, 40);
+            pokeRt = Ui.Rect(pokeCanvas.transform, "Stamp", 0, 0, 900, 360);
+            Ui.Stretch(pokeRt);
+            var bg = Ui.Panel(pokeRt, "Box", 0, 0, 900, 360, new Color(0.85f, 0.1f, 0.12f, 0.92f));
+            Ui.Stretch(bg.rectTransform);
+            var label = Ui.Label(pokeRt, "Text", 0, 0, 900, 360, "POKE NIH", 180, TextAnchor.MiddleCenter, Color.white, FontStyle.Bold, bestFit: true);
+            Ui.Stretch(label.rectTransform, 24);
+            Ui.Outline(label, new Color(0.25f, 0, 0, 1f), 6);
+            pokeRt.localRotation = Quaternion.Euler(0, 0, -12f);
+            pokeCanvas.gameObject.SetActive(false);
+        }
+
+        private static void Kill(Object o)
+        {
+            if (o == null) return;
+            if (Application.isPlaying) Destroy(o);
+            else DestroyImmediate(o);
         }
 
         /// <summary>Lingkaran putih lembut 64² untuk cap tim.</summary>
@@ -392,6 +468,7 @@ namespace CoachXuphir
             stampRt.gameObject.SetActive(false);
             sparkles.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
             canvas.enabled = false;
+            ResetRevealFx();
         }
 
         private void FillIdentity(string displayName, string roleId, BootstrapData data)
@@ -481,6 +558,7 @@ namespace CoachXuphir
             ApplyLayout(tierId);
             FillIdentity(displayName, roleId, data);
             canvas.enabled = true;
+            ResetRevealFx();
             pivot.localRotation = Quaternion.identity;
             pivot.localScale = Vector3.one;
             ovr.text = ovrValue.ToString();
@@ -513,78 +591,316 @@ namespace CoachXuphir
         /// <summary>Panjang bar = nilai / 99.</summary>
         public static float Fill(int value) => Mathf.Clamp01(value / 99f);
 
-        public override IEnumerator Reveal(CardData card, BootstrapData data, float seconds, Sfx sfx)
+        /// <summary>
+        /// CardRevealSequence: semua posisi animasi dihitung dari <see cref="CardRevealTimeline"/> pada waktu t, dan
+        /// suara diputar dari daftar cue timeline yang sama (bukan angka kedua), jadi bila durasi diubah SFX ikut bergeser.
+        /// </summary>
+        public override IEnumerator Reveal(CardData card, BootstrapData data, float seconds, SfxPlayer sfx)
         {
             Busy = true;
             Build();
             gameObject.SetActive(true);
-            seconds = Mathf.Max(1.5f, seconds);
-            var flip = seconds * 0.2f;
-            var perStat = seconds * 0.075f;
-            var ovrDur = seconds * 0.16f;
+            MovedToSide = false;
 
             // Tier diketahui: Front tier ini, potret avatar dengan latar tier (render 1) + kepala 128².
             tier = card.Tier;
             signature = card.Signature?.Stat;
             ApplyLayout(tier);
             canvas.enabled = true;
-            for (var i = 0; i < rows.Count; i++) rows[i].Target = card.Stat(rows[i].Id);
+            statValues.Clear();
+            for (var i = 0; i < rows.Count; i++)
+            {
+                rows[i].Target = card.Stat(rows[i].Id);
+                statValues.Add(rows[i].Target);
+                rows[i].Value.text = "";
+                rows[i].Bar.fillAmount = 0;
+            }
             ApplyTierColors();
             RenderPortrait(tier, true);
 
-            // 1. Kartu muncul dan berputar dari sisi belakang.
-            sfx?.Play(SfxKind.CardFlip);
-            pivot.localScale = Vector3.one * 0.3f;
-            yield return Tween.Run(flip, k =>
-            {
-                pivot.localScale = Vector3.one * Mathf.Lerp(0.3f, 1f, Ease.OutBack(Mathf.Clamp01(k * 1.5f)));
-                pivot.localRotation = Quaternion.Euler(0, Mathf.Lerp(900f, 0f, k), 0);
-            }, Ease.OutCubic);
-            pivot.localRotation = Quaternion.identity;
+            var fake = forceFakeOut ?? CardRevealTimeline.DecideFakeOut(tier, card.UserId + ":" + card.Ovr);
+            forceFakeOut = null;
+            var tl = CardRevealTimeline.For(tier, fake, seconds);
+            Timeline = tl;
+            tl.Cues(statValues, cues, ovrTicks);
 
-            // 2. Stat satu per satu, bar mengisi.
-            foreach (var row in rows)
+            var root = transform;
+            var anchorPos = root.position;
+            var anchorRot = root.rotation;
+            var anchorScale = root.localScale;
+            var cam = Camera.main;
+            var away = cam != null ? Vector3.ProjectOnPlane(anchorPos - cam.transform.position, Vector3.up).normalized : -root.forward;
+            // Terbang dari meja Coach (di belakang kartu, lebih rendah).
+            var fromPos = anchorPos + away * 0.7f + Vector3.down * 0.45f;
+            var side = sideTarget;
+            var turns = tl.Legend ? 3 : 2;
+            var style = CardTierStyle.For(tier);
+            var gold = Palette.Hex("#FFC93A");
+            var flipped = false;
+            var stamped = false;
+            var shattered = false;
+            var poked = false;
+            var cue = 0;
+            var tick = 0;
+            var rng = new System.Random(card.Ovr * 7919 + tier.Length);
+            pivot.gameObject.SetActive(true);
+            pivot.localRotation = Quaternion.Euler(0, 180, 0);
+            ovr.text = "";
+            tierLabel.text = "";
+            HidePoke();
+            SetGlow(Color.clear, 0);
+            var t0 = Time.time;
+            var t = 0f;
+            while (true)
             {
-                var value = row.Target;
-                sfx?.Play(SfxKind.StatTick, 0.6f);
-                yield return Tween.Run(perStat, k =>
+                t = Time.time - t0;
+
+                // Suara: semua cue yang waktunya sudah lewat (urut waktu, satu sumber angka).
+                while (cue < cues.Count && cues[cue].Time <= t)
                 {
-                    var v = Mathf.RoundToInt(Mathf.Lerp(0, value, k));
+                    sfx?.Play(cues[cue].Id);
+                    cue++;
+                }
+
+                // 0.0 kartu terbang dari meja.
+                var w = Mathf.Clamp01((t - tl.WhooshIn) / Mathf.Max(0.01f, tl.WhooshLength));
+                if (!MovedToSide)
+                {
+                    root.position = Vector3.LerpUnclamped(fromPos, anchorPos, Ease.OutCubic(w));
+                    root.localScale = anchorScale * Mathf.LerpUnclamped(0.25f, 1f, Ease.OutBack(w));
+                }
+
+                // 0.6 "?" berdenyut (sisi belakang menghadap penonton).
+                var pulse = 1f;
+                if (t >= tl.QuestionPulse && t < tl.SpinStart)
+                {
+                    var q = (t - tl.QuestionPulse) / Mathf.Max(0.01f, tl.SpinStart - tl.QuestionPulse);
+                    pulse = 1f + 0.07f * Mathf.Abs(Mathf.Sin(q * Mathf.PI * 2f));
+                }
+
+                // 1.2 spin, melambat, berakhir menghadap depan tepat saat flip. Angka OVR berganti seperti mesin slot.
+                if (t >= tl.SpinStart && t < tl.Flip)
+                {
+                    var k = (t - tl.SpinStart) / Mathf.Max(0.01f, tl.SpinLength);
+                    var e = 1f - Mathf.Pow(1f - k, 4f);
+                    pivot.localRotation = Quaternion.Euler(0, Mathf.LerpUnclamped(180f + 360f * turns, 0f, e), 0);
+                    // Glow emas naik: Legend asli, atau fake-out (nanti padam).
+                    if (tl.Legend || tl.FakeOut) SetGlow(gold, 0.85f * k);
+                }
+                while (tick < ovrTicks.Count && ovrTicks[tick] <= t)
+                {
+                    ovr.text = tick == ovrTicks.Count - 1 ? card.Ovr.ToString() : rng.Next(40, 100).ToString();
+                    tick++;
+                }
+
+                // 2.8 flip: kartu menghadap depan, kilatan, OVR asli.
+                if (!flipped && t >= tl.Flip)
+                {
+                    flipped = true;
+                    pivot.localRotation = Quaternion.identity;
+                    ovr.text = card.Ovr.ToString();
+                    if (!tl.Legend && !tl.FakeOut) SetGlow(style.glow, 0.9f);
+                    if (tier == "mpl" || tier == "legend" || tier == "pro")
+                    {
+                        var main = sparkles.main;
+                        main.startColor = new ParticleSystem.MinMaxGradient(tl.Legend ? gold : style.glow, Color.white);
+                        var em = sparkles.emission;
+                        em.rateOverTime = tl.Legend ? 140 : tier == "mpl" ? 70 : 35;
+                        sparkles.Play();
+                    }
+                }
+                if (flipped)
+                {
+                    var f = (t - tl.Flip) / Mathf.Max(0.01f, 0.25f * tl.Scale);
+                    pulse *= 1f + 0.08f * Ease.Pulse(f);
+                    if (tl.FakeOut)
+                    {
+                        // Glow emas padam tepat di FakeoutFade (fakeout_fail berbunyi di cue yang sama).
+                        var fade = Mathf.Clamp01((t - tl.FakeoutFade) / Mathf.Max(0.01f, 0.35f * tl.Scale));
+                        SetGlow(Color.Lerp(gold, new Color(0.35f, 0.35f, 0.38f), fade), 0.85f * (1f - fade));
+                    }
+                    else if (!tl.Legend)
+                    {
+                        var keep = tier == "pro" || tier == "mpl" ? 0.45f : 0f;
+                        SetGlow(style.glow, Mathf.Lerp(0.9f, keep, Mathf.Clamp01(f / 3f)));
+                    }
+                }
+
+                // 3.0 stat satu per satu (stat_tick di cue yang sama dengan StatAt(i)).
+                for (var i = 0; i < rows.Count; i++)
+                {
+                    var k = (t - tl.StatAt(i)) / Mathf.Max(0.01f, tl.StatFill);
+                    if (k < 0) continue;
+                    var row = rows[i];
+                    var v = k >= 1 ? row.Target : Mathf.RoundToInt(Mathf.Lerp(0, row.Target, Ease.OutCubic(k)));
                     row.Value.text = v.ToString();
                     row.Bar.fillAmount = Fill(v);
-                }, Ease.OutCubic);
-                row.Value.text = value.ToString();
-                row.Bar.fillAmount = Fill(value);
-                if (row.Id == signature) row.Label.text = "★" + row.Label.text;
+                    if (k >= 1 && row.Id == signature && !row.Label.text.StartsWith("★")) row.Label.text = "★" + row.Label.text;
+                }
+
+                // 4.2 cap tier: teks dicap, ekspresi avatar di potret berganti (render 2, hanya bila berubah).
+                if (!stamped && t >= tl.TierStamp)
+                {
+                    stamped = true;
+                    tierLabel.text = TierName(tier, data);
+                    ChangePortraitExpression(PlayerReactions.ForTier(tier).Expression);
+                }
+                if (stamped)
+                {
+                    var k = (t - tl.TierStamp) / Mathf.Max(0.01f, 0.3f * tl.Scale);
+                    tierRt.localScale = Vector3.one * (k < 1 ? Mathf.Lerp(2.2f, 1f, Ease.OutCubic(k)) : 1f);
+                }
+
+                // 4.6 kartu ke samping (Dark System: pecah jadi kubus, lalu cap POKE NIH).
+                if (tl.DarkSystem)
+                {
+                    if (!shattered && t >= tl.Shatter)
+                    {
+                        shattered = true;
+                        StartShatter(style.primary);
+                    }
+                    if (shattered) StepShatter((t - tl.Shatter) / Mathf.Max(0.01f, tl.ShatterLength));
+                    if (!poked && t >= tl.PokeStamp)
+                    {
+                        poked = true;
+                        ShowPoke();
+                    }
+                    if (poked)
+                    {
+                        var k = (t - tl.PokeStamp) / Mathf.Max(0.01f, 0.28f * tl.Scale);
+                        pokeRt.localScale = Vector3.one * (k < 1 ? Mathf.Lerp(2.6f, 1f, Ease.OutCubic(k)) : 1f + 0.05f * Mathf.Sin((t - tl.PokeStamp) * 5f));
+                    }
+                }
+                else if (t >= tl.ToSide)
+                {
+                    var k = Ease.InOutCubic((t - tl.ToSide) / Mathf.Max(0.01f, tl.ToSideLength));
+                    if (side != null)
+                    {
+                        MovedToSide = true;
+                        root.SetPositionAndRotation(Vector3.LerpUnclamped(anchorPos, side.position, k), Quaternion.SlerpUnclamped(anchorRot, side.rotation, k));
+                        root.localScale = anchorScale * Mathf.Lerp(1f, 0.72f, k);
+                    }
+                    else root.localScale = anchorScale * Mathf.Lerp(1f, 0.9f, k);
+                }
+
+                pivot.localScale = Vector3.one * pulse;
+                UpdateGlowPose(cam);
+                if (t >= tl.End && (!tl.DarkSystem || shattered && t >= tl.Shatter + tl.ShatterLength)) break;
+                yield return null;
             }
 
-            // 3. OVR seperti mesin slot, berhenti di nilai asli.
-            yield return Tween.Run(ovrDur * 0.6f, k => ovr.text = Mathf.RoundToInt(Mathf.Lerp(30, card.Ovr, k)).ToString(), Ease.OutCubic);
+            // Keadaan akhir pasti (frame terakhir bisa melompat).
+            while (cue < cues.Count) sfx?.Play(cues[cue++].Id);
             ovr.text = card.Ovr.ToString();
-
-            // 4. Teks tier dicap (punch scale) dan ekspresi avatar di potret berganti (render 2, hanya bila berubah).
-            tierLabel.text = TierName(tier, data);
-            ChangePortraitExpression(PlayerReactions.ForTier(tier).Expression);
-            sfx?.Play(tier == "legend" ? SfxKind.LegendHit : tier == "darksystem" || tier == "rookie" ? SfxKind.Fail : SfxKind.OvrHit);
-            if (tier == "mpl" || tier == "legend" || tier == "pro")
+            for (var i = 0; i < rows.Count; i++)
             {
-                var main = sparkles.main;
-                var glow = CardTierStyle.For(tier).glow;
-                main.startColor = new ParticleSystem.MinMaxGradient(glow, Color.white);
-                var em = sparkles.emission;
-                em.rateOverTime = tier == "legend" ? 140 : tier == "mpl" ? 70 : 35;
-                sparkles.Play();
+                rows[i].Value.text = rows[i].Target.ToString();
+                rows[i].Bar.fillAmount = Fill(rows[i].Target);
             }
-            yield return Tween.Run(ovrDur * 0.4f, k =>
-            {
-                tierRt.localScale = Vector3.one * (1 + 0.5f * Ease.Pulse(k));
-                pivot.localScale = Vector3.one * (1 + 0.06f * Ease.Pulse(k));
-            });
+            tierLabel.text = TierName(tier, data);
             tierRt.localScale = Vector3.one;
+            pivot.localScale = Vector3.one;
+            if (tl.DarkSystem) StepShatter(1f);
             Busy = false;
         }
 
-        public override void ApplyResult(TurnResultData result, BootstrapData data, Sfx sfx)
+        // --- Glow, pecahan Dark System, cap POKE NIH --------------------------------------------------
+
+        private void SetGlow(Color color, float alpha)
+        {
+            if (glowMat == null) return;
+            var on = alpha > 0.01f;
+            if (glowGo.activeSelf != on) glowGo.SetActive(on);
+            color.a = Mathf.Clamp01(alpha);
+            glowMat.color = color;
+        }
+
+        /// <summary>Glow selalu di belakang kartu dan menghadap kamera (tidak ikut berputar).</summary>
+        private void UpdateGlowPose(Camera cam)
+        {
+            if (glowGo == null || !glowGo.activeSelf) return;
+            var c = pivot.position;
+            if (cam == null)
+            {
+                glowGo.transform.position = c;
+                return;
+            }
+            var dir = (c - cam.transform.position).normalized;
+            glowGo.transform.SetPositionAndRotation(c + dir * 0.06f, Quaternion.LookRotation(dir, Vector3.up));
+            var size = layout != null ? Mathf.Max(layout.quadSize.x, layout.quadSize.y) : 0.7f;
+            glowGo.transform.localScale = Vector3.one * size * 1.9f;
+        }
+
+        private void StartShatter(Color color)
+        {
+            pivot.gameObject.SetActive(false);
+            sparkles.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            SetGlow(Color.clear, 0);
+            var size = layout != null ? layout.quadSize : new Vector2(0.5f, 0.75f);
+            var cols = 6;
+            var rowsN = Shards / cols;
+            var center = pivot.position;
+            var right = pivot.right;
+            var up = pivot.up;
+            var cam = Camera.main;
+            var toCam = cam != null ? (cam.transform.position - center).normalized : -pivot.forward;
+            var rnd = new System.Random(13);
+            for (var i = 0; i < Shards; i++)
+            {
+                var sh = shards[i];
+                var cx = (i % cols + 0.5f) / cols - 0.5f;
+                var cy = (i / cols + 0.5f) / rowsN - 0.5f;
+                sh.Start = center + right * cx * size.x * transform.lossyScale.x + up * cy * size.y * transform.lossyScale.y;
+                sh.Velocity = (right * cx * 2.2f + up * (cy * 1.6f + 0.9f) + toCam * 0.8f) * (0.8f + (float)rnd.NextDouble() * 0.7f);
+                sh.Spin = new Vector3((float)rnd.NextDouble() * 720 - 360, (float)rnd.NextDouble() * 720 - 360, 0);
+                sh.Size = Mathf.Min(size.x / cols, size.y / rowsN) * 0.9f * transform.lossyScale.x;
+                sh.Go.SetActive(true);
+                Mats.Tint(sh.Renderer, Color.Lerp(color, i % 3 == 0 ? Color.black : new Color(0.25f, 0.05f, 0.06f), (float)rnd.NextDouble() * 0.6f));
+            }
+        }
+
+        private void StepShatter(float k)
+        {
+            if (shards == null) return;
+            k = Mathf.Clamp01(k);
+            var time = k * 1.1f;
+            for (var i = 0; i < Shards; i++)
+            {
+                var sh = shards[i];
+                if (!sh.Go.activeSelf) continue;
+                if (k >= 1f)
+                {
+                    sh.Go.SetActive(false);
+                    continue;
+                }
+                var tr = sh.Go.transform;
+                tr.position = sh.Start + sh.Velocity * time + Vector3.down * (4.5f * time * time);
+                tr.rotation = Quaternion.Euler(sh.Spin * time);
+                tr.localScale = Vector3.one * sh.Size * (1f - Ease.OutCubic(Mathf.Clamp01((k - 0.55f) / 0.45f)));
+            }
+        }
+
+        private void ShowPoke()
+        {
+            pokeCanvas.gameObject.SetActive(true);
+            var cam = Camera.main;
+            var c = pivot.position;
+            if (cam != null)
+            {
+                var dir = (c - cam.transform.position).normalized;
+                pokeCanvas.transform.SetPositionAndRotation(c, Quaternion.LookRotation(dir, Vector3.up));
+            }
+            pokeRt.localScale = Vector3.one * 2.6f;
+        }
+
+        private void HidePoke()
+        {
+            if (pokeCanvas != null) pokeCanvas.gameObject.SetActive(false);
+            if (shards != null)
+                foreach (var sh in shards) sh.Go.SetActive(false);
+        }
+
+        public override void ApplyResult(TurnResultData result, BootstrapData data, SfxPlayer sfx)
         {
             if (result.Team == null) return;
             ShowStamp(result.Team, data);
@@ -602,12 +918,12 @@ namespace CoachXuphir
             stampRt.localScale = Vector3.one;
         }
 
-        private IEnumerator Stamp(Sfx sfx)
+        private IEnumerator Stamp(SfxPlayer sfx)
         {
             Busy = true;
             stampRt.localScale = Vector3.one * 2.4f;
             yield return Tween.Run(0.28f, k => stampRt.localScale = Vector3.one * Mathf.Lerp(2.4f, 1f, k), Ease.OutCubic);
-            sfx?.Play(SfxKind.Stamp);
+            sfx?.Play(SfxId.DraftedStamp);
             yield return Tween.Run(0.15f, k => stampRt.localScale = Vector3.one * (1 + 0.08f * Ease.Pulse(k)));
             Busy = false;
         }
@@ -619,10 +935,20 @@ namespace CoachXuphir
             Busy = false;
             if (seconds <= 0)
             {
+                ResetRevealFx();
                 gameObject.SetActive(false);
                 return;
             }
             StartCoroutine(HideRoutine(seconds));
+        }
+
+        private void ResetRevealFx()
+        {
+            MovedToSide = false;
+            if (pivot != null) pivot.gameObject.SetActive(true);
+            SetGlow(Color.clear, 0);
+            HidePoke();
+            if (tierRt != null) tierRt.localScale = Vector3.one;
         }
 
         private IEnumerator HideRoutine(float seconds)
@@ -630,6 +956,7 @@ namespace CoachXuphir
             sparkles.Stop(true, ParticleSystemStopBehavior.StopEmitting);
             var from = transform.localScale;
             yield return Tween.Run(seconds, k => transform.localScale = Vector3.Lerp(from, Vector3.zero, k), Ease.InOutCubic);
+            ResetRevealFx();
             gameObject.SetActive(false);
             transform.localScale = Vector3.one;
         }

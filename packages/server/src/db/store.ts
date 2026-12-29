@@ -48,6 +48,10 @@ CREATE TABLE IF NOT EXISTS bans (
   key TEXT PRIMARY KEY,
   created_at INTEGER NOT NULL
 );
+CREATE TABLE IF NOT EXISTS settings (
+  key TEXT PRIMARY KEY,
+  value TEXT NOT NULL
+);
 `;
 
 type LegendRow = {
@@ -98,6 +102,8 @@ export class Store {
       listBans: this.db.prepare('SELECT key FROM bans ORDER BY key'),
       addBan: this.db.prepare('INSERT OR IGNORE INTO bans (key, created_at) VALUES (?, ?)'),
       removeBan: this.db.prepare('DELETE FROM bans WHERE key = ?'),
+      getSetting: this.db.prepare('SELECT value FROM settings WHERE key = ?'),
+      setSetting: this.db.prepare('INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value'),
     };
   }
 
@@ -186,6 +192,20 @@ export class Store {
   }
   removeBan(key: string): void {
     this.stmt.removeBan.run(key);
+  }
+
+  /** Pengaturan operator yang bertahan setelah restart (JSON per key). */
+  getSetting<T>(key: string): T | undefined {
+    const row = this.stmt.getSetting.get(key) as { value: string } | undefined;
+    if (!row) return undefined;
+    try {
+      return JSON.parse(row.value) as T;
+    } catch {
+      return undefined;
+    }
+  }
+  setSetting(key: string, value: unknown): void {
+    this.stmt.setSetting.run(key, JSON.stringify(value));
   }
 
   close(): void {

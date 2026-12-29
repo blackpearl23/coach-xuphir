@@ -41,7 +41,9 @@ namespace CoachXuphir
         private AudioLibrary audioLibrary;
         private ImageCache images;
         private AvatarPortraitRenderer portraits;
-        private Sfx sfx;
+        private SfxPlayer sfx;
+        private int lastEnergy;
+        private float lastEventStart = -99f;
         private GiftFx giftFx;
         private PrefabCatalog catalog;
         private bool sessionActive;
@@ -116,14 +118,16 @@ namespace CoachXuphir
             Hud = HudView.Create(transform);
             images = gameObject.AddComponent<ImageCache>();
             audioLibrary = gameObject.AddComponent<AudioLibrary>();
-            sfx = gameObject.AddComponent<Sfx>();
-            sfx.volume = Settings.sfxVolume;
+            // AudioMixer Master > Voice, SFX (−6 dB), Music; slider awal dari display.json, lalu dari Operator Panel.
+            AudioMix.SetVolumes(Settings.voiceVolume, Settings.sfxVolume, Settings.musicVolume);
+            sfx = gameObject.AddComponent<SfxPlayer>();
             giftFx = gameObject.AddComponent<GiftFx>();
             giftFx.cam = cam;
 
             var voiceGo = new GameObject("CoachVoice");
             voiceGo.transform.SetParent(coach.Head, false);
             var source = voiceGo.AddComponent<AudioSource>();
+            source.outputAudioMixerGroup = AudioMix.Group(AudioMix.VoiceGroup);
             source.playOnAwake = false;
             source.spatialBlend = 0; // 2D: loudness tetap (sudah dinormalisasi -16 LUFS).
             voiceGo.SetActive(false);
@@ -132,13 +136,17 @@ namespace CoachXuphir
             voice.coach = coach;
             voice.library = audioLibrary;
             voice.bootstrap = () => data;
-            voice.musicVolume = Settings.musicVolume;
+            // Ducking: sidechain Duck Volume di mixer; tanpa itu, CoachVoice/SfxPlayer men-duck dari kode.
+            var mixerDucks = AudioMix.Mixer != null && sfx.library != null && sfx.library.mixerDucks;
+            voice.duckDb = mixerDucks ? 0f : AudioMix.MusicDuckDb;
+            sfx.voiceActive = () => voice.source != null && voice.source.isPlaying;
             if (catalog != null && catalog.music != null)
             {
                 var music = gameObject.AddComponent<AudioSource>();
                 music.clip = catalog.music;
                 music.loop = true;
-                music.volume = Settings.musicVolume;
+                music.volume = voice.musicVolume;
+                music.outputAudioMixerGroup = AudioMix.Group(AudioMix.MusicGroup);
                 music.spatialBlend = 0;
                 music.Play();
                 voice.music = music;
@@ -174,7 +182,6 @@ namespace CoachXuphir
             Stage = poolRoot.AddComponent<PlayerStage>();
             Stage.room = room;
             Stage.pool = Avatars;
-            Stage.sfx = sfx;
             Presenter.stage = Stage;
             for (var i = 0; i < 2; i++)
             {
@@ -303,7 +310,13 @@ namespace CoachXuphir
                     room.wallOfLegend.Add(la.Legend, data, Sequencer.ActiveTurnId != null);
                     break;
                 case EnergyMsg en:
+                    // Server mengosongkan bar begitu penuh (event acak dimulai), jadi "penuh" terlihat sebagai turun ke 0.
+                    if (en.Percent == 0 && lastEnergy > 0 && (lastEnergy >= 80 || Time.time - lastEventStart < 1f)) sfx.Play(SfxId.EnergyFull);
+                    lastEnergy = en.Percent;
                     Hud.SetEnergy(en.Percent);
+                    break;
+                case AudioVolumeMsg av:
+                    AudioMix.SetVolumes(av.Voice, av.Sfx, av.Music);
                     break;
                 case EventStartMsg es:
                     OnEventStart(es, now);
@@ -315,7 +328,7 @@ namespace CoachXuphir
                     break;
                 case FxGiftMsg fx:
                     giftFx.Burst(fx.Size);
-                    sfx.Play(fx.Size == "big" ? SfxKind.GiftBig : fx.Size == "medium" ? SfxKind.GiftMedium : SfxKind.GiftSmall);
+                    sfx.Play(fx.Size == "big" ? SfxId.GiftBig : SfxId.GiftSmall, fx.Size == "medium" ? 1.2f : 1f);
                     Hud.ShowToast($"{Ui.Clip(fx.Name, 20)} kirim {fx.Coins} koin!", fx.Size == "big" ? 4f : 3f);
                     if (Sequencer.Phase == TurnPhase.None || Sequencer.Phase == TurnPhase.Entering) coach.Play(CoachGesture.Surprised);
                     break;
@@ -334,6 +347,7 @@ namespace CoachXuphir
 
         private void OnEventStart(EventStartMsg es, double now)
         {
+            lastEventStart = Time.time;
             if (es.Name == "musimbaru")
             {
                 // Musim Baru tanpa durasi: tanda sebentar, Top 3 direset lewat leaderboard.update.
@@ -420,6 +434,9 @@ namespace CoachXuphir
             sb.AppendLine($"Kamera {director.Current}   Mood {lighting.Current}");
             if (portraits != null)
                 sb.AppendLine($"Potret avatar {portraits.LastMs:0.0} ms (maks {portraits.MaxMs:0.0})  giliran ini {portraits.TurnRenders}x (maks {portraits.MaxTurnRenders}x, per kartu maks {portraits.MaxCardRenders}x)  total {portraits.RenderCount}  RT {portraits.AllocatedTextures}");
+            if (sfx != null)
+                sb.AppendLine($"SFX aktif {sfx.Active}/{sfx.SourceCount} (maks {sfx.MaxActive})  diputar {sfx.PlayCount}  cooldown {sfx.SkippedCooldown}  dicuri {sfx.Stolen}  " +
+                              $"mixer {(AudioMix.Mixer != null ? "ya" : "tidak")}  vol V/S/M {AudioMix.Voice:0.00}/{AudioMix.Sfx:0.00}/{AudioMix.Music:0.00}");
             if (!string.IsNullOrEmpty(lastError)) sb.AppendLine("Error terakhir: " + lastError);
             sb.Append("F1: sembunyikan");
             return sb.ToString();

@@ -1,3 +1,5 @@
+using System;
+using Random = UnityEngine.Random;
 using System.Collections;
 using System.Collections.Generic;
 using CoachXuphir.Core;
@@ -85,14 +87,26 @@ namespace CoachXuphir
             if (portraits != null) portraits.Invalidate(portraitSlot);
         }
 
-        /// <summary>Kartu berputar, frame tier menyala, stat terisi satu per satu, OVR muncul terakhir.</summary>
-        public abstract IEnumerator Reveal(CardData card, BootstrapData data, float seconds, Sfx sfx);
+        /// <summary>Tujuan "kartu ke samping" (kartu tunggal); null = tetap di tempat (Double Scout).</summary>
+        [NonSerialized] public Transform sideTarget;
+
+        /// <summary>Uji: paksa fake-out pada reveal berikutnya (null = diputuskan <see cref="CardRevealTimeline.DecideFakeOut"/>).</summary>
+        [NonSerialized] public bool? forceFakeOut;
+
+        /// <summary>Timeline reveal terakhir (sama dengan yang dipakai animasi dan SFX).</summary>
+        public CardRevealTimeline Timeline { get; protected set; }
+
+        /// <summary>Kartu sudah bergeser ke samping selama reveal (TurnPresenter tidak perlu menggesernya lagi).</summary>
+        public bool MovedToSide { get; protected set; }
+
+        /// <summary>Kartu berputar, frame tier menyala, stat terisi satu per satu (CardRevealSequence).</summary>
+        public abstract IEnumerator Reveal(CardData card, BootstrapData data, float seconds, SfxPlayer sfx);
 
         /// <summary>
         /// Mulai animasi reveal. Kartu diaktifkan dulu: Unity menolak StartCoroutine pada objek nonaktif,
         /// dan Prepare menyembunyikan kartu. Pakai ini, jangan StartCoroutine(Reveal(...)) langsung.
         /// </summary>
-        public void BeginReveal(CardData card, BootstrapData data, float seconds, Sfx sfx)
+        public void BeginReveal(CardData card, BootstrapData data, float seconds, SfxPlayer sfx)
         {
             gameObject.SetActive(true);
             if (!gameObject.activeInHierarchy)
@@ -106,7 +120,7 @@ namespace CoachXuphir
         }
 
         /// <summary>Hasil draft: logo/nama tim dicap ke kartu dan teks hasil ditampilkan.</summary>
-        public abstract void ApplyResult(TurnResultData result, BootstrapData data, Sfx sfx);
+        public abstract void ApplyResult(TurnResultData result, BootstrapData data, SfxPlayer sfx);
 
         public abstract void Hide(float seconds);
     }
@@ -302,7 +316,7 @@ namespace CoachXuphir
             sparkles.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
         }
 
-        public override IEnumerator Reveal(CardData card, BootstrapData data, float seconds, Sfx sfx)
+        public override IEnumerator Reveal(CardData card, BootstrapData data, float seconds, SfxPlayer sfx)
         {
             Busy = true;
             gameObject.SetActive(true);
@@ -312,7 +326,10 @@ namespace CoachXuphir
             var ovrDur = seconds * 0.16f;
 
             // 1. Kartu muncul dan berputar (dari sisi belakang, 1,5 putaran).
-            sfx?.Play(SfxKind.CardFlip);
+            // Kartu cadangan: urutan suara ringkas (kartu glb memakai CardRevealSequence lengkap).
+            Timeline = CardRevealTimeline.For(card.Tier, false, seconds);
+            sfx?.Play(SfxId.CardWhooshIn);
+            sfx?.Play(SfxId.CardSpin);
             pivot.localScale = Vector3.one * 0.2f;
             yield return Tween.Run(flip, k =>
             {
@@ -336,7 +353,7 @@ namespace CoachXuphir
                 var value = card.Stat(row.Id);
                 var color = value >= 90 ? Palette.TierAccent("pro") : value <= 40 ? Palette.Hex("#E0533D") : Color.white;
                 row.Bar.color = color;
-                sfx?.Play(SfxKind.StatTick, 0.6f);
+                sfx?.Play(value >= 90 ? SfxId.StatTickHigh : SfxId.StatTick);
                 yield return Tween.Run(perStat, k =>
                 {
                     var v = Mathf.RoundToInt(Mathf.Lerp(30, value, k));
@@ -355,7 +372,8 @@ namespace CoachXuphir
             tierLabel.color = accent;
             boosted.SetActive(card.Boosted);
             ChangePortraitExpression(PlayerReactions.ForTier(tier).Expression);
-            sfx?.Play(tier == "legend" ? SfxKind.LegendHit : tier == "darksystem" || tier == "rookie" ? SfxKind.Fail : SfxKind.OvrHit);
+            sfx?.Play(SfxId.Reveal(tier));
+            sfx?.Play(SfxId.TierStamp);
             foreach (var row in rows)
                 if (row.Id == sig) row.Label.text = "★ " + data.StatLabel(row.Id);
             if (tier == "mpl" || tier == "legend")
@@ -379,7 +397,7 @@ namespace CoachXuphir
             photoInitial.enabled = false;
         }
 
-        public override void ApplyResult(TurnResultData result, BootstrapData data, Sfx sfx)
+        public override void ApplyResult(TurnResultData result, BootstrapData data, SfxPlayer sfx)
         {
             resultText.text = result.Text ?? "";
             var bad = result.Outcome == "poke" || result.Outcome == "fail";
@@ -393,13 +411,13 @@ namespace CoachXuphir
             else stamp.gameObject.SetActive(true);
         }
 
-        private IEnumerator Stamp(Sfx sfx)
+        private IEnumerator Stamp(SfxPlayer sfx)
         {
             Busy = true;
             stamp.gameObject.SetActive(true);
             stamp.localScale = Vector3.one * 2.2f;
             yield return Tween.Run(0.28f, k => stamp.localScale = Vector3.one * Mathf.Lerp(2.2f, 1f, k), Ease.OutCubic);
-            sfx?.Play(SfxKind.Stamp);
+            sfx?.Play(SfxId.DraftedStamp);
             yield return Tween.Run(0.15f, k => stamp.localScale = Vector3.one * (1 + 0.06f * Ease.Pulse(k)));
             Busy = false;
         }

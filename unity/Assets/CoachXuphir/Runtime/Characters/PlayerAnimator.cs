@@ -1,3 +1,4 @@
+using CoachXuphir.Core;
 using System;
 using UnityEngine;
 
@@ -55,6 +56,9 @@ namespace CoachXuphir
         [Header("Jalan")]
         [Tooltip("Panjang satu langkah (m): menentukan irama langkah dari kecepatan.")]
         [Range(0.2f, 1.2f)] public float stride = 0.55f;
+        /// <summary>Jumlah kaki menapak (uji; SFX footstep_wood).</summary>
+        public int Footsteps { get; private set; }
+        private int lastStep;
         [Tooltip("Ayunan kaki (derajat).")]
         [Range(0, 60)] public float legSwing = 28;
         [Tooltip("Ayunan lengan berlawanan dengan kaki (derajat).")]
@@ -178,6 +182,17 @@ namespace CoachXuphir
             var moving = MoveSpeed > 0.05f;
             walkWeight = Mathf.MoveTowards(walkWeight, moving ? 1 : 0, dt * 6);
             walkPhase += dt * MoveSpeed / Mathf.Max(0.05f, stride) * Mathf.PI;
+            // Langkah kaki: satu kaki menapak tiap setengah siklus (ayunan kaki di titik terjauh).
+            var step = Mathf.FloorToInt(walkPhase / Mathf.PI + 0.5f);
+            if (step != lastStep)
+            {
+                lastStep = step;
+                if (moving && walkWeight > 0.5f && sit < 0.1f)
+                {
+                    Footsteps++;
+                    SfxPlayer.TryPlay(SfxId.FootstepWood, State == PlayerState.Lesu ? 0.7f : 1f);
+                }
+            }
 
             var pose = Crossfaded(Evaluate(State, StateTime, tuning.amplitude, tuning.speed, tuning.duration), dt);
             AddLocomotion(ref pose, State);

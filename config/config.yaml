@@ -64,6 +64,11 @@ gift:
 energy:
   threshold: 2000             # like untuk memenuhi bar energi
 
+audio:                        # volume awal grup mixer Unity (0..1); perubahan dari Operator Panel disimpan di database
+  voiceVolume: 1
+  sfxVolume: 1
+  musicVolume: 1
+
 events:
   happyhour: { durationMs: 180000, eventBoost: 0.03 }
   ngamuk:    { durationMs: 180000 }

@@ -147,9 +147,14 @@ describe('Operator Panel API', () => {
 
   it('toggle konfigurasi: giftBoostEnabled, ambang energi, durasi giliran, allowSpicy', async () => {
     const r = await api('POST', '/api/config', { giftBoostEnabled: true, energyThreshold: 500, turnDurationMs: 15000, allowSpicy: false });
-    expect(r.body).toEqual({ giftBoostEnabled: true, energyThreshold: 500, turnDurationMs: 15000, allowSpicy: false });
+    expect(r.body).toEqual({ giftBoostEnabled: true, energyThreshold: 500, turnDurationMs: 15000, allowSpicy: false, voiceVolume: 1, sfxVolume: 1, musicVolume: 1 });
     expect((await state()).config).toEqual(r.body);
     expect((await api('POST', '/api/config', { turnDurationMs: 10 })).status).toBe(409);
+    // Slider volume audio Unity.
+    const v = await api('POST', '/api/config', { sfxVolume: 0.35 });
+    expect(v.body).toMatchObject({ sfxVolume: 0.35, voiceVolume: 1 });
+    expect(t.of('audio.volume').at(-1)).toMatchObject({ voice: 1, sfx: 0.35, music: 1 });
+    expect((await api('POST', '/api/config', { musicVolume: 2 })).status).toBe(409);
   });
 });
 

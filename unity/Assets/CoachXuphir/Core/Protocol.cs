@@ -151,6 +151,12 @@ namespace CoachXuphir.Core
         public int Percent;
     }
 
+    /// <summary>Volume grup mixer dari Operator Panel (0..1, dikalikan level dasar mixer).</summary>
+    public sealed class AudioVolumeMsg : DisplayMessage
+    {
+        public float Voice = 1, Sfx = 1, Music = 1;
+    }
+
     public sealed class EventStartMsg : DisplayMessage
     {
         public string Name;
@@ -261,6 +267,9 @@ namespace CoachXuphir.Core
                 case "energy.update":
                     msg = new EnergyMsg { Percent = Math.Max(0, Math.Min(100, o.Int("percent"))) };
                     break;
+                case "audio.volume":
+                    msg = new AudioVolumeMsg { Voice = Vol(o.Num("voice", 1)), Sfx = Vol(o.Num("sfx", 1)), Music = Vol(o.Num("music", 1)) };
+                    break;
                 case "event.start":
                     msg = new EventStartMsg { Name = o.Str("name"), DurationMs = o.NumOrNull("durationMs"), LineId = o.Str("lineId") };
                     break;
@@ -288,6 +297,8 @@ namespace CoachXuphir.Core
         /// <summary>Balasan Unity di akhir animasi giliran.</summary>
         public static string TurnDone(int turnId)
             => Json.Serialize(new Dictionary<string, object> { { "type", "turn.done" }, { "turnId", turnId } });
+
+        private static float Vol(double v) => (float)Math.Max(0, Math.Min(1, double.IsNaN(v) ? 1 : v));
 
         private static TurnPlayer ParsePlayer(IDictionary<string, object> d) => new TurnPlayer
         {

@@ -205,6 +205,11 @@ namespace CoachXuphir.Tests
                 Assert.IsNotNull(portraits, "AvatarPortraitRenderer terpasang");
                 Debug.Log($"[soak] potret avatar: total {portraits.RenderCount}, maks {portraits.MaxTurnRenders}x/giliran ({portraits.MaxCardRenders}x/kartu), " +
                           $"terakhir {portraits.LastMs:0.0} ms, maks {portraits.MaxMs:0.0} ms, RT {portraits.AllocatedTextures}");
+                var sfxPlayer = SfxPlayer.Instance;
+                Assert.IsNotNull(sfxPlayer, "SfxPlayer terpasang");
+                Debug.Log($"[soak] SFX: diputar {sfxPlayer.PlayCount}, aktif maks {sfxPlayer.MaxActive}/{sfxPlayer.SourceCount}, cooldown {sfxPlayer.SkippedCooldown}, " +
+                          $"placeholder/kosong {sfxPlayer.SkippedEmpty}, dicuri {sfxPlayer.Stolen}; mixer {(AudioMix.Mixer != null ? "ya" : "tidak")}, " +
+                          $"vol V/S/M {AudioMix.Voice:0.00}/{AudioMix.Sfx:0.00}/{AudioMix.Music:0.00}");
                 Assert.GreaterOrEqual(results.Count, Mathf.FloorToInt(minutes * 60 / 30f) - 2, "giliran terlalu sedikit");
                 Assert.AreEqual(reconnectsAtStart, root.Connection.Reconnects, "koneksi sempat putus");
                 Assert.AreEqual(0, root.Sequencer.ForcedDone, "turn.done dipaksa deadline");
@@ -224,6 +229,10 @@ namespace CoachXuphir.Tests
                 Assert.LessOrEqual(portraits.MaxCardRenders, 3, "lebih dari 3 render potret untuk satu kartu dalam satu giliran");
                 Assert.LessOrEqual(portraits.MaxTurnRenders, 3 * AvatarPortraitRenderer.Slots, "render potret per giliran");
                 Assert.AreEqual(2 * AvatarPortraitRenderer.Slots, portraits.AllocatedTextures, "pool RenderTexture potret tetap");
+                Assert.Greater(sfxPlayer.PlayCount, results.Count * 10, "SFX reveal diputar tiap giliran");
+                Assert.AreEqual(SfxPlayer.PoolSize, sfxPlayer.SourceCount, "pool AudioSource tetap 12");
+                Assert.AreEqual(0, sfxPlayer.Stolen, "suara bertumpuk melebihi pool 12");
+                Assert.LessOrEqual(sfxPlayer.MaxActive, 10, "terlalu banyak SFX berbunyi bersamaan");
             }
             finally
             {

@@ -24,7 +24,7 @@ namespace CoachXuphir
         public CameraDirector director;
         public HudView hud;
         public CoachVoice voice;
-        public Sfx sfx;
+        public SfxPlayer sfx;
         public AvatarPortraitRenderer portraits;
         public CardViewBase[] cards = new CardViewBase[2];
         public PlayerStage stage;
@@ -141,12 +141,20 @@ namespace CoachXuphir
                 if (card != null)
                 {
                     AssignAvatar(card, Mathf.Clamp(c.Slot, 0, 1), c.UserId, c.Role);
+                    // Kartu tunggal bergeser ke samping di 4,6 dtk timeline reveal (Double Scout tetap berdampingan).
+                    card.sideTarget = split ? null : room.cardResultAnchor;
                     card.BeginReveal(c, d, length, sfx);
                 }
                 if (best == null || Palette.TierRank(c.Tier) > Palette.TierRank(best.Tier)) best = c;
                 stage.SetTier(Mathf.Clamp(c.Slot, 0, 1), c.Tier);
             }
             if (best == null) return;
+
+            // Kamera mundur ke wide saat kartu ke samping (waktu dari timeline kartu yang sama dengan animasi + SFX).
+            var lead = cards[Mathf.Clamp(best.Slot, 0, 1)];
+            var tl0 = lead != null ? lead.Timeline : null;
+            if (!split && tl0 != null && !tl0.DarkSystem && lead.sideTarget != null)
+                routines.Add(StartCoroutine(After(tl0.ToSide, () => director.Cut(Shot.Wide, 0.9f))));
 
             // Coach condong ke depan menatap kartu, lalu bereaksi sekilas saat OVR muncul.
             followFirst = false;
@@ -285,8 +293,8 @@ namespace CoachXuphir
                 stage.React(slot, TierOf(slot), outro);
             }
 
-            // Kartu tunggal bergeser ke samping supaya Coach dan Draft Board terlihat.
-            if (!split && cards[0] != null && room.cardResultAnchor != null)
+            // Kartu tunggal bergeser ke samping supaya Coach dan Draft Board terlihat (bila belum di timeline reveal).
+            if (!split && cards[0] != null && room.cardResultAnchor != null && !cards[0].MovedToSide && !(cards[0] is PlayerCardView pc && pc.Shattered))
             {
                 var t = cards[0].transform;
                 var fromPos = t.position;

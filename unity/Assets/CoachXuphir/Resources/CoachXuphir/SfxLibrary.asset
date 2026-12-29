@@ -1,0 +1,184 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f98a8de89a07d34a9b4e4ba8d4afcdd, type: 3}
+  m_Name: SfxLibrary
+  m_EditorClassIdentifier: CoachXuphir.Runtime::CoachXuphir.SfxLibrary
+  entries:
+  - id: card_whoosh_in
+    clip: {fileID: 8300000, guid: 2d92d0074d34d6b46996615d32dd0cc6, type: 3}
+    volume: 1
+    pitchRange: 0
+    cooldown: 0
+    placeholder: 0
+  - id: card_question_pulse
+    clip: {fileID: 8300000, guid: 959b624d9142e1e41841bf27b9d41ef7, type: 3}
+    volume: 1
+    pitchRange: 0
+    cooldown: 0
+    placeholder: 0
+  - id: card_spin
+    clip: {fileID: 8300000, guid: 786223d33ced64d49aff3441caf6ebee, type: 3}
+    volume: 1
+    pitchRange: 0
+    cooldown: 0
+    placeholder: 0
+  - id: card_spin_slowmo_legend
+    clip: {fileID: 8300000, guid: ac1292cb2b52b36478b9da7ae1e2f137, type: 3}
+    volume: 1
+    pitchRange: 0
+    cooldown: 0
+    placeholder: 0
+  - id: legend_riser
+    clip: {fileID: 8300000, guid: a86564c571f18f14eb62424920e801b9, type: 3}
+    volume: 1
+    pitchRange: 0
+    cooldown: 0
+    placeholder: 0
+  - id: ovr_counter_tick
+    clip: {fileID: 8300000, guid: b95bdc81571f4e64f81042b90a6762af, type: 3}
+    volume: 1
+    pitchRange: 0.08
+    cooldown: 0.03
+    placeholder: 0
+  - id: card_flip_flash
+    clip: {fileID: 8300000, guid: 952e7347cf321cc4c85c65799bdf585b, type: 3}
+    volume: 1
+    pitchRange: 0
+    cooldown: 0
+    placeholder: 0
+  - id: reveal_darksystem
+    clip: {fileID: 8300000, guid: afd1f5415ac1e414e81173d754a63c55, type: 3}
+    volume: 1
+    pitchRange: 0
+    cooldown: 0
+    placeholder: 0
+  - id: reveal_rookie
+    clip: {fileID: 8300000, guid: eba91d0189d995d4f940e9f4824f5da4, type: 3}
+    volume: 1
+    pitchRange: 0
+    cooldown: 0
+    placeholder: 0
+  - id: reveal_prospect
+    clip: {fileID: 8300000, guid: 2f7754eb93818d64f875879c49e18420, type: 3}
+    volume: 1
+    pitchRange: 0
+    cooldown: 0
+    placeholder: 0
+  - id: reveal_rising
+    clip: {fileID: 8300000, guid: 2a7d6448c60c861488d4aaf314bac87b, type: 3}
+    volume: 1
+    pitchRange: 0
+    cooldown: 0
+    placeholder: 0
+  - id: reveal_pro
+    clip: {fileID: 8300000, guid: d49a29d73ee54e0478c4e23c637708fe, type: 3}
+    volume: 1
+    pitchRange: 0
+    cooldown: 0
+    placeholder: 0
+  - id: reveal_mpl
+    clip: {fileID: 8300000, guid: 0938b16e09bd48943a0f95719c6d956f, type: 3}
+    volume: 1
+    pitchRange: 0
+    cooldown: 0
+    placeholder: 0
+  - id: reveal_legend
+    clip: {fileID: 8300000, guid: 634b5fe4a4de996438adbea650a652dc, type: 3}
+    volume: 1
+    pitchRange: 0
+    cooldown: 0
+    placeholder: 0
+  - id: stat_tick
+    clip: {fileID: 8300000, guid: 8f46a6c3844ded140b88bf8e82dc3b67, type: 3}
+    volume: 1
+    pitchRange: 0.04
+    cooldown: 0.05
+    placeholder: 0
+  - id: stat_tick_high
+    clip: {fileID: 8300000, guid: c985b16d756faec4986d8a235d81f98c, type: 3}
+    volume: 1
+    pitchRange: 0.04
+    cooldown: 0.05
+    placeholder: 0
+  - id: tier_stamp
+    clip: {fileID: 8300000, guid: 012478d89ffb695449a494c266f71187, type: 3}
+    volume: 1
+    pitchRange: 0
+    cooldown: 0
+    placeholder: 0
+  - id: card_to_side
+    clip: {fileID: 8300000, guid: 9c38bc94590007c4eba0e6feca04c565, type: 3}
+    volume: 1
+    pitchRange: 0
+    cooldown: 0
+    placeholder: 0
+  - id: drafted_stamp
+    clip: {fileID: 8300000, guid: 17a41f489904afe4cadc5ab849663d7f, type: 3}
+    volume: 1
+    pitchRange: 0
+    cooldown: 0
+    placeholder: 0
+  - id: darksystem_shatter
+    clip: {fileID: 8300000, guid: ed4b847322a4bfe48a9873ab0d48741d, type: 3}
+    volume: 1
+    pitchRange: 0
+    cooldown: 0
+    placeholder: 0
+  - id: poke_stamp
+    clip: {fileID: 8300000, guid: 8401c7109708fed469067777e7b487fa, type: 3}
+    volume: 1
+    pitchRange: 0
+    cooldown: 0
+    placeholder: 0
+  - id: fakeout_fail
+    clip: {fileID: 8300000, guid: f08ff4e34f18b294dae3a2865785ed21, type: 3}
+    volume: 1
+    pitchRange: 0
+    cooldown: 0
+    placeholder: 0
+  - id: gift_small
+    clip: {fileID: 8300000, guid: 9b4a73ba6db9560418375e02f1aeaa70, type: 3}
+    volume: 1
+    pitchRange: 0
+    cooldown: 0.12
+    placeholder: 0
+  - id: gift_big
+    clip: {fileID: 8300000, guid: 79ef43d51d8896e41bf43d0e1ca12f91, type: 3}
+    volume: 1
+    pitchRange: 0
+    cooldown: 0.4
+    placeholder: 0
+  - id: energy_full
+    clip: {fileID: 8300000, guid: eebc15d5d4a2460478bde15e56c244d5, type: 3}
+    volume: 1
+    pitchRange: 0
+    cooldown: 0.4
+    placeholder: 0
+  - id: door_open
+    clip: {fileID: 0}
+    volume: 1
+    pitchRange: 0
+    cooldown: 0
+    placeholder: 1
+  - id: door_close
+    clip: {fileID: 0}
+    volume: 1
+    pitchRange: 0
+    cooldown: 0
+    placeholder: 1
+  - id: footstep_wood
+    clip: {fileID: 0}
+    volume: 0.6
+    pitchRange: 0.06
+    cooldown: 0.08
+    placeholder: 1
+  mixerDucks: 1

@@ -16,7 +16,6 @@ namespace CoachXuphir
     {
         public RoomView room;
         public PlayerAvatarPool pool;
-        public Sfx sfx;
         /// <summary>Scene uji: paksa avatar tertentu (id katalog) untuk penonton; null = pilih dari role + hash.</summary>
         public Func<TurnPlayer, string> forceAvatar;
 
@@ -226,7 +225,6 @@ namespace CoachXuphir
                 {
                     opened = true;
                     UseDoor(Mathf.Max(1.2f, left * 0.45f));
-                    if (sfx != null) sfx.Play(SfxKind.Door, 0.6f);
                 }
                 yield return null;
             }

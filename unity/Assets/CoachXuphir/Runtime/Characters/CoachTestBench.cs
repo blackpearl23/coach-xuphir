@@ -28,6 +28,13 @@ namespace CoachXuphir
         private CoachAnimator anim;
         private FaceController face;
         private AudioSource voice;
+        private SfxPlayer sfx;
+        private RectTransform audioPanel;
+        private Image meterVoice;
+        private Image meterSfx;
+        private Text meterText;
+        private float peakVoice = -80f, peakSfx = -80f;
+        private readonly float[] meterBuf = new float[256];
         private Camera cam;
         private Text info;
         private CanvasScaler scaler;
@@ -132,7 +139,12 @@ namespace CoachXuphir
             voice.playOnAwake = false;
             voice.spatialBlend = 0;
             voice.clip = SyntheticSpeech(3.2f);
+            voice.outputAudioMixerGroup = AudioMix.Group(AudioMix.VoiceGroup);
             coach.SetVoiceSource(voice);
+            // SFX lewat AudioMixer yang sama dengan game (grup SFX, ducking saat suara uji Coach diputar).
+            AudioMix.SetVolumes(1, 1, 1);
+            sfx = gameObject.AddComponent<SfxPlayer>();
+            sfx.voiceActive = () => voice != null && voice.isPlaying;
             Frame();
         }
 
@@ -209,6 +221,7 @@ namespace CoachXuphir
         private void Update()
         {
             FitScaler();
+            UpdateMeters();
             if (coach == null) return;
             if (lookDoor) coach.LookAt(door.position);
             else if (lookCard) coach.LookAt(card.position);
@@ -248,10 +261,10 @@ namespace CoachXuphir
             info = Ui.Label(root, "Info", 30, 24, 1020, 150, "", 28, TextAnchor.UpperLeft, Color.white, FontStyle.Bold);
             Ui.Outline(info);
 
-            Button(root, "PanelToggle", 30, 1080, 498, 60, "Panel: Coach / Pemain / Ruangan", () => ShowPanel((panel + 1) % 3));
+            Button(root, "PanelToggle", 30, 1080, 498, 60, "Panel: Coach / Pemain / Ruangan / Audio", () => ShowPanel((panel + 1) % 4));
             Button(root, "CameraToggle", 552, 1080, 498, 60, "Kamera", () =>
             {
-                if (panel == 2) return;
+                if (panel >= 2) return;
                 cameraMode = (cameraMode + 1) % CameraNames.Length;
                 Frame();
             });
@@ -259,17 +272,20 @@ namespace CoachXuphir
             coachPanel = Ui.Rect(root, "CoachPanel", 0, 0, 1080, 1920);
             playerPanel = Ui.Rect(root, "PlayerPanel", 0, 0, 1080, 1920);
             roomPanel = Ui.Rect(root, "RoomPanel", 0, 0, 1080, 1920);
+            audioPanel = Ui.Rect(root, "AudioPanel", 0, 0, 1080, 1920);
             BuildCoachPanel(coachPanel);
             BuildPlayerPanel(playerPanel);
             BuildRoomPanel(roomPanel);
+            BuildAudioPanel(audioPanel);
             playerPanel.gameObject.SetActive(false);
             roomPanel.gameObject.SetActive(false);
+            audioPanel.gameObject.SetActive(false);
         }
 
         private void ShowPanel(int next)
         {
             var catalog = PrefabCatalog.Load();
-            if (next == 2 && (catalog == null || catalog.room == null))
+            if (next >= 2 && (catalog == null || catalog.room == null))
             {
                 Debug.LogWarning("[CoachXuphir] PrefabCatalog.room kosong: jalankan Coach Xuphir → Ruangan → Buat Prefab ScoutRoom.");
                 next = 0;
@@ -278,9 +294,10 @@ namespace CoachXuphir
             coachPanel.gameObject.SetActive(panel == 0);
             playerPanel.gameObject.SetActive(panel == 1);
             roomPanel.gameObject.SetActive(panel == 2);
-            // CinemachineBrain (dibuat CameraDirector) hanya aktif di panel Ruangan.
-            if (cam.GetComponent("CinemachineBrain") is Behaviour brain) brain.enabled = panel == 2;
-            if (panel == 2)
+            audioPanel.gameObject.SetActive(panel == 3);
+            // CinemachineBrain (dibuat CameraDirector) hanya aktif di panel Ruangan dan Audio.
+            if (cam.GetComponent("CinemachineBrain") is Behaviour brain) brain.enabled = panel >= 2;
+            if (panel >= 2)
             {
                 EnsureRoom();
                 director.enabled = true;
@@ -445,6 +462,91 @@ namespace CoachXuphir
             roomStage.forceAvatar = _ => selectedId;
         }
 
+        // --- Panel Audio: tiap SFX, reveal + suara per tier, meter level grup --------------------------------
+
+        private void BuildAudioPanel(RectTransform root)
+        {
+            Ui.Label(root, "MeterTitle", 30, 180, 1020, 40, "Meter level (RMS sumber + gain grup mixer)", 28, TextAnchor.MiddleLeft, Palette.Accent, FontStyle.Bold);
+            Ui.Label(root, "VoiceLabel", 30, 226, 120, 40, "Voice", 26, TextAnchor.MiddleLeft, Color.white, FontStyle.Bold);
+            meterVoice = Ui.Bar(root, "VoiceMeter", 160, 236, 880, 22, new Color(1, 1, 1, 0.12f), Palette.Hex("#5BD1FF"));
+            Ui.Label(root, "SfxLabel", 30, 270, 120, 40, "SFX", 26, TextAnchor.MiddleLeft, Color.white, FontStyle.Bold);
+            meterSfx = Ui.Bar(root, "SfxMeter", 160, 280, 880, 22, new Color(1, 1, 1, 0.12f), Palette.Hex("#FFC93A"));
+            meterText = Ui.Label(root, "MeterText", 30, 312, 1020, 80, "", 22, TextAnchor.UpperLeft, Color.white, FontStyle.Normal);
+            Ui.Outline(meterText);
+
+            var lib = SfxLibrary.Load();
+            var ids = new List<string>();
+            if (lib != null) foreach (var e in lib.entries) ids.Add(e.id);
+            var y = 1150f;
+            Ui.Label(root, "SfxTitle", 30, y, 1020, 40, $"Putar SFX ({ids.Count} id; abu-abu = placeholder tanpa klip)", 28, TextAnchor.MiddleLeft, Palette.Accent, FontStyle.Bold);
+            y += 44;
+            const int perRow = 6;
+            const float w = 165, h = 52, gap = 6;
+            for (var i = 0; i < ids.Count; i++)
+            {
+                var id = ids[i];
+                var x = 30 + (i % perRow) * (w + gap);
+                var yy = y + (i / perRow) * (h + gap);
+                Button(root, "Sfx_" + id, x, yy, w, h, id, () =>
+                {
+                    var ok = sfx.Play(id);
+                    Debug.Log($"[CoachXuphir] SFX {id}: {(ok ? "diputar" : sfx.Has(id) ? "cooldown" : "klip kosong (dilewati)")}");
+                });
+                if (lib.Find(id).clip == null) root.Find("Sfx_" + id).GetComponent<Image>().color = new Color(0.25f, 0.25f, 0.28f, 0.9f);
+            }
+            y += ((ids.Count + perRow - 1) / perRow) * (h + gap) + 14;
+            y = Row(root, "Reveal + suara per tier (CardRevealSequence 6 dtk)", y, SfxId.Tiers, i => { EnsureRoom(); ShowCard(SfxId.Tiers[i], true); });
+            Row(root, "Lain", y, new[] { "Fake-out (Rookie)", "Suara Coach (uji duck)", "Gift kecil / besar", "Stop semua" }, i =>
+            {
+                switch (i)
+                {
+                    case 0: ShowFakeOut(); break;
+                    case 1:
+                        voice.Stop();
+                        voice.Play();
+                        sfx.PlayAt(SfxId.CardSpin, 0.3f);
+                        break;
+                    case 2:
+                        sfx.Play(SfxId.GiftSmall);
+                        sfx.PlayAt(SfxId.GiftBig, 0.8f);
+                        break;
+                    case 3:
+                        sfx.StopAll();
+                        voice.Stop();
+                        break;
+                }
+            });
+        }
+
+        /// <summary>Kartu Rookie yang pasti fake-out (glow emas lalu padam + fakeout_fail).</summary>
+        private void ShowFakeOut()
+        {
+            EnsureRoom();
+            if (roomCards[0] != null) roomCards[0].forceFakeOut = true;
+            ShowCard("rookie", true);
+        }
+
+        private void UpdateMeters()
+        {
+            if (audioPanel == null || !audioPanel.gameObject.activeSelf || meterVoice == null) return;
+            var v = -80f;
+            if (voice != null && voice.isPlaying)
+            {
+                voice.GetOutputData(meterBuf, 0);
+                var sum = 0f;
+                for (var i = 0; i < meterBuf.Length; i++) sum += meterBuf[i] * meterBuf[i];
+                v = AudioMix.ToDb(Mathf.Sqrt(sum / meterBuf.Length)) + AudioMix.GroupDb(AudioMix.VoiceParam);
+            }
+            var s = sfx != null ? sfx.LevelDb() + AudioMix.GroupDb(AudioMix.SfxParam) : -80f;
+            if (s < -79f) s = -80f;
+            peakVoice = Mathf.Max(v, peakVoice - Time.deltaTime * 20f);
+            peakSfx = Mathf.Max(s, peakSfx - Time.deltaTime * 20f);
+            meterVoice.fillAmount = Mathf.InverseLerp(-60f, 0f, peakVoice);
+            meterSfx.fillAmount = Mathf.InverseLerp(-60f, 0f, peakSfx);
+            meterText.text = $"Voice {peakVoice:0} dB · SFX {peakSfx:0} dB (grup SFX {AudioMix.GroupDb(AudioMix.SfxParam):0} dB, ducking {(sfx != null && sfx.library != null && sfx.library.mixerDucks ? "Duck Volume mixer" : "kode")})\n" +
+                             $"SFX aktif {sfx?.Active}/{sfx?.SourceCount} (maks {sfx?.MaxActive}), diputar {sfx?.PlayCount}, cooldown {sfx?.SkippedCooldown}, kosong {sfx?.SkippedEmpty}, terakhir {sfx?.LastId}";
+        }
+
         private static readonly string[] ShotLabels = { "Wide", "Door", "Coach", "Card", "Wall" };
 
         private void BuildRoomPanel(RectTransform root)
@@ -529,7 +631,7 @@ namespace CoachXuphir
         }
 
         /// <summary>Kartu tier tertentu dengan avatar pilihan: reveal lengkap di Marker_CardReveal, lalu cap tim.</summary>
-        private void ShowCard(string tier)
+        private void ShowCard(string tier, bool withSound = false)
         {
             var c = roomCards[0];
             if (c == null) return;
@@ -549,16 +651,29 @@ namespace CoachXuphir
             portraits.BeginTurn();
             c.Prepare(player, fakeData);
             c.SetAvatar(selectedId);
-            c.BeginReveal(card, fakeData, 4.5f, null);
+            // Panjang reveal sama dengan game (jendela reveal 7,5 dtk × 0,9); kartu ke samping di 4,6 dtk.
+            c.sideTarget = room.cardResultAnchor;
+            c.BeginReveal(card, fakeData, 6.75f, withSound ? sfx : null);
             director.Cut(Shot.Card, 0.6f, c.transform);
-            StartCoroutine(StampLater(c, 5.2f));
+            var tl = c.Timeline;
+            if (tl != null && !tl.DarkSystem) StartCoroutine(After(tl.ToSide, () => director.Cut(Shot.Wide, 0.9f)));
+            StartCoroutine(StampLater(c, (tl != null ? tl.End : 6f) + 0.6f, withSound));
+            Debug.Log($"[CoachXuphir] Uji kartu {tier}{(tl != null && tl.FakeOut ? " (fake-out)" : "")}: flip {tl?.Flip:0.00} dtk, stat {tl?.StatsStart:0.00}, " +
+                      $"cap tier {tl?.TierStamp:0.00}, ke samping {tl?.ToSide:0.00}, selesai {tl?.End:0.00} (skala {tl?.Scale:0.00}).");
         }
 
-        private IEnumerator StampLater(CardViewBase c, float seconds)
+        private IEnumerator After(float seconds, Action action)
         {
             yield return Tween.Wait(seconds);
+            action();
+        }
+
+        private IEnumerator StampLater(CardViewBase c, float seconds, bool withSound)
+        {
+            yield return Tween.Wait(seconds);
+            if (c.Timeline != null && c.Timeline.DarkSystem) yield break; // Dark System di-poke, tanpa tim.
             var team = fakeData.Teams[UnityEngine.Random.Range(0, fakeData.Teams.Count)];
-            c.ApplyResult(new TurnResultData { Slot = 0, Team = team.Id, Outcome = "starter", Text = "" }, fakeData, null);
+            c.ApplyResult(new TurnResultData { Slot = 0, Team = team.Id, Outcome = "starter", Text = "" }, fakeData, withSound ? sfx : null);
             Debug.Log($"[CoachXuphir] Uji kartu: potret {portraits.LastMs:0.0} ms, {portraits.TurnRenders} render giliran ini (maks {portraits.MaxTurnRenders}).");
         }
 

@@ -36,7 +36,13 @@ export interface RuntimeSettings {
   energyThreshold: number;
   turnDurationMs: number;
   allowSpicy: boolean;
+  /** Volume grup mixer Unity 0..1 (tidak memengaruhi logika permainan; disimpan di Store). */
+  voiceVolume: number;
+  sfxVolume: number;
+  musicVolume: number;
 }
+
+const AUDIO_KEYS = ['voiceVolume', 'sfxVolume', 'musicVolume'] as const;
 
 interface ViewerState {
   used: Set<Role>;
@@ -150,7 +156,13 @@ export class Game extends EventEmitter {
       energyThreshold: cfg.energy.threshold,
       turnDurationMs: cfg.turn.durationMs,
       allowSpicy: cfg.dialog.allowSpicy,
+      ...cfg.audio,
     };
+    const saved = this.store.getSetting<Partial<Record<(typeof AUDIO_KEYS)[number], number>>>('audio');
+    for (const k of AUDIO_KEYS) {
+      const v = saved?.[k];
+      if (typeof v === 'number' && v >= 0 && v <= 1) this.settings[k] = v;
+    }
   }
 
   // -------------------------------------------------------------------------
@@ -758,6 +770,18 @@ export class Game extends EventEmitter {
       if (!(n >= 5000 && n <= 120000)) throw new Error('turnDurationMs harus 5000–120000');
       this.settings.turnDurationMs = n;
     }
+    let audio = false;
+    for (const k of AUDIO_KEYS) {
+      if (p[k] === undefined) continue;
+      const n = Number(p[k]);
+      if (!(n >= 0 && n <= 1)) throw new Error(`${k} harus 0–1`);
+      this.settings[k] = Math.round(n * 100) / 100;
+      audio = true;
+    }
+    if (audio) {
+      this.store.setSetting('audio', { voiceVolume: this.settings.voiceVolume, sfxVolume: this.settings.sfxVolume, musicVolume: this.settings.musicVolume });
+      this.display(this.audioMsg());
+    }
     this.note('operator', `Konfigurasi diubah: ${JSON.stringify(p)}`);
     this.changed();
     return { ...this.settings };
@@ -840,6 +864,10 @@ export class Game extends EventEmitter {
     return this.store.recentLegends(this.gc.config.legend.wallSize);
   }
 
+  private audioMsg(): ServerToDisplay {
+    return { type: 'audio.volume', voice: this.settings.voiceVolume, sfx: this.settings.sfxVolume, music: this.settings.musicVolume };
+  }
+
   /** Pesan awal untuk klien display yang baru tersambung. */
   displayHello(): ServerToDisplay[] {
     const msgs: ServerToDisplay[] = [];
@@ -847,6 +875,7 @@ export class Game extends EventEmitter {
     msgs.push({ type: 'queue.update', length: this.queue.length, top: this.queue.view(this.gc.config.queue.topN) });
     msgs.push({ type: 'leaderboard.update', top3: this.top3() });
     msgs.push({ type: 'energy.update', percent: this.energyPercent() });
+    msgs.push(this.audioMsg());
     for (const [name, e] of this.activeEvents) {
       msgs.push({ type: 'event.start', name, durationMs: Math.max(0, e.endsAt - this.now()), lineId: null });
     }
