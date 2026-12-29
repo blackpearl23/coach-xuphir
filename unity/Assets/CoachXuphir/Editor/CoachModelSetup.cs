@@ -11,12 +11,13 @@ using Object = UnityEngine.Object;
 
 namespace CoachXuphir.EditorTools
 {
-    /// <summary>Tekstur pixel art di Assets/Characters: Point, tanpa kompresi, tanpa mipmap, Read/Write (untuk kedipan).</summary>
+    /// <summary>Tekstur pixel art di Assets/Characters dan Assets/Environment: Point, tanpa kompresi, tanpa mipmap, Read/Write (untuk kedipan).</summary>
     internal sealed class CharacterTextureImport : AssetPostprocessor
     {
         private void OnPreprocessTexture()
         {
-            if (!assetPath.StartsWith(CoachModelSetup.CharactersDir + "/", StringComparison.Ordinal)) return;
+            if (!assetPath.StartsWith(CoachModelSetup.CharactersDir + "/", StringComparison.Ordinal)
+                && !assetPath.StartsWith(ScoutRoomSetup.EnvDir + "/", StringComparison.Ordinal)) return;
             CoachModelSetup.ApplyPixelArt((TextureImporter)assetImporter);
         }
     }
@@ -146,7 +147,7 @@ namespace CoachXuphir.EditorTools
         }
 
         /// <summary>Muat tekstur; bila belum siap (impor tertunda / meta lama), impor ulang paksa sekali.</summary>
-        private static Texture2D LoadTexture(string path)
+        internal static Texture2D LoadTexture(string path)
         {
             var t = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
             if (t != null || !File.Exists(path)) return t;
@@ -164,10 +165,10 @@ namespace CoachXuphir.EditorTools
                    ?? Shader.Find("Standard");
         }
 
-        private static Material EnsureMaterial(string name, Texture2D baseMap)
+        internal static Material EnsureMaterial(string name, Texture2D baseMap, string dir = MaterialsDir)
         {
-            EnsureFolder(MaterialsDir);
-            var path = $"{MaterialsDir}/{name}.mat";
+            EnsureFolder(dir);
+            var path = $"{dir}/{name}.mat";
             var mat = AssetDatabase.LoadAssetAtPath<Material>(path);
             var shader = UrpShader();
             if (mat == null)

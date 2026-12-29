@@ -23,6 +23,8 @@ namespace CoachXuphir
         Nervous,
         Celebrate,
         Sad,
+        /// <summary>Kaget: lengan naik setengah, badan mundur (Legend, sebelum selebrasi).</summary>
+        Surprised,
     }
 
     /// <summary>Tampilan Coach Xuphir. Posisi diatur oleh scene (RoomView.coachSpot), bukan oleh view.</summary>
@@ -70,6 +72,9 @@ namespace CoachXuphir
 
         /// <summary>AudioSource suara Coach, untuk lip flap dari amplitudo.</summary>
         public virtual void SetVoiceSource(AudioSource source) { }
+
+        /// <summary>Tinggi dudukan kursi Coach di ruangan (m); ≤ 0 = bawaan model.</summary>
+        public virtual void SetSeatHeight(float seatTop) { }
     }
 
     /// <summary>
@@ -93,5 +98,36 @@ namespace CoachXuphir
 
         /// <summary>Kecepatan jalan (m/s) untuk blend animasi jalan.</summary>
         public virtual void SetMoveSpeed(float metersPerSecond) { }
+
+        // --- Opsional: model dengan wajah/tulang (BlockyPlayerView). Default tidak melakukan apa-apa. ---
+
+        /// <summary>Id avatar di AvatarCatalog (misal "jungle_a"); placeholder memakai nama objek.</summary>
+        public virtual string AvatarId => name;
+
+        public virtual bool HasFace => false;
+
+        /// <summary>Ekspresi; <paramref name="seconds"/> ≤ 0 = tetap sampai diganti.</summary>
+        public virtual void SetExpression(PlayerExpression expression, float seconds = 0) { }
+
+        /// <summary>Reaksi hasil kartu. Default: gestur saja (selebrasi / lesu / diam).</summary>
+        public virtual void React(PlayerReaction reaction)
+        {
+            Play(reaction.Exit == PlayerExit.Selebrasi ? AvatarGesture.Celebrate
+                : reaction.Exit == PlayerExit.Lesu ? AvatarGesture.Sad
+                : AvatarGesture.Sit);
+        }
+
+        /// <summary>Tinggi dudukan kursi ruangan (m); ≤ 0 = bawaan model.</summary>
+        public virtual void SetSeatHeight(float seatTop) { }
+
+        /// <summary>Slot tanpa kursi: duduk/gugup dimainkan sambil berdiri.</summary>
+        public virtual void SetStanding(bool standing) { }
+
+        /// <summary>Dipanggil saat kembali ke pool: pose, ekspresi, dan kecepatan dikembalikan ke awal.</summary>
+        public virtual void ResetForPool()
+        {
+            SetMoveSpeed(0);
+            Play(AvatarGesture.Idle);
+        }
     }
 }

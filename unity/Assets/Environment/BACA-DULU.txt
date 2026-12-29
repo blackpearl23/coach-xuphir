@@ -1,0 +1,37 @@
+RUANG SCOUTING COACH XUPHIR - scout_room.glb
+============================================
+
+UKURAN & ARAH
+- 1 voxel = 5 cm (sama dengan Coach & pemain). Ruangan ±4,6 m x 5 m, tinggi 3,2 m.
+- Depan ruangan (+Z) terbuka menghadap kamera. PINTU di dinding KANAN. Wall of Legend di KIRI.
+- 7.788 segitiga, 72 material warna datar + 4 tekstur pixel (whiteboard, monitor, 2 foto).
+- Lolos glTF Validator: 0 error, 0 warning (info "empty node" = marker, memang disengaja).
+
+OBJEK PENTING (nama node)
+- Door > DoorLeaf ........ daun pintu berengsel. Putar sumbu Y lokal 0 (tutup) .. +80 (buka).
+- CoachChair > Marker_CoachSeat ... titik duduk Coach (hadap kamera).
+- PlayerChair > Marker_PlayerSeat . titik duduk pemain (gaya talk show: hadap Coach, miring ke kamera).
+- DraftBoard > Plaque_01..09 ...... plakat tim, tiap plakat punya Bulb (lampu) & LogoAnchor (tempel logo).
+    Urutan warna: 01 kuning, 02 biru, 03 hijau, 04 merah, 05 ungu, 06 oranye, 07 abu, 08 pink, 09 teal.
+    Pemetaan ke 9 tim diatur di teams.json, bukan di model.
+- WallOfLegend > Frame_01..12 > Picture ... ganti material Picture dengan foto/kartu Legend.
+    Frame_01 dan Frame_08 sudah berisi contoh foto; boleh dikosongkan di Unity.
+- WallOfLegend > Spotlight_01..04 .. lampu sorot di atas bingkai.
+- Neon > Neon_Back / Neon_Left / Neon_Right .. strip neon emissive. Ganti warna emission saat event:
+    normal ungu/biru, Coach Ngamuk merah, Happy Hour emas.
+- EventProps > Siren_CoachNgamuk, DiscoBall_HappyHour .. NONAKTIFKAN saat start, aktifkan saat event.
+- Desk > DeskItems (Laptop, Folders, Mug, Whistle, DeskLamp), TrashBin, Cabinet > Monitor, CoatStand, Plant.
+
+MARKER (node kosong, tidak terlihat)
+- Marker_DoorOutside, Marker_DoorInside, Marker_WalkMid, Marker_PlayerSeatApproach : jalur jalan pemain.
+- Marker_DraftBoardStand : posisi berdiri pemain setelah selebrasi.
+- Marker_CardReveal : posisi kartu pemain saat reveal.
+- Marker_DoubleScoutSeat2 : posisi pemain kedua saat event Double Scout.
+- Light_Desk, Light_Hallway, Light_Ceiling : posisi lampu (buat Point/Spot Light di Unity).
+- Camera_<Nama>_Pos + Camera_<Nama>_Target : 5 shot kamera (Wide, Door, Coach, Card, Wall).
+    Pasang Cinemachine Virtual Camera di _Pos dan LookAt ke _Target. Wide pakai vertical FOV ±70.
+
+IMPORT UNITY
+1. Package com.unity.cloud.gltfast (sudah ada).
+2. Taruh scout_room.glb di unity/Assets/Environment/
+3. Tekstur di dalam glb: Filter Mode = Point.

@@ -1,0 +1,85 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9c3360eec32743248bfde33622b735ce, type: 3}
+  m_Name: AvatarCatalog
+  m_EditorClassIdentifier: CoachXuphir.Runtime::CoachXuphir.AvatarCatalog
+  avatars:
+  - id: jungle_a
+    role: jungle
+    prefab: {fileID: 2840306585485148895, guid: 2101b06324424e24d8abf47b698c44f8, type: 3}
+    faceNormal: {fileID: 2800000, guid: 60e763a43af5cf048b1aa39e8c534dbe, type: 3}
+    faceSenang: {fileID: 2800000, guid: 7e959ba1be4fd0f4b9e57458415b8d35, type: 3}
+    faceKecewa: {fileID: 2800000, guid: b60902d0cb95f4b40a6e555dcec4b1ca, type: 3}
+    faceKaget: {fileID: 2800000, guid: 0775d46e64bbe1a45936d2e3c441ba1c, type: 3}
+  - id: jungle_b
+    role: jungle
+    prefab: {fileID: 990442963247415755, guid: 4e5d54b115507e54dbe4d37269aaf284, type: 3}
+    faceNormal: {fileID: 2800000, guid: 1517b17f4e3c14f4f8b7e381b1a8291b, type: 3}
+    faceSenang: {fileID: 2800000, guid: 0ae1be21dfbbecf46a2e0a02eff05761, type: 3}
+    faceKecewa: {fileID: 2800000, guid: 768bf0eab764e4f4aa4994bbdaeae546, type: 3}
+    faceKaget: {fileID: 2800000, guid: 465e5b48825e94e48ad4a60cadb6e85d, type: 3}
+  - id: roam_a
+    role: roam
+    prefab: {fileID: 7925958530185339511, guid: 2bbfee69f25bbb54c935a27bead36619, type: 3}
+    faceNormal: {fileID: 2800000, guid: 551ad25d39002264ea344d1639cc2d6a, type: 3}
+    faceSenang: {fileID: 2800000, guid: 3acaec60be469f84d8eb482dc6b77543, type: 3}
+    faceKecewa: {fileID: 2800000, guid: 4a1e5868e24e1ef44944096a53870ce2, type: 3}
+    faceKaget: {fileID: 2800000, guid: 305dd6114fe770b4db7f2eeb20915050, type: 3}
+  - id: roam_b
+    role: roam
+    prefab: {fileID: 73298387850649180, guid: 7926f1168eb9cf34582d9385ab910b07, type: 3}
+    faceNormal: {fileID: 2800000, guid: b6ebf87f925e3374991147bc9f86b3df, type: 3}
+    faceSenang: {fileID: 2800000, guid: 25d161c989d53814386b84b3170b189c, type: 3}
+    faceKecewa: {fileID: 2800000, guid: b9fa2edefd9c6f140a1ac7006f2c6bca, type: 3}
+    faceKaget: {fileID: 2800000, guid: 83889d5af4f3c124d9c4300557b693bb, type: 3}
+  - id: gold_a
+    role: gold
+    prefab: {fileID: 7583074982803097170, guid: 4988c21bc0732af4da08aee9252541c3, type: 3}
+    faceNormal: {fileID: 2800000, guid: 09bc4cf7acb50914caa11624c177994b, type: 3}
+    faceSenang: {fileID: 2800000, guid: 5e54d2b89897fc344a4e603ec69fdbc3, type: 3}
+    faceKecewa: {fileID: 2800000, guid: 806f14684a28e0e408706678659d0bf0, type: 3}
+    faceKaget: {fileID: 2800000, guid: fca19840939645444b2927819d79a766, type: 3}
+  - id: gold_b
+    role: gold
+    prefab: {fileID: 7421484842922912905, guid: c387e6879af804a458dbcfc5e32b079e, type: 3}
+    faceNormal: {fileID: 2800000, guid: e988839a4681fd348b127b7cbf31ddca, type: 3}
+    faceSenang: {fileID: 2800000, guid: 18b70ac8971a19a4bb2904e6a73ca8f1, type: 3}
+    faceKecewa: {fileID: 2800000, guid: 1e760243f372f1e459dddef4a8579794, type: 3}
+    faceKaget: {fileID: 2800000, guid: c3b26eb2d611fdc4294c1e604bd01297, type: 3}
+  - id: exp_a
+    role: exp
+    prefab: {fileID: 1348087692124854361, guid: 45d8a2b2e8d1c45408629cf8e2a45616, type: 3}
+    faceNormal: {fileID: 2800000, guid: ebab8af36bbcfb846b191c01ac8870bf, type: 3}
+    faceSenang: {fileID: 2800000, guid: 22990a1b363a346429d15206ef1f1b2f, type: 3}
+    faceKecewa: {fileID: 2800000, guid: ea93592b5ef9e1f428f8ab65039e9402, type: 3}
+    faceKaget: {fileID: 2800000, guid: e0d07240496ebd846865e2774b4d13f6, type: 3}
+  - id: exp_b
+    role: exp
+    prefab: {fileID: 4395174961731062209, guid: 6ac5e7bc293128844a76ba72ffb14af5, type: 3}
+    faceNormal: {fileID: 2800000, guid: eba08776e9a2f3649a82c041886e43bb, type: 3}
+    faceSenang: {fileID: 2800000, guid: 0f39157d0b7fc6b46b709d8005baa316, type: 3}
+    faceKecewa: {fileID: 2800000, guid: fb572e619a796274ea30cfe7945eb50a, type: 3}
+    faceKaget: {fileID: 2800000, guid: dcd9dce503e4110409fa2b528d4a722d, type: 3}
+  - id: mid_a
+    role: mid
+    prefab: {fileID: 3586235761685938681, guid: 080619f20179f3b4dae84f94258a3c40, type: 3}
+    faceNormal: {fileID: 2800000, guid: 7e2000a6fc6594e4d8c2940dced302ec, type: 3}
+    faceSenang: {fileID: 2800000, guid: 6796a0c8c1f89844a9b46474b6aaab98, type: 3}
+    faceKecewa: {fileID: 2800000, guid: f8a9353b22d70c144983fe5ebd164050, type: 3}
+    faceKaget: {fileID: 2800000, guid: 4fd28066a4bfb684986c3decd91ee2de, type: 3}
+  - id: mid_b
+    role: mid
+    prefab: {fileID: 1228690796046249277, guid: 1d375f0e23dd7454e92c383a629099ab, type: 3}
+    faceNormal: {fileID: 2800000, guid: 9aa8acb3e9954db41be8edd81b95cb1f, type: 3}
+    faceSenang: {fileID: 2800000, guid: 1f280748aef66c74c868cefe0862c0b5, type: 3}
+    faceKecewa: {fileID: 2800000, guid: 0221c2568eb7cb94e896746105f9d2d0, type: 3}
+    faceKaget: {fileID: 2800000, guid: 310d5b3aa8601df4fbe8ae857aa6978c, type: 3}

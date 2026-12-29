@@ -5,6 +5,8 @@
         "CoachXuphir.Core",
         "CoachXuphir.Runtime",
         "CoachXuphir.Editor",
+        "Unity.RenderPipelines.Universal.Runtime",
+        "Unity.RenderPipelines.Core.Runtime",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],

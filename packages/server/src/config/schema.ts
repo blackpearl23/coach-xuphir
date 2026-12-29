@@ -97,6 +97,8 @@ export const teamSchema = z.object({
   identity: z.string(),
   color: z.string(),
   logo: z.string().nullable(),
+  /** Nomor plakat Draft Board di ruangan Unity (1..9). Hanya tampilan, tidak dipakai logika draft. */
+  plaque: z.number().int().min(1).max(9).optional(),
   rival: z.string(),
   minTierForTarget: tierId,
   tierWeights: z.object({

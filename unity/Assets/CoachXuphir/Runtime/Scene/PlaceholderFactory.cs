@@ -16,8 +16,13 @@ namespace CoachXuphir
         private const float Front = -6f;
         private const float Height = 3.6f;
         private const float DoorZ = -0.5f;
-        private const float DoorWidth = 1.1f;
+        // Pintu lebar 1,4 m: lajur masuk (z -0,8) dan keluar (z -0,2) sama-sama muat.
+        private const float DoorWidth = 1.4f;
         private const float DoorHeight = 2.2f;
+
+        /// <summary>Tinggi permukaan dudukan kursi pemain (m); pinggul avatar (0,65 m) turun ke sini saat duduk.</summary>
+        public const float PlayerSeatTop = 0.46f;
+        public const float PlayerHipHeight = 0.65f;
 
         public static RoomView BuildRoom(Transform parent = null)
         {
@@ -54,8 +59,11 @@ namespace CoachXuphir
             Mats.Primitive(PrimitiveType.Cube, "Door", pivot, new Vector3(0, DoorHeight / 2, DoorWidth / 2), new Vector3(0.06f, DoorHeight, DoorWidth - 0.02f), Palette.Hex("#8C5A3C"));
             Mats.Primitive(PrimitiveType.Sphere, "Knob", pivot, new Vector3(-0.06f, 1.05f, DoorWidth - 0.15f), Vector3.one * 0.07f, Palette.Accent);
             room.doorPivot = pivot;
-            room.outsidePoint = Anchor(root, "OutsidePoint", new Vector3(HalfWidth + 1.3f, 0, DoorZ));
-            room.insidePoint = Anchor(root, "InsidePoint", new Vector3(HalfWidth - 0.8f, 0, DoorZ));
+            // Lajur masuk (sisi depan pintu) dan lajur keluar (sisi belakang) terpisah 0,6 m.
+            room.outsidePoint = Anchor(root, "OutsidePoint", new Vector3(HalfWidth + 1.3f, 0, DoorZ - 0.3f));
+            room.insidePoint = Anchor(root, "InsidePoint", new Vector3(HalfWidth - 0.8f, 0, DoorZ - 0.3f));
+            room.exitInsidePoint = Anchor(root, "ExitInsidePoint", new Vector3(HalfWidth - 0.55f, 0, DoorZ + 0.3f));
+            room.exitOutsidePoint = Anchor(root, "ExitOutsidePoint", new Vector3(HalfWidth + 1.3f, 0, DoorZ + 0.3f));
 
             // Meja Coach, laptop, papan taktik 3 lane, kursi gaming.
             var coachPos = new Vector3(0, 0, 2.95f);
@@ -99,12 +107,30 @@ namespace CoachXuphir
                 chair.SetParent(root, false);
                 chair.localPosition = seatPos[s];
                 chair.localRotation = facing;
-                Mats.Primitive(PrimitiveType.Cube, "Seat", chair, new Vector3(0, 0.42f, 0), new Vector3(0.5f, 0.08f, 0.5f), Palette.Hex("#4B5563"));
+                Mats.Primitive(PrimitiveType.Cube, "Seat", chair, new Vector3(0, PlayerSeatTop - 0.04f, 0), new Vector3(0.5f, 0.08f, 0.5f), Palette.Hex("#4B5563"));
                 Mats.Primitive(PrimitiveType.Cube, "Back", chair, new Vector3(0, 0.75f, -0.24f), new Vector3(0.5f, 0.6f, 0.06f), Palette.Hex("#4B5563"));
                 Mats.Primitive(PrimitiveType.Cylinder, "Post", chair, new Vector3(0, 0.2f, 0), new Vector3(0.07f, 0.2f, 0.07f), Palette.Hex("#222222"));
             }
             room.approachPoints[0] = Anchor(root, "Approach0", new Vector3(1.6f, 0, 0.45f));
             room.approachPoints[1] = Anchor(root, "Approach1", new Vector3(0f, 0, 0.35f));
+            // Jalur keluar: dari kursi ke sisi kanan ruangan (menjauhi lajur masuk), lalu ke lajur keluar pintu.
+            room.exitApproachPoints = new[]
+            {
+                Anchor(root, "ExitApproach0", new Vector3(1.45f, 0, 0.85f)),
+                Anchor(root, "ExitApproach1", new Vector3(-0.1f, 0, 0.75f)),
+            };
+            room.exitJoinPoint = Anchor(root, "ExitJoin", new Vector3(HalfWidth - 0.55f, 0, 0.75f));
+            // Selebrasi: memutari meja Coach ke samping Draft Board (kanan untuk slot 0, kiri untuk slot 1).
+            room.boardApproachPoints = new[]
+            {
+                Anchor(root, "BoardApproach0", new Vector3(1.5f, 0, 1.6f)),
+                Anchor(root, "BoardApproach1", new Vector3(-1.5f, 0, 1.6f)),
+            };
+            room.boardSideSpots = new[]
+            {
+                Anchor(root, "BoardSide0", new Vector3(1.55f, 0, 4.0f), Quaternion.Euler(0, 200, 0)),
+                Anchor(root, "BoardSide1", new Vector3(-1.55f, 0, 4.0f), Quaternion.Euler(0, 160, 0)),
+            };
 
             // Kartu.
             room.cardAnchor = Anchor(root, "CardAnchor", new Vector3(0, 1.45f, 0.55f));

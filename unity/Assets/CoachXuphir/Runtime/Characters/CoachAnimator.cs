@@ -17,18 +17,6 @@ namespace CoachXuphir
         DudukSantai,
     }
 
-    public enum CoachBone
-    {
-        Body,
-        Head,
-        ArmUpperL,
-        ArmLowerL,
-        ArmUpperR,
-        ArmLowerR,
-        LegL,
-        LegR,
-    }
-
     /// <summary>Durasi, amplitudo, dan kecepatan satu state; bisa disetel di Inspector.</summary>
     [Serializable]
     public sealed class CoachStateTuning
@@ -51,40 +39,18 @@ namespace CoachXuphir
     }
 
     /// <summary>
-    /// Animasi procedural dengan memutar localRotation tulang model blocky (transform hierarchy, bukan
-    /// skinned mesh): body, head, arm_upper/lower_L/R, leg_L/R. Setiap state menghasilkan pose (sudut Euler
-    /// per tulang relatif pose awal + geser root); pergantian state di-crossfade, lalu overlay menoleh,
+    /// Animasi procedural Coach (lihat <see cref="BlockyAnimator"/> untuk tulang, sumbu, dan crossfade).
+    /// Setiap state menghasilkan pose; pergantian state di-crossfade, lalu overlay menoleh,
     /// condong, angguk, dan anggukan bicara ditambahkan di atasnya.
-    ///
-    /// Sumbu (ruang Unity, model menghadap +Z, _L di -X): X negatif = lengan/kaki ke depan,
-    /// X positif pada kepala/badan = menunduk/condong ke depan, Y kepala = menoleh.
     /// Sudut facepalm dan tepuk tangan dihitung dengan forward kinematics dari ukuran model
     /// (bahu ±0,34; lengan atas 0,275; lengan bawah 0,28).
     /// </summary>
     [DisallowMultipleComponent]
-    public sealed class CoachAnimator : MonoBehaviour
+    public sealed class CoachAnimator : BlockyAnimator
     {
-        public static readonly string[] BoneNames =
-            { "body", "head", "arm_upper_L", "arm_lower_L", "arm_upper_R", "arm_lower_R", "leg_L", "leg_R" };
-
-        [Header("Tulang (diisi otomatis dari nama bila kosong)")]
-        public Transform root;
-        public Transform body;
-        public Transform head;
-        public Transform armUpperL;
-        public Transform armLowerL;
-        public Transform armUpperR;
-        public Transform armLowerR;
-        public Transform legL;
-        public Transform legR;
-
-        [Header("Umum")]
-        [Tooltip("Lama crossfade antar pose (detik).")]
-        [Range(0.05f, 0.6f)] public float crossfade = 0.2f;
+        [Header("Coach")]
         [Tooltip("Duduk di kursi: kaki ke depan, root turun sebesar seatDrop.")]
         public bool seated = true;
-        [Tooltip("Turunnya pinggul saat duduk (m). Pinggul model 0,65 m; dudukan kursi 0,55 m.")]
-        public float seatDrop = 0.09f;
         [Tooltip("Batas menoleh kiri/kanan (derajat).")]
         [Range(0, 90)] public float maxLookYaw = 70;
         [Tooltip("Kecepatan kepala mengikuti target tengok.")]
@@ -103,16 +69,7 @@ namespace CoachXuphir
         public float StateTime { get; private set; }
         /// <summary>State berulang yang dituju setelah state sekali jalan selesai.</summary>
         public CoachState RestState { get; private set; } = CoachState.Idle;
-        public bool BonesReady => Bones[0] != null && Bones[1] != null;
 
-        private readonly Transform[] boneArray = new Transform[8];
-        private readonly Quaternion[] bind = new Quaternion[8];
-        private Vector3 rootBind;
-        private bool bound;
-
-        private Pose from = Pose.Zero();
-        private Pose last = Pose.Zero();
-        private float fadeT = 1;
         private float talk;
         private float silentFor;
         private Vector3? lookTarget;
@@ -120,22 +77,6 @@ namespace CoachXuphir
         private float lean, leanTarget;
         private float nodT = -1;
         private float noiseSeed;
-
-        /// <summary>Pose: sudut Euler per tulang (relatif pose awal) + geser root.</summary>
-        public struct Pose
-        {
-            public Vector3[] Euler;
-            public Vector3 Root;
-
-            public static Pose Zero() => new Pose { Euler = new Vector3[8], Root = Vector3.zero };
-
-            public Pose Copy()
-            {
-                var p = new Pose { Euler = new Vector3[8], Root = Root };
-                Array.Copy(Euler, p.Euler, 8);
-                return p;
-            }
-        }
 
         public static CoachStateTuning[] DefaultTunings() => new[]
         {
@@ -150,18 +91,6 @@ namespace CoachXuphir
             new CoachStateTuning(CoachState.DudukSantai, 0),
         };
 
-        public Transform[] Bones
-        {
-            get
-            {
-                boneArray[0] = body; boneArray[1] = head;
-                boneArray[2] = armUpperL; boneArray[3] = armLowerL;
-                boneArray[4] = armUpperR; boneArray[5] = armLowerR;
-                boneArray[6] = legL; boneArray[7] = legR;
-                return boneArray;
-            }
-        }
-
         public CoachStateTuning Tuning(CoachState s)
         {
             if (states != null)
@@ -172,57 +101,10 @@ namespace CoachXuphir
             return new CoachStateTuning(s, 0);
         }
 
-        /// <summary>Cari tulang berdasarkan nama (root, body, head, arm_upper_L, ...). Mengembalikan nama yang tidak ketemu.</summary>
-        public string FindBones()
-        {
-            var missing = "";
-            Transform Find(string n)
-            {
-                var t = FindDeep(transform, n);
-                if (t == null) missing += (missing.Length > 0 ? ", " : "") + n;
-                return t;
-            }
-            if (body == null) body = Find("body");
-            // glTFast menggabungkan node akar tunggal ("root") ke objek hasil impor: pakai induk body.
-            if (root == null) root = FindDeep(transform, "root") ?? (body != null && body.parent != null ? body.parent : Find("root"));
-            if (head == null) head = Find("head");
-            if (armUpperL == null) armUpperL = Find("arm_upper_L");
-            if (armLowerL == null) armLowerL = Find("arm_lower_L");
-            if (armUpperR == null) armUpperR = Find("arm_upper_R");
-            if (armLowerR == null) armLowerR = Find("arm_lower_R");
-            if (legL == null) legL = Find("leg_L");
-            if (legR == null) legR = Find("leg_R");
-            return missing;
-        }
-
-        public static Transform FindDeep(Transform parent, string name)
-        {
-            if (parent == null) return null;
-            for (var i = 0; i < parent.childCount; i++)
-            {
-                var c = parent.GetChild(i);
-                if (c.name == name) return c;
-                var d = FindDeep(c, name);
-                if (d != null) return d;
-            }
-            return null;
-        }
-
-        private void Awake()
+        protected override void Awake()
         {
             noiseSeed = UnityEngine.Random.Range(0f, 100f);
-            Bind();
-        }
-
-        private void Bind()
-        {
-            if (bound) return;
-            var missing = FindBones();
-            if (missing.Length > 0) Debug.LogWarning($"[CoachXuphir] CoachAnimator: tulang tidak ditemukan: {missing}", this);
-            var b = Bones;
-            for (var i = 0; i < 8; i++) bind[i] = b[i] != null ? b[i].localRotation : Quaternion.identity;
-            if (root != null) rootBind = root.localPosition;
-            bound = true;
+            base.Awake();
         }
 
         // --- API ----------------------------------------------------------------------------------
@@ -231,8 +113,7 @@ namespace CoachXuphir
         {
             if (!restart && state == State) return;
             if (Tuning(state).duration <= 0 && state != CoachState.Bicara) RestState = state;
-            from = last.Copy();
-            fadeT = 0;
+            BeginFade();
             State = state;
             StateTime = 0;
             silentFor = 0;
@@ -252,15 +133,14 @@ namespace CoachXuphir
         {
             Bind();
             var t = Tuning(state);
-            last = Evaluate(state, time, t.amplitude, t.speed, t.duration);
-            Apply(last);
+            Commit(Evaluate(state, time, t.amplitude, t.speed, t.duration));
         }
 
         // --- Loop ---------------------------------------------------------------------------------
 
         private void LateUpdate()
         {
-            if (!bound) Bind();
+            Bind();
             var dt = Time.deltaTime;
             StateTime += dt;
             var tuning = Tuning(State);
@@ -273,14 +153,9 @@ namespace CoachXuphir
             }
             tuning = Tuning(State);
 
-            var target = Evaluate(State, StateTime, tuning.amplitude, tuning.speed, tuning.duration);
-            fadeT += dt;
-            var w = crossfade <= 0 ? 1 : Smooth01(fadeT / crossfade);
-            var pose = w >= 1 ? target : Blend(from, target, w);
-
+            var pose = Crossfaded(Evaluate(State, StateTime, tuning.amplitude, tuning.speed, tuning.duration), dt);
             AddOverlays(ref pose, dt);
-            last = pose;
-            Apply(pose);
+            Commit(pose);
         }
 
         private void AddOverlays(ref Pose p, float dt)
@@ -449,13 +324,6 @@ namespace CoachXuphir
             return p;
         }
 
-        private static void Breath(ref Pose p, float t, float amp, float period)
-        {
-            var s = Mathf.Sin(t / period * Mathf.PI * 2);
-            p.Euler[(int)CoachBone.Body] += new Vector3(-0.8f * s * amp, 0, 0);
-            p.Root += new Vector3(0, 0.006f * s * amp, 0);
-        }
-
         /// <summary>Lengan bertumpu di tepi meja (FK: tangan y ≈ 0,9 m, 0,45 m di depan bahu).</summary>
         private static void ArmsOnDesk(Vector3[] e, float w)
         {
@@ -464,50 +332,5 @@ namespace CoachXuphir
             e[(int)CoachBone.ArmLowerL] = new Vector3(-45, 0, 0) * w;
             e[(int)CoachBone.ArmLowerR] = new Vector3(-45, 0, 0) * w;
         }
-
-        private void SeatBlend(ref Pose p, float sit)
-        {
-            p.Euler[(int)CoachBone.LegL] += new Vector3(-90 * sit, 0, 0);
-            p.Euler[(int)CoachBone.LegR] += new Vector3(-90 * sit, 0, 0);
-            p.Root += new Vector3(0, -seatDrop * sit, 0);
-        }
-
-        private void Apply(Pose p)
-        {
-            var b = Bones;
-            for (var i = 0; i < 8; i++)
-                if (b[i] != null) b[i].localRotation = bind[i] * Quaternion.Euler(p.Euler[i]);
-            if (root != null) root.localPosition = rootBind + p.Root;
-        }
-
-        private static Pose Blend(Pose a, Pose b, float w)
-        {
-            var p = Pose.Zero();
-            // Lerp Euler (bukan Slerp): semua pose ditulis di rentang -180..180, jadi ayunan besar
-            // (lengan -170° saat Heboh) tetap melewati depan badan, tidak memutar lewat belakang.
-            for (var i = 0; i < 8; i++) p.Euler[i] = Vector3.Lerp(a.Euler[i], b.Euler[i], w);
-            p.Root = Vector3.Lerp(a.Root, b.Root, w);
-            return p;
-        }
-
-        private static void Mix(ref Vector3 v, Vector3 target, float w) => v = Vector3.LerpUnclamped(v, target, w);
-
-        public static float Smooth01(float x)
-        {
-            x = Mathf.Clamp01(x);
-            return x * x * (3 - 2 * x);
-        }
-
-        /// <summary>Naik halus di awal, turun halus di akhir durasi (durasi 0 = tidak turun).</summary>
-        private static float Envelope(float t, float duration, float attack, float release)
-        {
-            var a = Smooth01(t / Mathf.Max(0.01f, attack));
-            if (duration <= 0) return a;
-            return a * (1 - Smooth01((t - (duration - release)) / Mathf.Max(0.01f, release)));
-        }
-
-        /// <summary>1 di dalam [start, end] dengan tepi halus selebar edge.</summary>
-        private static float Window(float t, float start, float end, float edge) =>
-            Smooth01((t - start) / edge) * (1 - Smooth01((t - (end - edge)) / edge));
     }
 }

@@ -4,9 +4,10 @@ Klien tampilan 3D untuk Game Server. Semua logika game (antrian, kartu, draft, e
 kalimat) tetap di server; Unity hanya menampilkan perintah server lewat WebSocket dan membalas
 `turn.done` di akhir setiap giliran.
 
-Visual masih **placeholder**: Coach = kapsul biru, avatar penonton = kapsul abu-abu dengan nametag,
-ruangan = kotak dengan pintu, kursi, meja, Draft Board, dan Wall of Legend. Strukturnya dibuat supaya
-model 3D asli tinggal dipasang (lihat [Mengganti placeholder](#mengganti-placeholder-dengan-model-3d-asli)).
+Coach dan 10 avatar pemain memakai model blocky Blockbench (lihat [Model Coach](#model-coach-blockbench--gltf)
+dan [Avatar pemain](#avatar-pemain-10-model-blocky)). Ruangan masih **placeholder**: kotak dengan pintu, kursi,
+meja, Draft Board, dan Wall of Legend. Strukturnya dibuat supaya model 3D asli tinggal dipasang (lihat
+[Mengganti placeholder](#mengganti-placeholder-dengan-model-3d-asli)).
 
 ## Menjalankan
 
@@ -65,11 +66,11 @@ mengubah durasi giliran.
 
 | Detik | Pemicu | Yang tampil |
 | --- | --- | --- |
-| 0–5,5 | `turn.start` | pintu terbuka, avatar (jersey warna role + nametag nama & foto) jalan masuk lalu duduk; kamera dari arah pintu → wide |
-| 5,5–13,5 | `introAtMs` (jam lokal) | close-up Coach, gestur menunjuk kamera, bubble + suara `introLineId`; avatar gugup |
+| 0–5,5 | `turn.start` | pintu terbuka, avatar (model sesuai role + nametag nama & foto) JalanMasuk lewat lajur masuk lalu Duduk; kamera dari arah pintu mengikuti avatar → wide |
+| 5,5–13,5 | `introAtMs` (jam lokal) | close-up Coach, gestur menunjuk kamera, bubble + suara `introLineId`; avatar GugupMenunggu |
 | 13,5–21 | `card.reveal` | shot kartu: kartu berputar 1,5 putaran, frame tier menyala, 6 stat terisi satu per satu, OVR terakhir; kalimat `statLineId` bila masih muat sebelum detik 21 |
-| 21–30 | `turn.result` | shot wide: reaksi Coach sesuai tier, banner hasil draft, cap tim di kartu, Draft Board menyala (pesaing berkedip saat bidding war), avatar selebrasi/lesu; Legend → shot Wall of Legend |
-| ≥30 | animasi **dan suara Coach** selesai | **`turn.done` dikirim**; Pro ke atas berjalan ke samping Draft Board, lainnya keluar lewat pintu sambil avatar berikutnya masuk |
+| 21–30 | `turn.result` | shot wide: reaksi Coach sesuai tier, banner hasil draft, cap tim di kartu, Draft Board menyala (pesaing berkedip saat bidding war), reaksi avatar sesuai tier lalu keluar (Pro ke atas mampir sebentar di samping Draft Board); Legend → shot Wall of Legend |
+| ≥30 | animasi **dan suara Coach** selesai | **`turn.done` dikirim**; avatar berikutnya masuk lewat lajur masuk sementara avatar lama keluar lewat lajur keluar |
 
 Aturan balasan (`TurnSequencer`, diuji di `Tests/Editor/TurnSequencerTests.cs`):
 
@@ -103,8 +104,9 @@ Angka ada di `Core/HudLayout.cs` (piksel 1080×1920, kiri atas), dites di `HudLa
 | Kanan atas | ANTRIAN + jumlah, 5 nama teratas dengan role dan tanda PRIORITY/LANGSUNG | x 742–1060, y 430–750 |
 | Kiri atas | ucapan gift | x 20–620, y 438–512 |
 | Kiri tengah | TOP 3 SESI (nama, role · tier, OVR) | x 20–390, y 640–932 |
-| Tengah | Coach, kartu (3D); banner hasil draft; bubble dialog | banner y 940–1036, bubble y 1044–1240 |
-| Bawah (y ≥ 1248) | kosong (komentar, tombol gift) — hanya status koneksi untuk operator | — |
+| Tengah | Coach, kartu (3D); banner hasil draft | banner y 940–1036 |
+| Area kursi (atas zona komentar) | bubble dialog Coach — sengaja di sini supaya tidak menutupi Coach dan pemain; saat LIVE bisa tertimpa komentar penonton | x 60–1020, y 1262–1442 |
+| Bawah (y ≥ 1460) | kosong (komentar, tombol gift) — hanya status koneksi dan debug F1 untuk operator | — |
 
 Lampu ambient mengikuti event: normal hangat, Coach Ngamuk merah berkedip, Happy Hour emas.
 
@@ -183,6 +185,86 @@ Tidak menyambung ke server.
 **Lembar pose**: menu **Coach Xuphir → Model Coach → Render Lembar Pose** menyimpan `states.png`,
 `faces.png`, `room.png` ke `Temp/CoachPoseSheet/`.
 
+## Avatar pemain (10 model blocky)
+
+Sumber: `Assets/Characters/Players/` (`player_<id>.glb`, `faces/face_<id>_*.png`, atlas; lihat `BACA-DULU.txt`).
+Semua original, tanpa aset MLBB/MPL. 2 varian per role: jungle, roam, gold, exp, mid.
+
+- **Otomatis**: saat editor membuka project dan `Resources/CoachXuphir/AvatarCatalog.asset` belum ada.
+  Manual: menu **Coach Xuphir → Avatar Pemain → Buat Prefab + AvatarCatalog**. Hasilnya:
+  - material URP `Assets/Characters/Players/Materials/PlayerAtlas_<id>|PlayerFace_<id>.mat` (Base Map terisi);
+  - prefab `Assets/Characters/Players/<id>/Player_<id>.prefab` (PlayerAnimator, PlayerFace, BlockyPlayerView, anchor nametag);
+  - `AvatarCatalog` (id, role, prefab, 4 wajah: normal, senang, kecewa, kaget).
+- PNG otomatis Point filter, tanpa kompresi, tanpa mipmap (aturan yang sama dengan Coach).
+
+| Komponen | Isi |
+| --- | --- |
+| `AvatarSelector` (Core) | pilih varian dari hash FNV-1a `userId` di antara 2 avatar role itu: userId sama → avatar sama. `scout`/`all` memakai role yang diundi server di `turn.start`. |
+| `PlayerAvatarPool` | 10 instance dibuat sekali di awal, semua nonaktif; maks 2 aktif; tanpa Instantiate/Destroy per giliran. Varian pilihan sedang dipakai → varian lain role itu → avatar bebas mana pun. Saat dikembalikan: pose, ekspresi, dan nametag direset. Setiap keputusan ditulis ke Console: `[CoachXuphir] Avatar giliran N slot S: nama (uid) role R, diminta X → id [hash …]; aktif n/2`. |
+| `PlayerAnimator` | prosedural di atas `BlockyAnimator` (basis yang sama dengan `CoachAnimator`): Idle, JalanMasuk, Duduk, GugupMenunggu, Selebrasi, Lesu, Kaget. Langkah, ayunan kaki/lengan, lama duduk/berdiri, tinggi lompat, serta durasi/amplitudo/kecepatan per state di Inspector. |
+| `PlayerFace` | 4 ekspresi lewat MaterialPropertyBlock (`_BaseMap`), bisa sementara (`SetExpression(e, detik)`). |
+| `PlayerStage` | jadwal masuk/duduk/gugup/reaksi/keluar, lajur masuk (z −0,8) dan lajur keluar (z −0,2) terpisah, satu "gerbang" pintu supaya tidak bertabrakan. |
+| `Nametag` | nama, foto TikTok (async + cache) dalam bingkai warna role, ikon role original bila foto tidak ada; selalu menghadap kamera dan digeser agar tetap di zona aman. |
+
+Reaksi per tier (`Core/PlayerReactions.cs`, dites di `PlayerAvatarTests`):
+
+| Tier | Wajah | Gerak |
+| --- | --- | --- |
+| Legend | Kaget → Senang | Kaget, lalu Selebrasi, mampir di samping Draft Board, keluar |
+| MPL / Pro | Senang | Selebrasi, mampir di samping Draft Board, keluar |
+| Rising / Prospect | Normal, lalu Senang sebentar | berdiri, keluar biasa |
+| Rookie / Dark System | Kecewa | Lesu, keluar lebih lambat |
+
+Catatan desain:
+- Avatar tidak menetap di samping Draft Board karena maksimal 2 aktif; ia berhenti ±1 detik lalu keluar.
+- Double Scout memakai 2 kursi berdampingan. Bila 2 avatar giliran lama belum keluar, yang baru menunggu di
+  luar pintu; yang lama dipercepat dan dilepas begitu tidak terlihat kamera (paling lambat 2,5 detik).
+
+**Scene `CoachTest`** punya panel **Pemain** (tombol di pojok): dropdown avatar, tombol per state animasi
+dan per ekspresi, dan "simulasi giliran" per tier (masuk → gugup → reaksi → keluar), plus kamera Pemain.
+
+**Lembar pose**: menu **Coach Xuphir → Avatar Pemain → Render Lembar Pose** menyimpan `lineup.png`,
+`states.png`, `faces.png`, `room.png` ke `Temp/PlayerPoseSheet/`.
+
+## Ruang Scouting (scout_room.glb)
+
+Sumber: `Assets/Environment/scout_room.glb` (1 voxel = 5 cm; lihat `BACA-DULU.txt`). Menggantikan ruangan kotak placeholder.
+
+- **Otomatis** saat editor membuka project dan `Assets/Environment/Generated/ScoutRoom.prefab` belum ada.
+  Manual: menu **Coach Xuphir → Ruangan → Buat Prefab ScoutRoom**. Kembali ke kotak: **… → Pakai Ruangan Placeholder**.
+  Hasilnya di `Assets/Environment/Generated/`:
+  - `Textures/*.png`: 4 gambar dari glb (Whiteboard, Monitor, 2 contoh foto), Filter Point, tanpa kompresi/mipmap;
+  - `Materials/*.mat`: 72 material URP Lit (nama sama dengan glb; warna = faktor glb apa adanya, emission menyala untuk neon/lampu);
+  - `ScoutRoom.prefab` (didaftarkan di `PrefabCatalog.room`) dan `ScoutRoomVolume.asset` (Bloom ringan).
+- Koordinat: marker glTF (x, y, z) → Unity (x, y, −z). Kamera di −Z, Draft Board di +Z, pintu di +X, Wall of Legend di −X.
+
+| Bagian | Isi prefab |
+| --- | --- |
+| Posisi | Coach di `Marker_CoachSeat`. Pemain 1 duduk di `Marker_PlayerSeat`. Pemain 2 Double Scout berdiri gugup dekat `Marker_DoubleScoutSeat2` (tanpa kursi). Kartu di `Marker_CardReveal` (split ±0,34 m). |
+| Jalur | `DoorOutside → DoorInside → WalkMid → PlayerSeatApproach → kursi`; pemain 2: `… WalkMid → depan meja → Seat2`. Keluar = jalur yang sama terbalik. Lorong pintu dipakai satu avatar sekali waktu; yang keluar didahulukan. |
+| Pintu | `Door/DoorLeaf` berputar Y lokal 0 → 80° (ke dalam ruangan) saat pemain datang/pergi, lalu tertutup lagi begitu tidak ada yang lewat. `Light_Hallway` 0,5 → 2,4 saat terbuka. |
+| Kamera | 5 `CinemachineCamera` (`CM_Wide/Door/Coach/Card/Wall`) dari `Camera_<Nama>_Pos/_Target`. Wide FOV 70 (shot utama/idle), Door 55 (ikut pemain), Coach 40, Card 50 (FOV disesuaikan ukuran kartu), Wall 50 (ke bingkai terbaru). |
+| Cahaya | Point Light hangat di `Light_Desk`, Spot Light di `Spotlight_01..04` ke kolom bingkai, `Light_Ceiling` biru redup, ambient gelap kebiruan, Volume Bloom. Semua realtime tanpa bake; hanya lampu meja yang berbayang. |
+| Draft Board | `Plaque_01..09`; tim → plakat dari field `plaque` di `config/teams.json` (bila dobel/kosong: plakat bebas pertama). Tim draft → plakat menyala + `Bulb` berkedip 2 detik. Quad logo di `LogoAnchor` (muncul bila `logo` tim diisi). |
+| Wall of Legend | `Frame_01..12 > Picture`. Legend baru → bingkai kosong berikutnya diisi render kartu (RenderTexture → Texture2D, Point), disimpan ke `<persistentDataPath>/WallOfLegend/` (PNG + `index.txt`), dimuat lagi setelah restart. Penuh → bingkai tertua diganti. Contoh foto Frame_01/Frame_08 dikosongkan saat start. |
+| Event | Coach Ngamuk: `Siren_CoachNgamuk` aktif berkedip + neon merah. Happy Hour: `DiscoBall_HappyHour` berputar + neon emas + confetti. Selesai → normal. Sirene/disco nonaktif saat start. |
+
+Penyimpangan dari spesifikasi (disengaja):
+- **Selebrasi** tidak berjalan ke `Marker_DraftBoardStand`: celah antara meja dan dinding 50 cm, tubuh avatar 84 cm.
+  Pemain berdiri di depan kursi menghadap Draft Board ±1 detik lalu keluar.
+- **Pemain Double Scout** berdiri (tidak ada kursi kedua) ±0,5 m dari `Marker_DoubleScoutSeat2` supaya tidak menempel lemari.
+- **Gantungan jas** dan **tempat sampah** dipindah ke pojok depan kiri: keduanya menghalangi lajur pintu → kursi.
+- Lajur pintu digeser 6 cm dan titik duduk 6 cm dari marker supaya tubuh tidak menyerempet daun pintu/sudut meja.
+- Panel `Hallway` di balik pintu dianggap latar bercahaya (dilewati di luar pintu), bukan dinding.
+- Timeline tetap 30 detik (bukan 20).
+
+**Scene `CoachTest`** punya panel **Ruangan** (tombol "Panel" diklik 2×): tombol tiap shot, buka/tutup pintu,
+Normal/Ngamuk/Happy Hour, "Draft tim acak", "Isi Wall of Legend" (folder simpan terpisah `WallOfLegend-CoachTest`),
+"Kosongkan Wall", dan giliran 1 pemain / Double Scout di ruangan asli.
+
+**Lembar shot**: menu **Coach Xuphir → Ruangan → Render Lembar Shot** menyimpan `Temp/RoomShotSheet/room_shots.png`
+(5 shot + Ngamuk + Happy Hour).
+
 ## Mengganti placeholder dengan model 3D asli
 
 Logika giliran hanya memakai kelas dasar berikut, jadi model asli tidak butuh perubahan kode:
@@ -221,27 +303,53 @@ pose dari anchor RoomView. Bila ingin Cinemachine, ganti komponen itu saja; `Tur
 | `npm run fixture:display` | buat ulang fixture pesan asli dari server untuk `ProtocolTests` |
 
 Di Unity: **Window → General → Test Runner → EditMode → Run All** menjalankan test yang sama, ditambah
-`Tests/Model` (prefab Coach: semua tulang, tekstur wajah, material URP, pose tiap state diukur dengan posisi tangan/kepala).
+`Tests/Model`:
+- prefab Coach: semua tulang, tekstur wajah, material URP, pose tiap state diukur dengan posisi tangan/kepala;
+- avatar pemain (`PlayerModelTests`): katalog 10 avatar / 2 per role, semua tulang, wajah terload, material URP,
+  pose (duduk, jalan, selebrasi, lesu, kaget), pool 10 instance / maks 2 aktif, userId sama → avatar sama,
+  reset saat dikembalikan;
+- ruangan (`ScoutRoomTests`): material URP + tekstur Point, skala 5 cm, posisi marker, jalur keluar = masuk terbalik,
+  pintu 80° ke dalam, 5 shot + CinemachineCamera, lampu + Bloom, 9 plakat + mapping `teams.json`, 12 bingkai,
+  sirene/disco nonaktif, dan **jalur masuk/keluar/selebrasi tidak menembus collider dinding/meja/kursi**
+  (kotak tubuh 0,44 × 0,78 × 0,50 m per lapis, toleransi 3 cm).
 
-**Uji 5 menit melawan simulasi** (PlayMode, `Tests/PlayMode/DisplaySoakTest.cs`; tanpa variabel lingkungan
+PlayMode tanpa server (`ScoutRoomPlayTests`): pintu 0→80→0 + lampu lorong, Ngamuk/Happy Hour/Normal,
+plakat menyala 2 detik, Wall of Legend tersimpan lalu dimuat lagi oleh ruangan baru.
+
+**Uji soak melawan simulasi** (PlayMode, `Tests/PlayMode/DisplaySoakTest.cs`; tanpa variabel lingkungan
 test ini di-skip). Tutup editor project ini dulu (Unity tidak bisa membuka project yang sama dua kali):
 
 ```sh
-PORT=7498 npm run sim:1h -- --realtime --minutes 8      # terminal 1
-XUPHIR_SOAK_MINUTES=5 "C:/Program Files/Unity/Hub/Editor/6000.7.1f1/Editor/Unity.exe" -batchmode   -projectPath unity -runTests -testPlatform PlayMode -testResults soak.xml -gameServer http://127.0.0.1:7498
+PORT=7498 npm run sim:1h -- --realtime --minutes 13     # terminal 1
+XUPHIR_SOAK_MINUTES=10 "C:/Program Files/Unity/Hub/Editor/6000.7.1f1/Editor/Unity.exe" -batchmode   -projectPath unity -runTests -testPlatform PlayMode -testResults soak.xml -gameServer http://127.0.0.1:7498
 ```
 
-Lulus bila: ≥ 8 giliran, semua `turn.done` terkirim tanpa dipaksa, tidak ada reconnect, tidak ada error/warning
-di Console, dan Coach bereaksi di setiap giliran. Log `[soak]` mencatat reaksi per tier.
+Lulus bila:
+- jumlah giliran ≥ menit × 2 − 2, semua `turn.done` terkirim tanpa dipaksa, tidak ada reconnect;
+- tidak ada error di Console; Coach bereaksi di setiap giliran;
+- setiap giliran ada avatar masuk dan keluar, dan pilihan avatarnya tercatat;
+- avatar aktif tidak pernah lebih dari 2;
+- tidak ada frame avatar menembus dinding/meja/kursi (`RoomView.solids`);
+- pintu tidak pernah dibiarkan terbuka > 6 detik tanpa ada yang lewat, dan tertutup di akhir;
+- setiap bingkai Wall of Legend punya PNG tersimpan.
+
+Tambahkan `XUPHIR_WALL_FOLDER=WallOfLegend-Soak` supaya legend simulasi tidak mengisi Wall of Legend asli.
+
+Log `[soak]` mencatat reaksi per tier dan avatar per giliran.
 
 ## Belum diverifikasi / perlu dicek manusia
 
-- Diverifikasi di salinan project dengan Unity 6000.7.1f1 batchmode: import glb + prefab, 87 test EditMode
-  lulus, uji 5 menit PlayMode melawan simulasi lulus (8 giliran, 0 error/warning, Coach bereaksi tiap giliran),
-  lembar pose dirender dan dicek. Tampilan di editor interaktif tetap perlu dilihat manusia.
+- Diverifikasi di salinan project dengan Unity 6000.7.1f1 batchmode: import glb + prefab Coach dan 10 avatar,
+  122 test EditMode lulus, uji 10 menit PlayMode melawan simulasi lulus (18 giliran, 24 avatar masuk termasuk
+  Double Scout, avatar aktif maks 2, 0 dipaksa/reconnect/warning, Coach bereaksi tiap giliran), lembar pose
+  Coach dan pemain dirender dan dicek. Tampilan di editor interaktif tetap perlu dilihat manusia.
+- Ruang Scouting diverifikasi di salinan project (batchmode): prefab dibangun dari glb, 134 test EditMode + 4 test
+  PlayMode ruangan lulus, soak 10 menit lulus (18 giliran, 24 avatar, 0 frame tembus benda, pintu dibuka 35×
+  dan selalu tertutup lagi ≤ 1 dtk, 6 legend dari run sebelumnya dimuat lagi + 1 baru, 59–60 fps), lembar shot dirender
+  dan dicek. 60 fps di RTX 5070 dengan LIVE Studio belum diukur.
 - Komposisi kamera dan ukuran elemen 3D (kartu, nametag, Draft Board) dihitung dari angka, belum dilihat
   di layar: kemungkinan perlu disetel di prefab Room (anchor shot) setelah dilihat.
 - Uji 60 fps selama 2 jam di laptop RTX 5070 sambil LIVE Studio berjalan belum dilakukan.
-- Ikon role masih singkatan teks (JG/ROAM/GOLD/EXP/MID); ikon original (taring, perisai, busur, pedang, orb) menyusul bersama aset.
+- Ikon role di nametag (fallback foto) adalah pola piksel original 12×12 dari kode (taring, perisai, busur, pedang, orb).
 - Teks memakai uGUI Text bawaan (LegacyRuntime font), bukan TextMeshPro, supaya tidak butuh import TMP Essentials.
-- Logo tim: `logo` di `teams.json` masih null, jadi Draft Board memakai kotak warna + nama tim.
+- Logo tim: `logo` di `teams.json` masih null, jadi plakat Draft Board hanya warna tim (quad logo tersembunyi).

@@ -25,6 +25,9 @@ namespace CoachXuphir
         public DisplayConnection Connection { get; private set; }
         public TurnSequencer Sequencer { get; private set; }
         public TurnPresenter Presenter { get; private set; }
+        /// <summary>Pool 10 avatar pemain (maks 2 aktif).</summary>
+        public PlayerAvatarPool Avatars { get; private set; }
+        public PlayerStage Stage { get; private set; }
         public HudView Hud { get; private set; }
 
         private BootstrapData data = BootstrapData.Defaults();
@@ -74,6 +77,7 @@ namespace CoachXuphir
             coach.transform.SetParent(room.coachSpot, false);
             coach.transform.localPosition = Vector3.zero;
             coach.transform.localRotation = Quaternion.identity;
+            if (room.coachSeatHeight > 0) coach.SetSeatHeight(room.coachSeatHeight);
 
             cam = Camera.main;
             if (cam == null)
@@ -105,6 +109,8 @@ namespace CoachXuphir
             lighting = gameObject.AddComponent<LightingRig>();
             lighting.key = key;
             lighting.cam = cam;
+            if (room.fx != null) lighting.UseRoom(room.fx);
+            RoomPostProcessing.Enable(cam, room);
 
             Hud = HudView.Create(transform);
             images = gameObject.AddComponent<ImageCache>();
@@ -155,9 +161,16 @@ namespace CoachXuphir
             Presenter.sfx = sfx;
             Presenter.images = images;
             Presenter.data = () => data;
-            Presenter.avatarFactory = () => catalog != null && catalog.playerAvatar != null
-                ? Instantiate(catalog.playerAvatar)
-                : PlaceholderFactory.BuildAvatar();
+            // Semua avatar dibuat sekali di sini (nonaktif); giliran hanya mengambil dan mengembalikan.
+            var poolRoot = new GameObject("PlayerAvatars");
+            poolRoot.transform.SetParent(room.transform, false);
+            Avatars = poolRoot.AddComponent<PlayerAvatarPool>();
+            Avatars.Build(AvatarCatalog.Load(), catalog != null ? catalog.playerAvatar : null, images, () => data);
+            Stage = poolRoot.AddComponent<PlayerStage>();
+            Stage.room = room;
+            Stage.pool = Avatars;
+            Stage.sfx = sfx;
+            Presenter.stage = Stage;
             for (var i = 0; i < 2; i++)
             {
                 CardViewBase card;
@@ -393,7 +406,8 @@ namespace CoachXuphir
             sb.AppendLine($"turn.done {Sequencer.DoneSent}  (dipaksa deadline {Sequencer.ForcedDone})");
             sb.AppendLine($"Suara: antre {voice.Scheduler.QueueCount}  dibuang {voice.Scheduler.Dropped}");
             sb.AppendLine($"Audio {audioLibrary.Loaded}/{audioLibrary.Total}  gagal {audioLibrary.Failed}");
-            sb.AppendLine($"Avatar duduk {Presenter.Seated}  berdiri {Presenter.Standing}   Legend {room.wallOfLegend.Count}");
+            sb.AppendLine($"Avatar aktif {Avatars.ActiveCount}/{Avatars.maxActive} (maks {Avatars.MaxActiveSeen}, pool {Avatars.Capacity}" +
+                          $"{(Avatars.UsesCatalog ? "" : " placeholder")})  duduk {Presenter.Seated}  menunggu {Stage.Waiting}   Legend {room.wallOfLegend.Count}");
             sb.AppendLine($"Kamera {director.Current}   Mood {lighting.Current}");
             if (!string.IsNullOrEmpty(lastError)) sb.AppendLine("Error terakhir: " + lastError);
             sb.Append("F1: sembunyikan");

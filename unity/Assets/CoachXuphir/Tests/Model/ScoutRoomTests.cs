@@ -1,0 +1,320 @@
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using CoachXuphir.Core;
+using CoachXuphir.EditorTools;
+using NUnit.Framework;
+using UnityEditor;
+using UnityEngine;
+using Object = UnityEngine.Object;
+
+namespace CoachXuphir.Tests
+{
+    /// <summary>Ruang Scouting asli (scout_room.glb → ScoutRoom.prefab): material, marker, pintu, kamera, plakat, bingkai, jalur.</summary>
+    public class ScoutRoomTests
+    {
+        private RoomView prefab;
+        private RoomView room;
+
+        [SetUp]
+        public void SetUp()
+        {
+            var go = AssetDatabase.LoadAssetAtPath<GameObject>(ScoutRoomSetup.PrefabPath);
+            Assert.IsNotNull(go, $"{ScoutRoomSetup.PrefabPath} belum ada (menu Coach Xuphir → Ruangan → Buat Prefab ScoutRoom)");
+            prefab = go.GetComponent<RoomView>();
+            Assert.IsNotNull(prefab, "RoomView di prefab ruangan");
+            room = ((GameObject)PrefabUtility.InstantiatePrefab(go)).GetComponent<RoomView>();
+            room.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
+            Physics.SyncTransforms();
+        }
+
+        [TearDown]
+        public void TearDown()
+        {
+            if (room != null) Object.DestroyImmediate(room.gameObject);
+        }
+
+        private Transform Node(string name)
+        {
+            var t = ScoutRoomSetup.Find(room.transform, name);
+            Assert.IsNotNull(t, "node " + name);
+            return t;
+        }
+
+        private static float Flat(Vector3 a, Vector3 b) => Vector2.Distance(new Vector2(a.x, a.z), new Vector2(b.x, b.z));
+
+        [Test]
+        public void Prefab_terdaftar_di_katalog_menggantikan_placeholder()
+        {
+            var catalog = AssetDatabase.LoadAssetAtPath<PrefabCatalog>(CoachModelSetup.CatalogPath);
+            Assert.IsNotNull(catalog);
+            Assert.AreSame(prefab, catalog.room, "PrefabCatalog.room harus ScoutRoom.prefab");
+        }
+
+        [Test]
+        public void Material_URP_dan_tekstur_Point()
+        {
+            var n = 0;
+            foreach (var r in room.GetComponentsInChildren<Renderer>(true))
+            {
+                if (r is ParticleSystemRenderer) continue;
+                foreach (var m in r.sharedMaterials)
+                {
+                    Assert.IsNotNull(m, $"material kosong di {r.name}");
+                    StringAssert.StartsWith("Universal Render Pipeline/", m.shader.name, $"{r.name}: {m.name}");
+                    n++;
+                }
+            }
+            Assert.Greater(n, 100);
+            var pngs = Directory.GetFiles(ScoutRoomSetup.TexturesDir, "*.png");
+            Assert.AreEqual(4, pngs.Length, "WhiteboardTex, MonitorTex, Portrait01, Portrait02");
+            foreach (var p in pngs)
+            {
+                var path = p.Replace('\\', '/');
+                var t = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+                Assert.IsNotNull(t, path);
+                Assert.AreEqual(FilterMode.Point, t.filterMode, path);
+                Assert.IsFalse(((TextureImporter)AssetImporter.GetAtPath(path)).mipmapEnabled, path);
+            }
+            var whiteboard = AssetDatabase.LoadAssetAtPath<Material>(ScoutRoomSetup.MaterialsDir + "/WhiteboardTex.mat");
+            Assert.IsNotNull(whiteboard.GetTexture("_BaseMap"), "WhiteboardTex memakai tekstur glb");
+        }
+
+        [Test]
+        public void Skala_voxel_5_cm_dan_marker_di_tempatnya()
+        {
+            // Meja 46 voxel lebar = 2,3 m.
+            var desk = Node("Desk").GetComponent<Renderer>().bounds;
+            Assert.AreEqual(2.3f, desk.size.x, 0.06f, "lebar meja");
+            Assert.Less(Flat(room.insidePoint.position, Node("Marker_DoorInside").position), 0.1f);
+            Assert.Less(Flat(room.outsidePoint.position, Node("Marker_DoorOutside").position), 0.1f);
+            Assert.Less(Flat(room.routes[0].points[1].position, Node("Marker_WalkMid").position), 0.1f);
+            Assert.Less(Flat(room.routes[0].points[2].position, Node("Marker_PlayerSeatApproach").position), 0.3f);
+            Assert.Less(Flat(room.Seat(0), Node("Marker_PlayerSeat").position), 0.1f, "pemain di Marker_PlayerSeat");
+            Assert.Less(Flat(room.Seat(1), Node("Marker_DoubleScoutSeat2").position), 0.6f, "pemain kedua dekat Marker_DoubleScoutSeat2");
+            Assert.Less(Vector3.Distance(room.cardAnchor.position, Node("Marker_CardReveal").position), 0.01f, "kartu di Marker_CardReveal");
+            // Coach: model di prefab Coach digeser 0,30 m ke belakang → pinggul tepat di Marker_CoachSeat.
+            var hip = room.coachSpot.TransformPoint(CoachModelSetup.ModelOffset);
+            Assert.Less(Flat(hip, Node("Marker_CoachSeat").position), 0.05f, "Coach di Marker_CoachSeat");
+            Assert.AreEqual(0.5f, room.coachSeatHeight, 0.01f);
+            Assert.AreEqual(0.57f, room.playerSeatHeight, 0.01f);
+            Assert.IsTrue(room.UsesRoutes);
+            Assert.IsFalse(room.IsStandingSeat(0));
+            Assert.IsTrue(room.IsStandingSeat(1), "pemain kedua Double Scout berdiri");
+        }
+
+        [Test]
+        public void Jalur_keluar_sama_dengan_masuk_terbalik()
+        {
+            for (var slot = 0; slot < 2; slot++)
+            {
+                var enter = room.EnterPath(slot, out var gf, out var gt);
+                var exit = room.ExitPath(slot, false, out var xf, out var xt);
+                Assert.AreEqual(0, gf);
+                Assert.AreEqual(enter.Count - 2, gt, "gerbang pintu sampai titik dekat kursi");
+                // Masuk: route + kursi. Keluar: route terbalik + luar pintu.
+                var route = enter.Take(enter.Count - 1).ToList();
+                route.Reverse();
+                CollectionAssert.AreEqual(route, exit.Take(exit.Count - 1).ToList(), $"slot {slot}");
+                Assert.AreEqual(room.outsidePoint.position, exit[exit.Count - 1]);
+                Assert.AreEqual(0, xf);
+                Assert.AreEqual(exit.Count - 1, xt);
+            }
+        }
+
+        [Test]
+        public void Pintu_DoorLeaf_80_derajat_berayun_ke_dalam()
+        {
+            Assert.AreEqual("DoorLeaf", room.doorPivot.name);
+            Assert.AreEqual(80f, Mathf.Abs(room.doorOpenAngle), 0.01f);
+            var leaf = room.doorPivot.GetComponent<Renderer>().bounds.center;
+            var closed = room.doorPivot.localRotation;
+            room.doorPivot.localRotation = closed * Quaternion.Euler(0, room.doorOpenAngle, 0);
+            var open = room.doorPivot.GetComponent<Renderer>().bounds.center;
+            room.doorPivot.localRotation = closed;
+            Assert.Less(open.x, leaf.x - 0.3f, "daun pintu terbuka ke dalam ruangan");
+            Assert.IsNotNull(room.hallwayLight, "Light_Hallway");
+            Assert.Greater(room.hallwayOpenIntensity, room.hallwayClosedIntensity, "lorong lebih terang saat pintu terbuka");
+        }
+
+        [Test]
+        public void Lima_shot_dari_marker_kamera()
+        {
+            Assert.AreEqual(5, room.shotRigs.Length);
+            foreach (var (shot, name, fov) in ScoutRoomSetup.Shots)
+            {
+                var rig = room.Rig(shot);
+                Assert.IsNotNull(rig, shot.ToString());
+                Assert.AreEqual($"Camera_{name}_Pos", rig.position.name);
+                Assert.AreEqual($"Camera_{name}_Target", rig.target.name);
+                Assert.AreEqual(fov, rig.fov, 0.01f);
+                Assert.IsNotNull(rig.virtualCamera, $"CinemachineCamera untuk {shot} (paket com.unity.cinemachine terpasang?)");
+                Assert.AreEqual("CinemachineCamera", rig.virtualCamera.GetType().Name);
+            }
+            Assert.AreEqual(70f, room.Rig(Shot.Wide).fov, 0.01f, "Wide = shot utama, FOV vertikal 70");
+        }
+
+        [Test]
+        public void Cahaya_meja_sorot_dan_bloom()
+        {
+            var lights = room.GetComponentsInChildren<Light>(true);
+            Assert.IsTrue(lights.Any(l => l.type == LightType.Point && l.name.StartsWith("Light_Desk") && l.color.r > l.color.b), "Point Light hangat di Light_Desk");
+            Assert.AreEqual(4, lights.Count(l => l.type == LightType.Spot), "Spot Light di Spotlight_01..04");
+            var volume = room.GetComponentInChildren<UnityEngine.Rendering.Volume>();
+            Assert.IsNotNull(volume, "URP Volume");
+            Assert.IsTrue(volume.sharedProfile.Has<UnityEngine.Rendering.Universal.Bloom>(), "Bloom");
+            Assert.IsNotNull(room.fx);
+            Assert.Less(room.fx.ambientNormal.r, room.fx.ambientNormal.b, "ambient kebiruan");
+        }
+
+        [Test]
+        public void Plakat_Draft_Board_dan_mapping_teams_json()
+        {
+            var board = room.draftBoard;
+            Assert.AreEqual(9, board.plaques.Length);
+            for (var i = 0; i < 9; i++)
+            {
+                var p = board.plaques[i];
+                Assert.AreEqual($"Plaque_{i + 1:00}", p.root.name);
+                Assert.IsNotNull(p.body);
+                Assert.AreEqual("Bulb", p.bulb.name);
+                Assert.AreEqual("LogoAnchor", p.logoAnchor.name);
+                Assert.IsNotNull(p.logo, "quad logo di LogoAnchor");
+                Assert.IsFalse(p.logo.gameObject.activeSelf, "logo tersembunyi sampai logo tim dimuat");
+            }
+            Assert.AreEqual(2f, board.plaqueFlashSeconds, 0.01f);
+
+            // Field plaque dipakai bila unik; dobel/kosong → plakat bebas berikutnya.
+            var teams = new List<TeamInfo>
+            {
+                new TeamInfo { Id = "a", Plaque = 3 }, new TeamInfo { Id = "b", Plaque = 3 }, new TeamInfo { Id = "c", Plaque = 0 },
+                new TeamInfo { Id = "d", Plaque = 1 },
+            };
+            CollectionAssert.AreEqual(new[] { 2, 1, 3, 0 }, DraftBoardView.MapPlaques(teams, 9));
+
+            // config/teams.json: tiap tim punya plakat 1..9 yang unik.
+            var json = Json.Parse(File.ReadAllText(TeamsJson())).AsObj();
+            var plaques = json.Arr("teams").Select(t => t.AsObj().Int("plaque")).ToList();
+            Assert.AreEqual(9, plaques.Count);
+            CollectionAssert.AllItemsAreUnique(plaques);
+            Assert.IsTrue(plaques.All(p => p >= 1 && p <= 9));
+        }
+
+        /// <summary>config/teams.json di repo: naik dari folder proyek Unity, atau env XUPHIR_REPO (proyek salinan).</summary>
+        private static string TeamsJson()
+        {
+            var repo = System.Environment.GetEnvironmentVariable("XUPHIR_REPO");
+            if (!string.IsNullOrEmpty(repo) && File.Exists(Path.Combine(repo, "config/teams.json"))) return Path.Combine(repo, "config/teams.json");
+            var dir = new DirectoryInfo(Application.dataPath);
+            for (; dir != null; dir = dir.Parent)
+                if (File.Exists(Path.Combine(dir.FullName, "config/teams.json"))) return Path.Combine(dir.FullName, "config/teams.json");
+            Assert.Ignore("config/teams.json tidak ditemukan (set XUPHIR_REPO)");
+            return null;
+        }
+
+        [Test]
+        public void Wall_of_Legend_12_bingkai_dan_contoh_foto_dikosongkan()
+        {
+            var wall = room.wallOfLegend;
+            Assert.AreEqual(12, wall.pictures.Length);
+            Assert.AreEqual(12, wall.borders.Length);
+            Assert.AreEqual(2, wall.samplePhotos.Length, "contoh foto Frame_01 dan Frame_08");
+            CollectionAssert.AreEquivalent(new[] { "Frame_01", "Frame_08" },
+                wall.samplePhotos.Select(r => r.transform.parent.name == "Picture" ? r.transform.parent.parent.name : r.transform.parent.name));
+            Assert.IsNotNull(wall.emptyPictureMaterial);
+            Assert.AreEqual("PictureEmpty", wall.emptyPictureMaterial.name);
+            for (var i = 0; i < 12; i++)
+                Assert.AreEqual($"Frame_{i + 1:00}", wall.borders[i].name);
+        }
+
+        [Test]
+        public void Sirene_dan_disco_ball_nonaktif_saat_start()
+        {
+            Assert.IsFalse(room.fx.siren.activeSelf);
+            Assert.IsFalse(room.fx.discoBall.activeSelf);
+            Assert.AreEqual("Siren_CoachNgamuk", room.fx.siren.name);
+            Assert.AreEqual("DiscoBall_HappyHour", room.fx.discoBall.name);
+            Assert.AreEqual("SirenRed", room.fx.sirenLamp.sharedMaterials[room.fx.sirenMaterialIndex].name);
+            Assert.AreEqual(3, room.fx.neon.Length, "Neon_Back, Neon_Left, Neon_Right");
+        }
+
+        // --- Jalur pemain tidak menembus meja/kursi/dinding ---------------------------------------------
+
+        /// <summary>Kotak tubuh avatar (kaki, badan+lengan, kepala), dikurangi toleransi 3 cm.</summary>
+        public static readonly (float y0, float y1, float halfWidth, float halfDepth)[] Body =
+        {
+            (0.05f, 0.66f, 0.22f, 0.17f), (0.68f, 1.26f, 0.39f, 0.19f), (1.29f, 1.92f, 0.25f, 0.22f),
+        };
+
+        /// <summary>Collider padat yang ditembus kotak tubuh di posisi/arah ini (kosong = bebas).</summary>
+        public static List<string> Hits(RoomView room, Vector3 pos, Quaternion facing, bool ignoreChair)
+        {
+            var solids = new HashSet<Collider>(room.solids);
+            var hits = new List<string>();
+            foreach (var (y0, y1, hw, hd) in Body)
+            {
+                var center = pos + Vector3.up * ((y0 + y1) / 2);
+                foreach (var c in Physics.OverlapBox(center, new Vector3(hw, (y1 - y0) / 2, hd), facing))
+                {
+                    if (!solids.Contains(c)) continue;
+                    if (ignoreChair && c.name == "PlayerChair") continue;
+                    hits.Add($"{c.name} di {pos} (lapis {y0:0.00}-{y1:0.00})");
+                }
+            }
+            return hits;
+        }
+
+        /// <summary>Jalan sepanjang jalur seperti AvatarController: arah hadap memakai <see cref="AvatarController.TurnOnPath"/>.</summary>
+        private static void Walk(RoomView room, List<string> fails, string label, Vector3 from, Quaternion startFacing, IList<Vector3> path,
+            Quaternion? finalFacing, System.Func<int, bool> chairOk)
+        {
+            var prev = from;
+            var current = startFacing;
+            for (var s = 0; s < path.Count; s++)
+            {
+                var to = path[s];
+                var dir = to - prev;
+                dir.y = 0;
+                if (dir.sqrMagnitude < 1e-4f) { prev = to; continue; }
+                var look = Quaternion.LookRotation(dir);
+                var len = dir.magnitude;
+                var steps = Mathf.CeilToInt(len / 0.04f);
+                Quaternion? zone = null;
+                for (var i = 0; i <= steps; i++)
+                {
+                    var seg = len * i / steps;
+                    // Di luar zona putar, avatar sudah (hampir) menghadap arah jalan.
+                    current = AvatarController.TurnOnPath(s == 0, s == path.Count - 1, seg, len, startFacing, look, finalFacing, ref zone, look);
+                    fails.AddRange(Hits(room, Vector3.Lerp(prev, to, i / (float)steps), current, chairOk(s)).Select(h => $"{label} segmen {s}: {h}"));
+                }
+                prev = to;
+            }
+        }
+
+        [Test]
+        public void Jalur_masuk_keluar_dan_selebrasi_bebas_tabrakan()
+        {
+            Assert.Greater(room.solids.Length, 8, "collider dinding/meja/kursi");
+            var fails = new List<string>();
+            for (var slot = 0; slot < 2; slot++)
+            {
+                var enter = room.EnterPath(slot, out _, out var gateTo);
+                // Segmen terakhir (masuk ke kursi) boleh menyentuh PlayerChair: avatar duduk di atasnya.
+                var last = enter.Count - 1;
+                Walk(room, fails, $"masuk slot {slot}", room.outsidePoint.position, Quaternion.LookRotation(Vector3.left), enter, room.SeatFacing(slot), s => s == last);
+                // Segmen pertama keluar (bangkit dari kursi) juga boleh menyentuh PlayerChair.
+                var exit = room.ExitPath(slot, false, out _, out _);
+                Walk(room, fails, $"keluar slot {slot}", room.Seat(slot), room.SeatFacing(slot), exit, null, s => s == 0);
+                var board = room.BoardPath(slot, out var facing);
+                Assert.IsNotNull(board, "titik selebrasi slot " + slot);
+                Walk(room, fails, $"selebrasi slot {slot}", room.Seat(slot), room.SeatFacing(slot), board, facing, s => s == 0);
+                fails.AddRange(Hits(room, board[board.Count - 1], facing, false).Select(h => $"selebrasi slot {slot} berdiri: {h}"));
+                var fromBoard = room.ExitPath(slot, true, out _, out _);
+                Walk(room, fails, $"keluar dari selebrasi slot {slot}", board[board.Count - 1], facing, fromBoard, null, s => false);
+            }
+            // Berdiri gugup di Seat2 (tanpa kursi).
+            fails.AddRange(Hits(room, room.Seat(1), room.SeatFacing(1), false).Select(h => "berdiri di Seat2: " + h));
+            Assert.IsEmpty(fails, string.Join("\n", fails.Take(20)));
+        }
+    }
+}

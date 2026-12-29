@@ -147,7 +147,7 @@ namespace CoachXuphir
                 topRows.Add((row.gameObject, name, role, ovr));
             }
 
-            // --- Tengah: banner hasil draft + bubble dialog (di atas zona bawah) ---------------------
+            // --- Tengah: banner hasil draft; bubble dialog di area kursi ------------------------------
             var bz = HudLayout.Banner;
             var bannerRt = Ui.Rect(f, "Banner", bz.X, bz.Y, bz.W, bz.H);
             banner = bannerRt.gameObject.AddComponent<CanvasGroup>();
@@ -163,8 +163,8 @@ namespace CoachXuphir
             bubble = bubbleRt.gameObject.AddComponent<CanvasGroup>();
             Ui.Fill(bubbleRt, "Bg", new Color(0.97f, 0.96f, 0.92f, 0.96f));
             Ui.Panel(bubbleRt, "Accent", 0, 0, 10, bh, Palette.Accent);
-            bubbleHeader = Ui.Label(bubbleRt, "Header", 30, 10, 900, 40, "", 28, TextAnchor.MiddleLeft, Palette.Hex("#9A5B00"), FontStyle.Bold);
-            bubbleText = Ui.Label(bubbleRt, "Text", 30, 50, 910, bh - 58, "", 38, TextAnchor.UpperLeft, Palette.Ink, FontStyle.Bold, bestFit: true);
+            bubbleHeader = Ui.Label(bubbleRt, "Header", 30, 6, 900, 36, "", 28, TextAnchor.MiddleLeft, Palette.Hex("#9A5B00"), FontStyle.Bold);
+            bubbleText = Ui.Label(bubbleRt, "Text", 30, 42, 910, bh - 48, "", 38, TextAnchor.UpperLeft, Palette.Ink, FontStyle.Bold, bestFit: true);
             bubble.alpha = 0;
 
             // --- Toast gift (di bawah judul, kiri) ---------------------------------------------------
@@ -179,7 +179,7 @@ namespace CoachXuphir
             var sz = HudLayout.Status;
             status = Ui.Label(f, "Status", sz.X, sz.Y, sz.W, sz.H, "", 26, TextAnchor.MiddleLeft, Palette.Hex("#FF8A65"), FontStyle.Bold, bestFit: true);
             Ui.Outline(status);
-            debug = Ui.Label(f, "Debug", 20, 1290, 700, 540, "", 24, TextAnchor.LowerLeft, Color.white);
+            debug = Ui.Label(f, "Debug", 20, 1460, 700, 380, "", 24, TextAnchor.LowerLeft, Color.white);
             Ui.Outline(debug);
             debug.enabled = false;
 

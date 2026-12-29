@@ -49,8 +49,16 @@ namespace CoachXuphir.Core
         public static readonly Zone Top3 = new Zone("Top3", 20, 640, 370, 292);
         /// <summary>Tengah: teks hasil draft.</summary>
         public static readonly Zone Banner = new Zone("Banner", 40, 940, 1000, 96);
-        /// <summary>Tengah bawah (di atas zona komentar): bubble dialog Coach.</summary>
-        public static readonly Zone Bubble = new Zone("Bubble", 60, 1044, 960, 196);
+        /// <summary>
+        /// Bubble dialog Coach di area kursi (bagian atas zona komentar), atas permintaan: supaya tidak menutupi
+        /// Coach dan pemain di shot wide maupun wajah Coach di close-up. Satu-satunya elemen yang sengaja masuk
+        /// zona bawah TikTok; tetap di sepertiga atas zona itu, jauh dari tombol gift di bagian paling bawah.
+        /// </summary>
+        public static readonly Zone Bubble = new Zone("Bubble", 60, 1262, 960, 180);
+        /// <summary>Batas bawah bubble di zona komentar (px): di bawahnya dibiarkan untuk komentar dan tombol.</summary>
+        public const float BubbleMaxBottom = 1460;
+        /// <summary>Jarak minimal banner hasil draft ke bubble (px).</summary>
+        public const float BannerBubbleGap = 24;
         /// <summary>Kiri atas di bawah judul: ucapan gift.</summary>
         public static readonly Zone Toast = new Zone("Toast", 20, 438, 600, 74);
 
@@ -58,5 +66,22 @@ namespace CoachXuphir.Core
 
         /// <summary>Hanya status koneksi/debug untuk operator yang boleh di zona bawah.</summary>
         public static readonly Zone Status = new Zone("Status", 20, Height - 70, 1040, 50);
+
+        /// <summary>Jarak minimal nametag 3D dari batas zona TikTok (px).</summary>
+        public const float NametagMargin = 8;
+
+        /// <summary>
+        /// Geser vertikal (px, positif = ke bawah) supaya nametag dengan tepi atas <paramref name="topPx"/> dan
+        /// tepi bawah <paramref name="bottomPx"/> (px dari atas layar 1080×1920) tidak masuk zona atas (UI TikTok)
+        /// maupun zona bawah (komentar/gift). 0 bila sudah aman.
+        /// </summary>
+        public static float NametagShift(float topPx, float bottomPx)
+        {
+            var minTop = TopReserved + NametagMargin;
+            var maxBottom = BottomReservedFrom - NametagMargin;
+            if (topPx < minTop) return minTop - topPx;
+            if (bottomPx > maxBottom) return System.Math.Max(maxBottom - bottomPx, minTop - topPx);
+            return 0;
+        }
     }
 }

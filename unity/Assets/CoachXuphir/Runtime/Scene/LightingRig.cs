@@ -19,6 +19,8 @@ namespace CoachXuphir
         public Light key;
         public Camera cam;
         public float keyIntensity = 1.15f;
+        [Tooltip("Ruangan asli: ambient gelap kebiruan + neon/sirene/disco ikut mood.")]
+        public ScoutRoomFx roomFx;
 
         private Mood mood = Mood.Normal;
         private Color lightColor;
@@ -37,10 +39,41 @@ namespace CoachXuphir
             Apply(1);
         }
 
-        public void SetMood(Mood next) => mood = next;
+        public void SetMood(Mood next)
+        {
+            mood = next;
+            if (roomFx != null) roomFx.SetMood(next);
+        }
+
+        /// <summary>Pakai ambient/lampu kunci ruangan asli.</summary>
+        public void UseRoom(ScoutRoomFx fx)
+        {
+            roomFx = fx;
+            if (fx != null) keyIntensity = fx.keyIntensity;
+            ApplyNow();
+        }
 
         private void Target(out Color lc, out Color amb)
         {
+            if (roomFx != null)
+            {
+                // Ruangan asli sudah punya lampu meja/lorong/sorot: ambient tetap gelap, hanya diwarnai mood.
+                switch (mood)
+                {
+                    case Mood.Ngamuk:
+                        lc = Palette.AmbientNgamuk;
+                        amb = Color.Lerp(roomFx.ambientNormal, Palette.AmbientNgamuk * 0.25f, 0.6f);
+                        return;
+                    case Mood.HappyHour:
+                        lc = Palette.AmbientHappyHour;
+                        amb = Color.Lerp(roomFx.ambientNormal, Palette.AmbientHappyHour * 0.3f, 0.55f);
+                        return;
+                    default:
+                        lc = roomFx.keyNormal;
+                        amb = roomFx.ambientNormal;
+                        return;
+                }
+            }
             switch (mood)
             {
                 case Mood.Ngamuk:
