@@ -5,15 +5,17 @@
   "workspaces": [
     "packages/shared",
     "packages/server",
-    "packages/panel"
+    "packages/panel",
+    "packages/bridge"
   ],
   "scripts": {
     "dev": "npm run dev -w @xuphir/server",
     "dev:panel": "npm run dev -w @xuphir/panel",
     "build:panel": "npm run build -w @xuphir/panel",
     "start": "npm run start -w @xuphir/server",
-    "test": "npm test -w @xuphir/server",
-    "typecheck": "npm run typecheck -w @xuphir/server && npm run typecheck -w @xuphir/panel",
+    "bridge": "npm run start -w @xuphir/bridge --",
+    "test": "npm test -w @xuphir/server && npm test -w @xuphir/bridge",
+    "typecheck": "npm run typecheck -w @xuphir/server && npm run typecheck -w @xuphir/panel && npm run typecheck -w @xuphir/bridge",
     "sim:1h": "npm run sim:1h -w @xuphir/server",
     "unity:test": "dotnet run --project unity/Tools~/Check/Tests",
     "unity:check": "dotnet build unity/Tools~/Check/ModelTests/ModelTests.csproj -nologo -v q && dotnet build unity/Tools~/Check/ModelTests/PlayModeTests.csproj -nologo -v q && npm run unity:test",

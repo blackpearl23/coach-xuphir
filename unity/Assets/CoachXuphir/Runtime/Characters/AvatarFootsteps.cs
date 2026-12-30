@@ -43,6 +43,10 @@ namespace CoachXuphir
         private int key = -1;
         /// <summary>Langkah berbunyi dari avatar ini (uji Double Scout: keduanya terdengar).</summary>
         public int PlayedHere { get; private set; }
+        /// <summary>FootDown avatar ini.</summary>
+        public int StepsHere { get; private set; }
+        /// <summary>Gain langkah terakhir avatar ini (Lesu = −4 dB).</summary>
+        public float LastGainHere { get; private set; } = 1f;
 
         /// <summary>Pasang pada avatar (sekali, saat pool membuat avatar).</summary>
         public static AvatarFootsteps Attach(Component view)
@@ -89,6 +93,7 @@ namespace CoachXuphir
         private void OnFootDown(PlayerAnimator a, bool left)
         {
             Steps++;
+            StepsHere++;
             if (a.Sit >= 0.1f || a.MoveSpeed <= 0.05f) WhileSeated++;
             if (!a.WalkingPose) OutOfSync++;
             // Sinkron: fase sudah lewat kelipatan π sejauh berapa detik (harus ≤ satu frame).
@@ -98,6 +103,7 @@ namespace CoachXuphir
             var pan = PanFor(transform.position);
             LastPan = pan;
             LastGain = gain;
+            LastGainHere = gain;
             if (SfxPlayer.TryPlayFrom(SfxId.FootstepWood, key, gain, pan))
             {
                 Played++;

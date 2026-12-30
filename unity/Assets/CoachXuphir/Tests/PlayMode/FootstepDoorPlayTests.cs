@@ -21,6 +21,24 @@ namespace CoachXuphir.Tests
         private RoomView room;
         private PlayerStage stage;
         private SfxPlayer sfx;
+        private GameObject poolRoot;
+
+        /// <summary>Langkah avatar uji ini saja (GameRoot di scene uji juga punya avatar yang bisa berjalan).</summary>
+        private AvatarFootsteps[] Own() => poolRoot.GetComponentsInChildren<AvatarFootsteps>(true);
+
+        private int OwnSteps()
+        {
+            var n = 0;
+            foreach (var f in Own()) n += f.StepsHere;
+            return n;
+        }
+
+        private int OwnPlayed()
+        {
+            var n = 0;
+            foreach (var f in Own()) n += f.PlayedHere;
+            return n;
+        }
 
         private void OnPlayed(string id, float at) => played.Add((id, at, room != null ? Mathf.Abs(room.DoorAngle) : 0f, room != null && room.DoorOpen));
 
@@ -47,7 +65,7 @@ namespace CoachXuphir.Tests
             sfx = SfxPlayer.Instance != null ? SfxPlayer.Instance : own;
             sfx.Played += OnPlayed;
 
-            var poolRoot = new GameObject("PlayerAvatars");
+            poolRoot = new GameObject("PlayerAvatars");
             poolRoot.transform.SetParent(room.transform, false);
             var pool = poolRoot.AddComponent<PlayerAvatarPool>();
             pool.Build(AvatarCatalog.Load(), catalog.playerAvatar, BootstrapData.Defaults);
@@ -125,12 +143,13 @@ namespace CoachXuphir.Tests
             Assert.AreEqual(0, AvatarFootsteps.OutOfSync);
             Assert.LessOrEqual(AvatarFootsteps.MaxLag, 0.05f, "bunyi ≤ 1 frame setelah kaki di titik terendah");
             var enterSteps = Steps(t0, tEnter);
-            Assert.AreEqual(AvatarFootsteps.Played, enterSteps.Count, "setiap FootDown = satu footstep_wood");
+            Assert.AreEqual(OwnSteps(), OwnPlayed(), "setiap FootDown = satu footstep_wood");
+            Assert.GreaterOrEqual(enterSteps.Count, OwnPlayed(), "footstep_wood tercatat di SfxPlayer");
 
             // Duduk: sunyi.
-            var seatedSteps = AvatarFootsteps.Steps;
+            var seatedSteps = OwnSteps();
             yield return new WaitForSeconds(1.5f);
-            Assert.AreEqual(seatedSteps, AvatarFootsteps.Steps, "tidak ada bunyi langkah saat duduk");
+            Assert.AreEqual(seatedSteps, OwnSteps(), "tidak ada bunyi langkah saat duduk");
 
             // Keluar Lesu (Rookie/Dark System): langkah lebih jarang, −4 dB.
             var tExit = Time.time;
@@ -138,7 +157,9 @@ namespace CoachXuphir.Tests
             stage.ExitAll(PlayerExit.Lesu);
             while (stage.Exited < exited + 2 && Time.time - tExit < 20f) yield return null;
             Assert.AreEqual(exited + 2, stage.Exited, "keduanya keluar");
-            Assert.AreEqual(AvatarFootsteps.SadGain, AvatarFootsteps.LastGain, 1e-4, "langkah Lesu −4 dB");
+            Assert.AreEqual(AvatarFootsteps.SadGain, f0.LastGainHere, 1e-4, "langkah Lesu −4 dB");
+            Assert.AreEqual(AvatarFootsteps.SadGain, f1.LastGainHere, 1e-4, "langkah Lesu −4 dB");
+            Assert.Greater(OwnSteps(), seatedSteps + 4, "langkah keluar");
             Assert.AreEqual(0, AvatarFootsteps.OutOfSync);
             Assert.LessOrEqual(AvatarFootsteps.MaxLag, 0.05f);
             Assert.Greater(Steps(tExit, Time.time).Count, 2, "langkah keluar terdengar");
@@ -175,7 +196,7 @@ namespace CoachXuphir.Tests
             room.SetDoor(false);
             yield return new WaitForSeconds(RoomView.DoorCloseSeconds + 0.2f);
             Assert.IsTrue(room.DoorClosed);
-            Assert.AreEqual(0, AvatarFootsteps.Steps, "tidak ada langkah tanpa avatar berjalan");
+            Assert.AreEqual(0, OwnSteps(), "tidak ada langkah tanpa avatar berjalan");
         }
     }
 }

@@ -7,7 +7,8 @@ Game interaktif TikTok LIVE. Repo ini berisi:
 - **Fase 2 — Unity dengan placeholder** di [`unity/`](unity/README.md): klien display 1080×1920 yang
   menampilkan giliran dari server dan membalas `turn.done`.
 
-Event Bridge TikTok (Fase 3) belum ada; protokolnya sudah disiapkan.
+- **Event Bridge TikTok** di [`packages/bridge`](#event-bridge-tiktok-live): menyambungkan LIVE TikTok ke Game
+  Server lewat `tiktok-live-connector`.
 
 Spesifikasi: [PRD](PRD%20Coach%20Xuphir%20—%20Live%20Scout%20MLBB/PRD%20Coach%20Xuphir%20—%20Live%20Scout%20MLBB.md).
 
@@ -27,8 +28,9 @@ dicetak saat server mulai.
 
 | Perintah | Fungsi |
 | --- | --- |
-| `npm test` | semua test (vitest) |
-| `npm run typecheck` | cek tipe server + panel |
+| `npm test` | semua test (vitest): server + bridge |
+| `npm run typecheck` | cek tipe server + panel + bridge |
+| `npm run bridge -- --user <username>` | Event Bridge: LIVE TikTok → Game Server (lihat bawah) |
 | `npm run sim:1h` | simulasi sesi 1 jam dengan jam virtual (beberapa detik) |
 | `npm run sim:1h -- --realtime` | sesi 1 jam sungguhan + server, DB `data/sim.db` (panel/Unity bisa tersambung); **jangan bersamaan dengan `npm run dev`** (port 7420 bentrok → `[GAGAL START]`), atau pakai `PORT=7421` |
 | `npm run unity:check` | kompilasi kode Unity melawan DLL Unity + test EditMode (tanpa editor, butuh .NET 8) |
@@ -61,15 +63,39 @@ packages/server         Game Server (Node.js + TypeScript)
   src/game.ts           orkestrator: sesi, giliran, gift, energi, event
   test/                 test kriteria penerimaan
 packages/panel          Operator Panel (React + Vite)
+packages/bridge         Event Bridge TikTok LIVE (tiktok-live-connector → /ws/bridge)
+  src/map.ts            event TikTok → InboundEvent (chat, gift, like, follow, penonton)
+  src/link.ts           sambungan ke Game Server: sambung ulang otomatis, antrean saat putus
 data/                   coach.db (SQLite)
 ```
+
+## Event Bridge TikTok LIVE
+
+```sh
+npm run dev                                  # terminal 1: Game Server
+npm run bridge -- --user <username_tiktok>   # terminal 2: akun yang sedang LIVE (boleh pakai @ atau URL LIVE)
+```
+
+Di Operator Panel klik **Mulai sesi**; monitor menampilkan `tiktok: connected` begitu bridge tersambung ke LIVE.
+
+- Chat → `chat` (keyword role seperti biasa), gift → `gift` dengan koin = harga gift × jumlah. Gift combo
+  (mis. Rose ×5) dihitung sekali saat combo selesai, tidak dobel. Like → `like`, follow → `follow`,
+  jumlah penonton → `viewers`. Chat lama sebelum bridge tersambung tidak diteruskan.
+- Akun belum LIVE: dicoba lagi tiap 30 dtk. TikTok putus atau LIVE selesai: tersambung lagi otomatis.
+  Game Server mati: event ditahan (maks 500) dan dikirim begitu server hidup lagi.
+- `--dry-run` hanya menampilkan event (tanpa server), `-v` menampilkan setiap event, `--server` untuk
+  Game Server di komputer lain (mis. `--server 192.168.1.5:7420`).
+- `tiktok-live-connector` tidak resmi: membaca data webcast TikTok lewat jalur yang tidak didokumentasikan,
+  jadi bisa berhenti bekerja bila TikTok berubah (perbarui paketnya). Ia memakai sign server Euler Stream;
+  bila muncul batas permintaan, isi `EULER_API_KEY` (atau `--api-key`). Jangan commit API key.
+- `gift.giftBoostEnabled` tetap `false` sampai aturan LIVE TikTok dicek.
 
 ## Endpoint
 
 | Endpoint | Untuk |
 | --- | --- |
 | `ws://<host>:7420/ws/display` | Unity. Menerima `ServerToDisplay`, membalas `{"type":"turn.done","turnId":n}` |
-| `ws://<host>:7420/ws/bridge` | Event Bridge (Fase 3). Kirim `InboundEvent` (chat/gift/like/follow/viewers) |
+| `ws://<host>:7420/ws/bridge` | Event Bridge. Kirim `InboundEvent` (chat/gift/like/follow/viewers) dan `{ kind: 'status', connected }` |
 | `ws://<host>:7420/ws/operator` | Operator Panel (snapshot state) |
 | `http://<host>:7420/api/display/bootstrap` | Unity saat tersambung: tim, tier, role, stat, label event, timeline, daftar kalimat + file audio |
 | `http://<host>:7420/media/...` | file di folder `assets/` (audio kalimat Coach), dilindungi dari path traversal |
