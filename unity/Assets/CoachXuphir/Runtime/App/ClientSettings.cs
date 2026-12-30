@@ -18,8 +18,10 @@ namespace CoachXuphir
         public bool showDebug;
         /// <summary>Paksa jendela 1080×1920 walau lebih tinggi dari layar.</summary>
         public bool nativeWindow;
-        public float sfxVolume = 0.5f;
-        public float musicVolume = 0.35f;
+        /// <summary>Volume awal grup mixer 0..1 (sebelum Operator Panel mengirim audio.volume).</summary>
+        public float voiceVolume = 1f;
+        public float sfxVolume = 1f;
+        public float musicVolume = 1f;
         /// <summary>Tulis tipe setiap pesan server ke Console ("WS ← queue.update"). Matikan dengan -quietLog.</summary>
         public bool logMessages = true;
 
@@ -50,6 +52,7 @@ namespace CoachXuphir
             targetFps = o.Int("targetFps", targetFps);
             showDebug = o.Bool("showDebug", showDebug);
             nativeWindow = o.Bool("nativeWindow", nativeWindow);
+            voiceVolume = (float)o.Num("voiceVolume", voiceVolume);
             sfxVolume = (float)o.Num("sfxVolume", sfxVolume);
             musicVolume = (float)o.Num("musicVolume", musicVolume);
             logMessages = o.Bool("logMessages", logMessages);

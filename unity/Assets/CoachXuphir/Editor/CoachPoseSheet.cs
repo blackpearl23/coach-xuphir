@@ -134,8 +134,12 @@ namespace CoachXuphir.EditorTools
                 if (anchor == null) continue;
                 cam.transform.SetPositionAndRotation(anchor.position, anchor.rotation);
                 if (name == "coach" && coach.Head != null)
-                    cam.transform.rotation = Quaternion.LookRotation(coach.Head.position + new Vector3(0, -0.12f, 0) - anchor.position);
-                sh.Add(Shot(cam, 432, 768, name));
+                    cam.transform.rotation = Quaternion.LookRotation(coach.Head.position + CameraDirector.DefaultCoachFocusOffset - anchor.position);
+                var tex = Shot(cam, 432, 768, name);
+                // Garis zona HUD yang bisa menutupi 3D: banner hasil draft (kuning) dan bubble dialog (cyan).
+                Zones(tex, HudLayout.Banner, new Color(1f, 0.8f, 0.2f));
+                Zones(tex, HudLayout.Bubble, new Color(0f, 0.9f, 1f));
+                sh.Add(tex);
             }
             written.Add(SaveGrid(sh, 3, Path.Combine(outDir, "room.png")));
 
@@ -145,13 +149,27 @@ namespace CoachXuphir.EditorTools
             return outDir;
         }
 
-        private static void Place(Camera cam, Vector3 pos, Vector3 target, float fov)
+        /// <summary>Gambar garis tepi zona HUD (px 1080×1920, kiri atas) di atas render.</summary>
+        internal static void Zones(Texture2D tex, Zone z, Color c)
+        {
+            var sx = tex.width / HudLayout.Width;
+            var sy = tex.height / HudLayout.Height;
+            int x0 = Mathf.RoundToInt(z.X * sx), x1 = Mathf.RoundToInt(z.Right * sx) - 1;
+            int y0 = tex.height - 1 - Mathf.RoundToInt(z.Y * sy), y1 = tex.height - Mathf.RoundToInt(z.Bottom * sy);
+            for (var x = x0; x <= x1; x++)
+            for (var t = 0; t < 2; t++) { tex.SetPixel(x, y0 - t, c); tex.SetPixel(x, y1 + t, c); }
+            for (var y = y1; y <= y0; y++)
+            for (var t = 0; t < 2; t++) { tex.SetPixel(x0 + t, y, c); tex.SetPixel(x1 - t, y, c); }
+            tex.Apply();
+        }
+
+        internal static void Place(Camera cam, Vector3 pos, Vector3 target, float fov)
         {
             cam.fieldOfView = fov;
             cam.transform.SetPositionAndRotation(pos, Quaternion.LookRotation(target - pos));
         }
 
-        private static Texture2D Shot(Camera cam, int w, int h, string label)
+        internal static Texture2D Shot(Camera cam, int w, int h, string label)
         {
             var rt = RenderTexture.GetTemporary(w, h, 24, RenderTextureFormat.ARGB32);
             var prev = RenderTexture.active;
@@ -191,7 +209,7 @@ namespace CoachXuphir.EditorTools
             return dst;
         }
 
-        private static string SaveGrid(List<Texture2D> tiles, int columns, string path)
+        internal static string SaveGrid(List<Texture2D> tiles, int columns, string path)
         {
             if (tiles.Count == 0) return null;
             int tw = tiles[0].width, th = tiles[0].height;

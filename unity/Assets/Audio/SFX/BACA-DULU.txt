@@ -1,0 +1,35 @@
+PAKET SFX CHIPTUNE - COACH XUPHIR
+=================================
+Format: WAV 44,1 kHz, 16-bit, mono. Gaya 8-bit (pulse/triangle/noise), dibuat dengan sintesis,
+bebas lisensi untuk dipakai di live dan konten.
+
+ALUR KARTU (urutan di animasi reveal 6 detik)
+0.0  sfx_card_whoosh_in          kartu terbang dari meja
+0.6  sfx_card_question_pulse     "?" berdenyut (tegang)
+1.2  sfx_card_spin               kartu berputar, tick melambat (1,6 s, pas dengan spin 1.2-2.8)
+     sfx_card_spin_slowmo_legend versi Legend 3 s (slow-mo)
+     sfx_legend_riser            nada naik sebelum reveal Legend (putar bersamaan dengan spin Legend)
+     sfx_ovr_counter_tick        satu tick angka OVR "mesin slot" (putar tiap angka berganti, boleh pitch acak)
+2.8  sfx_card_flip_flash         kilatan saat flip
+2.8  sfx_reveal_<tier>           darksystem, rookie, prospect, rising, pro, mpl, legend
+3.0  sfx_stat_tick               tiap stat muncul (6x, jeda 0,15 s)
+     sfx_stat_tick_high          untuk stat >= 90
+4.2  sfx_tier_stamp              cap pita tier
+4.6  sfx_card_to_side            kartu mengecil ke samping
+     sfx_drafted_stamp           saat logo tim dicap ("DRAFTED")
+
+KHUSUS
+sfx_darksystem_shatter   kartu Dark System pecah jadi kubus
+sfx_poke_stamp           cap "POKE NIH" (boing + bam)
+sfx_fakeout_fail         fake-out: glow emas padam ("wah-wah-waaa")
+
+BONUS (gift & energi)
+sfx_gift_small, sfx_gift_big, sfx_energy_full (bar energi like penuh)
+
+DEMO
+demo/demo_reveal_<tier>.wav   simulasi urutan reveal lengkap per tier
+demo/demo_SEMUA_tier.wav      semua tier berurutan + contoh fake-out (dengar ini dulu)
+
+LEVEL
+Volume sudah diseimbangkan relatif (tick lebih pelan, reveal tier tinggi lebih keras).
+Di Unity: AudioMixer grup "SFX" -6 dB di bawah grup "Voice" Coach, dan duck SFX -4 dB saat Coach bicara.

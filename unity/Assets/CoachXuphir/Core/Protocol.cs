@@ -4,7 +4,8 @@ using System.Collections.Generic;
 namespace CoachXuphir.Core
 {
     // Model pesan WebSocket server -> Unity. Sumber kebenarannya: packages/shared/src/index.ts
-    // (ServerToDisplay / DisplayToServer). Field yang tidak dikenal diabaikan.
+    // (ServerToDisplay / DisplayToServer). Field yang tidak dikenal diabaikan, termasuk avatarUrl: gambar di kartu,
+    // nametag, dan Wall of Legend memakai avatar blocky pemain, bukan foto profil TikTok.
 
     public abstract class DisplayMessage
     {
@@ -18,7 +19,6 @@ namespace CoachXuphir.Core
         public int Slot;
         public string UserId;
         public string Name;
-        public string AvatarUrl;
         public string Role;
         public string RequestedRole;
         /// <summary>2 = Langsung, 1 = Priority, 0 = Normal.</summary>
@@ -132,7 +132,6 @@ namespace CoachXuphir.Core
         public long Id;
         public string UserId;
         public string Name;
-        public string AvatarUrl;
         public string Role;
         public List<KeyValuePair<string, int>> Stats = new List<KeyValuePair<string, int>>();
         public int Ovr;
@@ -150,6 +149,12 @@ namespace CoachXuphir.Core
     {
         /// <summary>0..100.</summary>
         public int Percent;
+    }
+
+    /// <summary>Volume grup mixer dari Operator Panel (0..1, dikalikan level dasar mixer).</summary>
+    public sealed class AudioVolumeMsg : DisplayMessage
+    {
+        public float Voice = 1, Sfx = 1, Music = 1;
     }
 
     public sealed class EventStartMsg : DisplayMessage
@@ -250,7 +255,6 @@ namespace CoachXuphir.Core
                             Id = l.Long("id"),
                             UserId = l.Str("userId"),
                             Name = l.Str("name", ""),
-                            AvatarUrl = l.Str("avatarUrl"),
                             Role = l.Str("role"),
                             Stats = ParseStats(l.Obj("stats")),
                             Ovr = l.Int("ovr"),
@@ -262,6 +266,9 @@ namespace CoachXuphir.Core
                     break;
                 case "energy.update":
                     msg = new EnergyMsg { Percent = Math.Max(0, Math.Min(100, o.Int("percent"))) };
+                    break;
+                case "audio.volume":
+                    msg = new AudioVolumeMsg { Voice = Vol(o.Num("voice", 1)), Sfx = Vol(o.Num("sfx", 1)), Music = Vol(o.Num("music", 1)) };
                     break;
                 case "event.start":
                     msg = new EventStartMsg { Name = o.Str("name"), DurationMs = o.NumOrNull("durationMs"), LineId = o.Str("lineId") };
@@ -291,12 +298,13 @@ namespace CoachXuphir.Core
         public static string TurnDone(int turnId)
             => Json.Serialize(new Dictionary<string, object> { { "type", "turn.done" }, { "turnId", turnId } });
 
+        private static float Vol(double v) => (float)Math.Max(0, Math.Min(1, double.IsNaN(v) ? 1 : v));
+
         private static TurnPlayer ParsePlayer(IDictionary<string, object> d) => new TurnPlayer
         {
             Slot = d.Int("slot"),
             UserId = d.Str("userId"),
             Name = d.Str("name", ""),
-            AvatarUrl = d.Str("avatarUrl"),
             Role = d.Str("role"),
             RequestedRole = d.Str("requestedRole"),
             Lane = d.Int("lane"),

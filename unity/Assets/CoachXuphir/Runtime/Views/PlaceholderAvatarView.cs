@@ -40,6 +40,15 @@ namespace CoachXuphir
 
         public override void SetMoveSpeed(float metersPerSecond) => speed = metersPerSecond;
 
+        public override void ResetForPool()
+        {
+            base.ResetForPool();
+            if (visual == null) return;
+            visual.localPosition = visualBase;
+            visual.localRotation = Quaternion.identity;
+            visual.localScale = Vector3.one;
+        }
+
         private void Update()
         {
             if (visual == null) return;
@@ -67,6 +76,11 @@ namespace CoachXuphir
                 case AvatarGesture.Celebrate:
                     pos.y += Mathf.Abs(Mathf.Sin(t * 8f)) * 0.3f;
                     rot = Quaternion.Euler(0, t * 360f, 0);
+                    break;
+                case AvatarGesture.Surprised:
+                    pos.y -= sitDrop;
+                    pos.z -= 0.05f;
+                    rot = Quaternion.Euler(-10, 0, 0);
                     break;
                 case AvatarGesture.Sad:
                     rot = Quaternion.Euler(22, 0, 0);

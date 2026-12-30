@@ -2,8 +2,9 @@
   <Import Project="../Unity.props" />
   <PropertyGroup>
     <AssemblyName>CoachXuphir.Editor</AssemblyName>
-    <DefineConstants>$(UnityDefines);UNITY_EDITOR;UNITY_EDITOR_WIN</DefineConstants>
+    <DefineConstants>$(UnityDefines);$(PackageDefines);UNITY_EDITOR;UNITY_EDITOR_WIN</DefineConstants>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <UsePackageRefs>true</UsePackageRefs>
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="$(ProjectAssets)CoachXuphir\Editor\**\*.cs" />

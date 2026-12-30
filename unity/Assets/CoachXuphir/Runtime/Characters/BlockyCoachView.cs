@@ -158,6 +158,11 @@ namespace CoachXuphir
             if (animator != null) animator.Nod();
         }
 
+        public override void SetSeatHeight(float seatTop)
+        {
+            if (animator != null) animator.SetSeatTop(seatTop);
+        }
+
         public override void SetVoiceSource(AudioSource source)
         {
             if (face != null) face.source = source;

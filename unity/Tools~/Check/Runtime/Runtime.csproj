@@ -2,8 +2,9 @@
   <Import Project="../Unity.props" />
   <PropertyGroup>
     <AssemblyName>CoachXuphir.Runtime</AssemblyName>
-    <DefineConstants>$(UnityDefines)</DefineConstants>
+    <DefineConstants>$(UnityDefines);$(PackageDefines)</DefineConstants>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <UsePackageRefs>true</UsePackageRefs>
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="$(ProjectAssets)CoachXuphir\Runtime\**\*.cs" />

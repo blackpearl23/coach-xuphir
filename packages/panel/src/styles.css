@@ -199,3 +199,8 @@ details summary { cursor: pointer; color: var(--muted); font-size: 12px; }
   background: var(--panel-2); border: 1px solid var(--line-solid); border-radius: 8px; padding: 8px 14px;
 }
 .toast.bad { border-color: var(--bad); color: #ffb3ad; }
+
+.volume { display: grid; grid-template-columns: 140px 1fr 48px; align-items: center; gap: 10px; font-size: 14px; color: var(--text); margin-bottom: 6px; }
+.volume input { accent-color: var(--accent); }
+.volume output { text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); }
+h3.sub { font-size: 13px; color: var(--muted); margin: 14px 0 8px; font-weight: 600; }

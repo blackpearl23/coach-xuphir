@@ -19,6 +19,8 @@ namespace CoachXuphir
         public Light key;
         public Camera cam;
         public float keyIntensity = 1.15f;
+        [Tooltip("Ruangan asli: ambient gelap kebiruan + neon/sirene/disco ikut mood.")]
+        public ScoutRoomFx roomFx;
 
         private Mood mood = Mood.Normal;
         private Color lightColor;
@@ -37,10 +39,51 @@ namespace CoachXuphir
             Apply(1);
         }
 
-        public void SetMood(Mood next) => mood = next;
+        public void SetMood(Mood next)
+        {
+            mood = next;
+            if (roomFx != null) roomFx.SetMood(next);
+        }
+
+        /// <summary>Pakai ambient/lampu kunci ruangan asli.</summary>
+        public void UseRoom(ScoutRoomFx fx)
+        {
+            roomFx = fx;
+            if (fx != null)
+            {
+                keyIntensity = fx.keyIntensity;
+                if (key != null)
+                {
+                    key.transform.rotation = Quaternion.Euler(fx.sunEuler);
+                    key.shadows = LightShadows.Soft;
+                    key.shadowStrength = 0.65f;
+                }
+            }
+            ApplyNow();
+        }
 
         private void Target(out Color lc, out Color amb)
         {
+            if (roomFx != null)
+            {
+                // Ruangan asli terang (matahari dari jendela di belakang kamera); mood mewarnai matahari dan ambient.
+                var tint = roomFx.moodTint;
+                switch (mood)
+                {
+                    case Mood.Ngamuk:
+                        lc = Color.Lerp(roomFx.keyNormal, Palette.AmbientNgamuk, tint);
+                        amb = Color.Lerp(roomFx.ambientNormal, Palette.AmbientNgamuk * 0.45f, tint);
+                        return;
+                    case Mood.HappyHour:
+                        lc = Color.Lerp(roomFx.keyNormal, Palette.AmbientHappyHour, tint);
+                        amb = Color.Lerp(roomFx.ambientNormal, Palette.AmbientHappyHour * 0.5f, tint);
+                        return;
+                    default:
+                        lc = roomFx.keyNormal;
+                        amb = roomFx.ambientNormal;
+                        return;
+                }
+            }
             switch (mood)
             {
                 case Mood.Ngamuk:

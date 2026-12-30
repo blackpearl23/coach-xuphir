@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -14,7 +15,7 @@ namespace CoachXuphir.Tests
         private static readonly string[] AllTypes =
         {
             "turn.start", "card.reveal", "turn.result", "turn.skip", "queue.update", "leaderboard.update", "legend.add",
-            "energy.update", "event.start", "event.end", "fx.gift", "coach.say", "session.start", "session.end",
+            "energy.update", "event.start", "event.end", "fx.gift", "coach.say", "session.start", "session.end", "audio.volume",
         };
 
         private static string FixturePath([CallerFilePath] string here = "")
@@ -36,6 +37,17 @@ namespace CoachXuphir.Tests
         }
 
         [Test]
+        public void Audio_volume_dari_operator_panel()
+        {
+            var v = Parsed().OfType<AudioVolumeMsg>().ToList();
+            Assert.IsTrue(v.Any(m => Math.Abs(m.Sfx - 0.6f) < 1e-4 && Math.Abs(m.Voice - 1f) < 1e-4), "slider SFX 0,6");
+            var clamp = (AudioVolumeMsg)Protocol.Parse("{\"type\":\"audio.volume\",\"voice\":2,\"sfx\":-1,\"music\":0.5}");
+            Assert.AreEqual(1f, clamp.Voice);
+            Assert.AreEqual(0f, clamp.Sfx);
+            Assert.AreEqual(0.5f, clamp.Music, 1e-4);
+        }
+
+        [Test]
         public void Semua_pesan_server_terbaca()
         {
             foreach (var m in Parsed())
@@ -53,7 +65,7 @@ namespace CoachXuphir.Tests
             Assert.IsNotEmpty(p.Name);
             CollectionAssert.Contains(new[] { "jungle", "roam", "gold", "exp", "mid" }, p.Role);
             StringAssert.StartsWith("intro.", p.IntroLineId);
-            Assert.AreEqual("https://example.invalid/budi.jpg", p.AvatarUrl);
+            // avatarUrl dari server diabaikan: kartu dan nametag memakai avatar blocky pemain.
         }
 
         [Test]

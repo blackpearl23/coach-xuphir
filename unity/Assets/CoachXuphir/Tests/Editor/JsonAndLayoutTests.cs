@@ -69,7 +69,8 @@ namespace CoachXuphir.Tests
             foreach (var z in HudLayout.All)
             {
                 Assert.GreaterOrEqual(z.Y, HudLayout.TopReserved, z.ToString());
-                Assert.LessOrEqual(z.Bottom, HudLayout.BottomReservedFrom, z.ToString());
+                // Pengecualian yang disengaja: bubble dialog di area kursi (lihat test bubble di bawah).
+                if (z.Name != "Bubble") Assert.LessOrEqual(z.Bottom, HudLayout.BottomReservedFrom, z.ToString());
                 Assert.GreaterOrEqual(z.X, 0, z.ToString());
                 Assert.LessOrEqual(z.Right, HudLayout.Width, z.ToString());
             }
@@ -94,6 +95,17 @@ namespace CoachXuphir.Tests
             Assert.That(HudLayout.Top3.Y + HudLayout.Top3.H / 2, Is.InRange(HudLayout.Height * 0.3f, HudLayout.Height * 0.55f));
             Assert.AreEqual(HudLayout.Width / 2, HudLayout.Title.X + HudLayout.Title.W / 2, 1);
             Assert.Less(HudLayout.Title.Y, HudLayout.Queue.Y);
+        }
+
+        [Test]
+        public void Bubble_di_area_kursi_berjarak_dari_banner()
+        {
+            // Bubble tidak menutupi teks hasil draft, Coach, maupun pemain: turun ke area kursi, tapi tetap di
+            // bagian atas zona komentar supaya bawahnya masih untuk komentar dan tombol gift TikTok.
+            Assert.GreaterOrEqual(HudLayout.Bubble.Y - HudLayout.Banner.Bottom, HudLayout.BannerBubbleGap);
+            Assert.GreaterOrEqual(HudLayout.Bubble.Y, HudLayout.BottomReservedFrom, "di area kursi");
+            Assert.LessOrEqual(HudLayout.Bubble.Bottom, HudLayout.BubbleMaxBottom);
+            Assert.GreaterOrEqual(HudLayout.Bubble.H, 160, "muat header + 2 baris teks");
         }
 
         [Test]

@@ -9,13 +9,13 @@ namespace CoachXuphir
     /// <summary>
     /// Menerjemahkan timeline giliran (TurnSequencer) menjadi adegan:
     /// <list type="number">
-    /// <item>0–5 dtk: pintu terbuka, avatar jalan masuk dan duduk; kamera dari arah pintu lalu wide.</item>
-    /// <item>5–9 dtk: komentar Coach (bubble + suara intro), close-up Coach.</item>
-    /// <item>9–15 dtk: kartu berputar, frame tier menyala, stat terisi, OVR terakhir; shot kartu.</item>
-    /// <item>15–20 dtk: reaksi Coach + hasil draft + logo tim, avatar bereaksi, Draft Board menyala.</item>
-    /// <item>turn.done: Pro ke atas berdiri di samping Draft Board, lainnya jalan keluar sambil avatar
-    /// berikutnya masuk.</item>
+    /// <item>0–5,5 dtk: pintu terbuka, avatar dari pool jalan masuk dan duduk; kamera dari arah pintu lalu wide.</item>
+    /// <item>5,5–13,5 dtk: komentar Coach (bubble + suara intro), close-up Coach; avatar gugup.</item>
+    /// <item>13,5–21 dtk: kartu berputar, frame tier menyala, stat terisi, OVR terakhir; shot kartu.</item>
+    /// <item>21–30 dtk: reaksi Coach + hasil draft + logo tim, avatar bereaksi lalu keluar (Selebrasi singgah
+    /// di samping Draft Board); avatar berikutnya boleh masuk saat ia keluar.</item>
     /// </list>
+    /// Angka detik di atas dari timeline bootstrap (config server), diskalakan bila durasi giliran diubah.
     /// </summary>
     public sealed class TurnPresenter : MonoBehaviour, ITurnPresenter
     {
@@ -24,22 +24,17 @@ namespace CoachXuphir
         public CameraDirector director;
         public HudView hud;
         public CoachVoice voice;
-        public Sfx sfx;
-        public ImageCache images;
+        public SfxPlayer sfx;
+        public AvatarPortraitRenderer portraits;
         public CardViewBase[] cards = new CardViewBase[2];
-        public Func<PlayerAvatarViewBase> avatarFactory;
+        public PlayerStage stage;
         public Func<BootstrapData> data;
-        public int maxStanding = 3;
 
-        private readonly Dictionary<int, AvatarController> seated = new Dictionary<int, AvatarController>();
-        private readonly List<AvatarController> standing = new List<AvatarController>();
         private readonly List<Coroutine> routines = new List<Coroutine>();
         private TurnStartMsg turn;
         private CardRevealMsg revealed;
-        private bool introStarted;
         private bool resultRunning;
-        private float doorCloseAt;
-        private Transform lookFollow;
+        private bool followFirst;
 
         public bool IsBusy
         {
@@ -55,11 +50,10 @@ namespace CoachXuphir
             }
         }
 
-        public int Standing => standing.Count;
         /// <summary>Jumlah reaksi hasil kartu yang dimainkan Coach (untuk test dan overlay debug).</summary>
         public int ReactionCount { get; private set; }
         public string LastReactionTier { get; private set; }
-        public int Seated => seated.Count;
+        public int Seated => stage != null ? stage.SeatedCount : 0;
 
         private BootstrapData Data => data?.Invoke() ?? BootstrapData.Defaults();
 
@@ -70,55 +64,45 @@ namespace CoachXuphir
             StopRoutines();
             turn = msg;
             revealed = null;
-            introStarted = false;
             resultRunning = false;
-            seated.Clear();
             hud.HideBanner();
             coach.Play(CoachGesture.Idle);
             coach.Lean(0);
             coach.ResetExpression();
 
+            if (portraits != null) portraits.BeginTurn();
             var enter = (float)tl.EnterLength;
-            UseDoor(enter * 0.85f);
-            sfx.Play(SfxKind.Door, 0.7f);
+            stage.BeginTurn(msg.Players, enter * 0.8f, $"giliran {msg.TurnId} ");
 
             var split = msg.Players.Count > 1;
             director.cardSpan = split ? 1.25f : 0.62f;
             foreach (var p in msg.Players)
             {
                 var slot = Mathf.Clamp(p.Slot, 0, 1);
-                var avatar = SpawnAvatar(p);
-                seated[slot] = avatar;
-                var delay = slot * 0.4f;
-                routines.Add(StartCoroutine(EnterRoutine(avatar, slot, delay, enter * 0.8f - delay)));
-
                 var card = cards[slot];
                 if (card == null) continue;
                 var anchor = split ? room.cardSplitAnchors[slot] : room.cardAnchor;
                 card.transform.SetPositionAndRotation(anchor.position, anchor.rotation);
                 card.transform.localScale = Vector3.one * (split ? 0.82f : 1f);
-                card.Prepare(p, Data, images);
+                card.Prepare(p, Data);
             }
             if (!split && cards[1] != null) cards[1].Hide(0);
 
-            var first = seated.TryGetValue(0, out var a0) ? a0.transform : null;
-            // Coach menoleh ke pintu dan mengikuti avatar yang berjalan masuk.
-            lookFollow = first;
-            if (first == null && room.insidePoint != null) coach.LookAt(room.insidePoint.position + Vector3.up * 1.2f);
-            director.Cut(Shot.Door, 0.4f, first);
+            // Coach menoleh ke pintu lalu mengikuti avatar yang berjalan masuk (avatar keluar dari pool sesaat lagi).
+            followFirst = true;
+            if (room.insidePoint != null) coach.LookAt(room.insidePoint.position + Vector3.up * 1.2f);
+            director.Cut(Shot.Door, 0.4f, stage.Follow(0));
             routines.Add(StartCoroutine(After(enter * 0.62f, () => director.Cut(Shot.Wide, 1.0f))));
         }
 
         public void Intro(TurnStartMsg msg, TurnTimeline tl)
         {
-            introStarted = true;
             director.Cut(Shot.Coach, 0.8f);
-            lookFollow = null;
+            followFirst = false;
             coach.LookAt(null);
             coach.Play(CoachGesture.Talk);
             coach.ResetExpression();
-            foreach (var a in seated.Values)
-                if (a.View.Current == AvatarGesture.Sit) a.View.Play(AvatarGesture.Nervous);
+            stage.Nervous();
 
             var d = Data;
             for (var i = 0; i < msg.Players.Count; i++)
@@ -154,15 +138,26 @@ namespace CoachXuphir
             foreach (var c in msg.Cards)
             {
                 var card = cards[Mathf.Clamp(c.Slot, 0, 1)];
-                if (card != null) card.BeginReveal(c, d, length, sfx);
+                if (card != null)
+                {
+                    AssignAvatar(card, Mathf.Clamp(c.Slot, 0, 1), c.UserId, c.Role);
+                    // Kartu tunggal bergeser ke samping di 4,6 dtk timeline reveal (Double Scout tetap berdampingan).
+                    card.sideTarget = split ? null : room.cardResultAnchor;
+                    card.BeginReveal(c, d, length, sfx);
+                }
                 if (best == null || Palette.TierRank(c.Tier) > Palette.TierRank(best.Tier)) best = c;
-                var avatar = seated.TryGetValue(c.Slot, out var a) ? a : null;
-                if (avatar != null) avatar.Tier = c.Tier;
+                stage.SetTier(Mathf.Clamp(c.Slot, 0, 1), c.Tier);
             }
             if (best == null) return;
 
+            // Kamera mundur ke wide saat kartu ke samping (waktu dari timeline kartu yang sama dengan animasi + SFX).
+            var lead = cards[Mathf.Clamp(best.Slot, 0, 1)];
+            var tl0 = lead != null ? lead.Timeline : null;
+            if (!split && tl0 != null && !tl0.DarkSystem && lead.sideTarget != null)
+                routines.Add(StartCoroutine(After(tl0.ToSide, () => director.Cut(Shot.Wide, 0.9f))));
+
             // Coach condong ke depan menatap kartu, lalu bereaksi sekilas saat OVR muncul.
-            lookFollow = null;
+            followFirst = false;
             coach.Lean(1);
             var cardPos = split ? room.cardAnchor.position : cards[0] != null ? cards[0].transform.position : room.cardAnchor.position;
             coach.LookAt(cardPos);
@@ -197,16 +192,10 @@ namespace CoachXuphir
             StopRoutines();
             resultRunning = false;
             foreach (var c in cards) if (c != null) c.Hide(0.45f);
-            foreach (var kv in seated)
-            {
-                var a = kv.Value;
-                if (a == null) continue;
-                if (Palette.TierRank(a.Tier) >= Palette.TierRank("pro")) StandByBoard(a);
-                else Leave(a, 3.2f);
-            }
-            seated.Clear();
+            // Yang belum keluar (hasil terpotong) keluar sesuai reaksinya.
+            stage.ExitAll(null);
             turn = null;
-            lookFollow = null;
+            followFirst = false;
             coach.LookAt(null);
             coach.Lean(0);
             coach.Play(CoachGesture.Idle);
@@ -218,28 +207,21 @@ namespace CoachXuphir
             resultRunning = false;
             voice.CancelTurn(turnId);
             foreach (var c in cards) if (c != null) c.Hide(0.25f);
-            foreach (var a in seated.Values)
-            {
-                if (a == null) continue;
-                a.View.Play(AvatarGesture.Sad);
-                Leave(a, 3f);
-            }
-            seated.Clear();
+            stage.ExitAll(PlayerExit.Lesu);
             turn = null;
             hud.HideBubble();
             hud.ShowBanner("Giliran dilewati", "", Palette.TextDim, 2f);
             director.Cut(Shot.Wide, 0.8f);
-            lookFollow = null;
+            followFirst = false;
             coach.LookAt(null);
             coach.Lean(0);
             coach.Play(CoachGesture.ShakeHead);
         }
 
-        /// <summary>Musim Baru / sesi berakhir: kosongkan pemain yang berdiri di Draft Board.</summary>
+        /// <summary>Musim Baru / sesi berakhir: avatar yang masih di ruangan keluar.</summary>
         public void ClearStanding()
         {
-            foreach (var a in standing.ToArray()) if (a != null) Leave(a, 3.5f);
-            standing.Clear();
+            if (turn == null) stage.ExitAll(null);
         }
 
         // ------------------------------------------------------------------------------------------
@@ -291,7 +273,12 @@ namespace CoachXuphir
             {
                 var slot = Mathf.Clamp(r.Slot, 0, 1);
                 var card = cards[slot];
-                if (card != null) card.ApplyResult(r, d, sfx);
+                if (card != null)
+                {
+                    // Pool baru mendapat avatar setelah reveal (antrian penuh): potret ikut avatar yang benar-benar masuk.
+                    AssignAvatar(card, slot, turn?.Players.Find(x => x.Slot == r.Slot)?.UserId, null);
+                    card.ApplyResult(r, d, sfx);
+                }
                 if (r.Contenders.Count > 1)
                 {
                     room.draftBoard.Contest(r.Contenders, outro * 0.35f);
@@ -302,17 +289,12 @@ namespace CoachXuphir
                 {
                     room.draftBoard.Flash(r.Team);
                 }
-                if (seated.TryGetValue(slot, out var avatar) && avatar != null)
-                {
-                    var rank = Palette.TierRank(TierOf(slot));
-                    avatar.View.Play(rank >= Palette.TierRank("rising") ? AvatarGesture.Celebrate
-                        : rank <= Palette.TierRank("rookie") ? AvatarGesture.Sad
-                        : AvatarGesture.Idle);
-                }
+                // Reaksi avatar (PlayerReactions), lalu keluar di tengah fase hasil.
+                stage.React(slot, TierOf(slot), outro);
             }
 
-            // Kartu tunggal bergeser ke samping supaya Coach dan Draft Board terlihat.
-            if (!split && cards[0] != null && room.cardResultAnchor != null)
+            // Kartu tunggal bergeser ke samping supaya Coach dan Draft Board terlihat (bila belum di timeline reveal).
+            if (!split && cards[0] != null && room.cardResultAnchor != null && !cards[0].MovedToSide && !(cards[0] is PlayerCardView pc && pc.Shattered))
             {
                 var t = cards[0].transform;
                 var fromPos = t.position;
@@ -338,79 +320,31 @@ namespace CoachXuphir
             resultRunning = false;
         }
 
-        private AvatarController SpawnAvatar(TurnPlayer p)
-        {
-            var view = avatarFactory();
-            var d = Data;
-            view.transform.SetParent(transform, false);
-            view.SetJersey(Palette.Role(p.Role));
-            var tag = Nametag.Create(view.NametagAnchor, p.Name, d.RoleLabel(p.Role), Palette.Role(p.Role), p.AvatarUrl, images);
-            var avatar = AvatarController.Create(view, tag, p.UserId);
-            var inside = room.insidePoint.position;
-            var outside = room.outsidePoint.position;
-            avatar.Teleport(outside, Quaternion.LookRotation(new Vector3(inside.x - outside.x, 0, inside.z - outside.z)));
-            view.Play(AvatarGesture.Idle);
-            return avatar;
-        }
-
-        private IEnumerator EnterRoutine(AvatarController avatar, int slot, float delay, float duration)
-        {
-            if (delay > 0) yield return Tween.Wait(delay);
-            if (avatar == null) yield break;
-            var done = false;
-            avatar.WalkPath(room.EnterPath(slot), Mathf.Max(1f, duration), room.SeatFacing(slot), () => done = true);
-            while (!done && avatar != null) yield return null;
-            if (avatar != null) avatar.View.Play(introStarted ? AvatarGesture.Nervous : AvatarGesture.Sit);
-        }
-
-        private void StandByBoard(AvatarController a)
-        {
-            if (standing.Count >= maxStanding && room.standSpots.Length > 0)
-            {
-                var oldest = standing[0];
-                standing.RemoveAt(0);
-                if (oldest != null) Leave(oldest, 3.5f);
-            }
-            var used = new HashSet<Transform>();
-            foreach (var s in standing) if (s != null && SpotOf(s) != null) used.Add(SpotOf(s));
-            Transform spot = null;
-            foreach (var s in room.standSpots)
-                if (s != null && !used.Contains(s)) { spot = s; break; }
-            if (spot == null)
-            {
-                Leave(a, 3.2f);
-                return;
-            }
-            standing.Add(a);
-            spots[a] = spot;
-            a.View.Play(AvatarGesture.Celebrate);
-            var path = new List<Vector3> { room.Approach(0), spot.position };
-            a.WalkPath(path, 2.6f, spot.rotation, () => a.View.Play(AvatarGesture.Idle));
-        }
-
-        private readonly Dictionary<AvatarController, Transform> spots = new Dictionary<AvatarController, Transform>();
-
-        private Transform SpotOf(AvatarController a) => spots.TryGetValue(a, out var s) ? s : null;
-
-        private void Leave(AvatarController a, float seconds)
-        {
-            if (a == null || a.Leaving) return;
-            spots.Remove(a);
-            standing.Remove(a);
-            UseDoor(seconds + 0.3f);
-            a.Leave(room.ExitPath(a.transform.position), seconds);
-        }
-
-        private void UseDoor(float seconds)
-        {
-            room.SetDoor(true);
-            doorCloseAt = Mathf.Max(doorCloseAt, Time.time + seconds);
-        }
-
         private void Update()
         {
-            if (room != null && room.DoorOpen && Time.time > doorCloseAt) room.SetDoor(false);
-            if (lookFollow != null) coach.LookAt(lookFollow.position + Vector3.up * 1.2f);
+            if (!followFirst || stage == null) return;
+            var first = stage.Follow(0);
+            if (first == null) return;
+            coach.LookAt(first.position + Vector3.up * 1.2f);
+            director.FollowDoorTarget(first);
+        }
+
+        /// <summary>
+        /// Potret kartu memakai avatar yang SAMA dengan yang dipakai pool di ruangan (id + ekspresi saat ini); bila
+        /// avatar belum masuk, pilihan AvatarSelector untuk penonton ini.
+        /// </summary>
+        private void AssignAvatar(CardViewBase card, int slot, string userId, string role)
+        {
+            var a = stage != null ? stage.Avatar(slot) : null;
+            if (a != null)
+            {
+                var expr = a.View is BlockyPlayerView b && b.face != null ? b.face.Shown : PlayerExpression.Normal;
+                card.SetAvatar(a.View.AvatarId, expr);
+                portraits?.Remember(userId, a.View.AvatarId);
+                return;
+            }
+            if (card.AvatarId != null || portraits == null || role == null) return;
+            card.SetAvatar(portraits.AvatarFor(userId, role));
         }
 
         private string TierOf(int slot)

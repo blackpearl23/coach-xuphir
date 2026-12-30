@@ -1,0 +1,38 @@
+Konteks: proyek Coach Xuphir (docs/PRD.md). Model ruangan asli sudah ada di
+unity/Assets/Environment/scout_room.glb (baca unity/Assets/Environment/BACA-DULU.txt).
+Tunjukkan rencana singkat sebelum mulai.
+
+1. Ganti ruangan placeholder (kotak sederhana) dengan scout_room.glb. Skala sudah sama dengan
+   Coach dan pemain (1 voxel = 5 cm). Pastikan tekstur Filter Mode = Point dan material URP.
+2. Posisi:
+   - Coach duduk di Marker_CoachSeat (hadap kamera).
+   - Pemain duduk di Marker_PlayerSeat.
+   - Jalur pemain: Marker_DoorOutside -> Marker_DoorInside -> Marker_WalkMid ->
+     Marker_PlayerSeatApproach -> duduk. Keluar lewat jalur yang sama terbalik.
+   - Setelah selebrasi, pemain berjalan ke Marker_DraftBoardStand.
+   - Kartu reveal muncul di Marker_CardReveal. Double Scout: pemain kedua di Marker_DoubleScoutSeat2.
+3. Pintu: animasikan Door/DoorLeaf (rotasi Y lokal 0 -> 80 derajat) saat pemain datang dan
+   pergi, lalu tutup lagi. Lampu lorong (Light_Hallway) sedikit lebih terang saat pintu terbuka.
+4. Kamera: buat 5 Cinemachine Virtual Camera dari pasangan Camera_<Nama>_Pos / _Target
+   (Wide, Door, Coach, Card, Wall). Ganti timeline giliran 20 detik supaya memakai shot ini:
+   Door saat pemain masuk, Coach saat komentar, Card saat reveal, Wide saat draft,
+   Wall saat kartu Legend masuk Wall of Legend. Wide = shot utama saat idle.
+5. Cahaya: Point Light hangat di Light_Desk, Spot Light di tiap WallOfLegend/Spotlight_0N
+   mengarah ke bingkai, ambient gelap kebiruan. Strip neon pakai emission + Bloom ringan di
+   URP Volume. Jaga 60 fps di RTX 5070 sambil streaming.
+6. Draft Board: plakat Plaque_01..09. Buat mapping tim -> plakat di teams.json. Saat tim
+   mendraft pemain, Bulb plakat itu berkedip dan plakat menyala 2 detik.
+   Sediakan LogoAnchor untuk logo tim nanti.
+7. Wall of Legend: Frame_01..12 > Picture. Saat kartu Legend baru, isi frame kosong berikutnya
+   dengan render kartu/avatar pemain itu (RenderTexture -> Texture2D, simpan ke disk supaya
+   tetap ada setelah restart). Kosongkan contoh foto di Frame_01 dan Frame_08 saat start.
+8. Event:
+   - Coach Ngamuk: aktifkan EventProps/Siren_CoachNgamuk (berkedip), emission Neon jadi merah.
+   - Happy Hour: aktifkan EventProps/DiscoBall_HappyHour (berputar), emission Neon jadi emas,
+     partikel confetti.
+   - Kembalikan semua ke normal saat event selesai. Siren dan DiscoBall nonaktif saat start.
+9. Uji: tombol di CoachTest.unity untuk tiap shot kamera, buka/tutup pintu, tiap event, dan
+   "isi Wall of Legend". Jalankan sim 10 menit: tidak ada error, pemain tidak menembus meja,
+   kursi, atau dinding, dan pintu selalu tertutup lagi setelah pemain lewat.
+
+Batasan: jangan ubah logika Game Server. Ringkas perubahan dan cara saya mengeceknya.

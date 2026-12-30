@@ -3,8 +3,9 @@
   <!-- Hanya cek kompilasi test Play mode (Assets/CoachXuphir/Tests/PlayMode). -->
   <PropertyGroup>
     <AssemblyName>CoachXuphir.Tests.PlayMode</AssemblyName>
-    <DefineConstants>$(UnityDefines);UNITY_INCLUDE_TESTS</DefineConstants>
+    <DefineConstants>$(UnityDefines);$(PackageDefines);UNITY_INCLUDE_TESTS</DefineConstants>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <UsePackageRefs>true</UsePackageRefs>
     <BaseIntermediateOutputPath>obj-playmode/</BaseIntermediateOutputPath>
   </PropertyGroup>
   <ItemGroup>

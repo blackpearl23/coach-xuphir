@@ -102,6 +102,12 @@
       "turnId": 9
     },
     {
+      "type": "audio.volume",
+      "voice": 1,
+      "sfx": 0.6,
+      "music": 1
+    },
+    {
       "type": "event.start",
       "name": "happyhour",
       "durationMs": 180000,

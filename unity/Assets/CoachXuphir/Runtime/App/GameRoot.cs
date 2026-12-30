@@ -25,6 +25,9 @@ namespace CoachXuphir
         public DisplayConnection Connection { get; private set; }
         public TurnSequencer Sequencer { get; private set; }
         public TurnPresenter Presenter { get; private set; }
+        /// <summary>Pool 10 avatar pemain (maks 2 aktif).</summary>
+        public PlayerAvatarPool Avatars { get; private set; }
+        public PlayerStage Stage { get; private set; }
         public HudView Hud { get; private set; }
 
         private BootstrapData data = BootstrapData.Defaults();
@@ -37,7 +40,10 @@ namespace CoachXuphir
         private CoachVoice voice;
         private AudioLibrary audioLibrary;
         private ImageCache images;
-        private Sfx sfx;
+        private AvatarPortraitRenderer portraits;
+        private SfxPlayer sfx;
+        private int lastEnergy;
+        private float lastEventStart = -99f;
         private GiftFx giftFx;
         private PrefabCatalog catalog;
         private bool sessionActive;
@@ -74,6 +80,7 @@ namespace CoachXuphir
             coach.transform.SetParent(room.coachSpot, false);
             coach.transform.localPosition = Vector3.zero;
             coach.transform.localRotation = Quaternion.identity;
+            if (room.coachSeatHeight > 0) coach.SetSeatHeight(room.coachSeatHeight);
 
             cam = Camera.main;
             if (cam == null)
@@ -105,18 +112,22 @@ namespace CoachXuphir
             lighting = gameObject.AddComponent<LightingRig>();
             lighting.key = key;
             lighting.cam = cam;
+            if (room.fx != null) lighting.UseRoom(room.fx);
+            RoomPostProcessing.Enable(cam, room);
 
             Hud = HudView.Create(transform);
             images = gameObject.AddComponent<ImageCache>();
             audioLibrary = gameObject.AddComponent<AudioLibrary>();
-            sfx = gameObject.AddComponent<Sfx>();
-            sfx.volume = Settings.sfxVolume;
+            // AudioMixer Master > Voice, SFX (−6 dB), Music; slider awal dari display.json, lalu dari Operator Panel.
+            AudioMix.SetVolumes(Settings.voiceVolume, Settings.sfxVolume, Settings.musicVolume);
+            sfx = gameObject.AddComponent<SfxPlayer>();
             giftFx = gameObject.AddComponent<GiftFx>();
             giftFx.cam = cam;
 
             var voiceGo = new GameObject("CoachVoice");
             voiceGo.transform.SetParent(coach.Head, false);
             var source = voiceGo.AddComponent<AudioSource>();
+            source.outputAudioMixerGroup = AudioMix.Group(AudioMix.VoiceGroup);
             source.playOnAwake = false;
             source.spatialBlend = 0; // 2D: loudness tetap (sudah dinormalisasi -16 LUFS).
             voiceGo.SetActive(false);
@@ -125,13 +136,17 @@ namespace CoachXuphir
             voice.coach = coach;
             voice.library = audioLibrary;
             voice.bootstrap = () => data;
-            voice.musicVolume = Settings.musicVolume;
+            // Ducking: sidechain Duck Volume di mixer; tanpa itu, CoachVoice/SfxPlayer men-duck dari kode.
+            var mixerDucks = AudioMix.Mixer != null && sfx.library != null && sfx.library.mixerDucks;
+            voice.duckDb = mixerDucks ? 0f : AudioMix.MusicDuckDb;
+            sfx.voiceActive = () => voice.source != null && voice.source.isPlaying;
             if (catalog != null && catalog.music != null)
             {
                 var music = gameObject.AddComponent<AudioSource>();
                 music.clip = catalog.music;
                 music.loop = true;
-                music.volume = Settings.musicVolume;
+                music.volume = voice.musicVolume;
+                music.outputAudioMixerGroup = AudioMix.Group(AudioMix.MusicGroup);
                 music.spatialBlend = 0;
                 music.Play();
                 voice.music = music;
@@ -153,11 +168,21 @@ namespace CoachXuphir
             Presenter.hud = Hud;
             Presenter.voice = voice;
             Presenter.sfx = sfx;
-            Presenter.images = images;
+            // Studio potret avatar (layer Portrait, tidak terlihat kamera utama) untuk kartu dan Wall of Legend.
+            portraits = AvatarPortraitRenderer.Create(transform, AvatarCatalog.Load());
+            portraits.Warmup();
+            cam.cullingMask &= ~AvatarPortraitRenderer.Mask;
+            Presenter.portraits = portraits;
             Presenter.data = () => data;
-            Presenter.avatarFactory = () => catalog != null && catalog.playerAvatar != null
-                ? Instantiate(catalog.playerAvatar)
-                : PlaceholderFactory.BuildAvatar();
+            // Semua avatar dibuat sekali di sini (nonaktif); giliran hanya mengambil dan mengembalikan.
+            var poolRoot = new GameObject("PlayerAvatars");
+            poolRoot.transform.SetParent(room.transform, false);
+            Avatars = poolRoot.AddComponent<PlayerAvatarPool>();
+            Avatars.Build(AvatarCatalog.Load(), catalog != null ? catalog.playerAvatar : null, () => data);
+            Stage = poolRoot.AddComponent<PlayerStage>();
+            Stage.room = room;
+            Stage.pool = Avatars;
+            Presenter.stage = Stage;
             for (var i = 0; i < 2; i++)
             {
                 CardViewBase card;
@@ -170,8 +195,12 @@ namespace CoachXuphir
                 {
                     card = CardView.Create(room.transform, "Card" + i);
                 }
+                card.portraits = portraits;
+                card.portraitSlot = i;
                 Presenter.cards[i] = card;
             }
+            if (catalog != null && catalog.card is PlayerCardView glbCard && room.wallOfLegend != null)
+                room.wallOfLegend.cardRenderer = LegendCardRenderer.Create(transform, glbCard, portraits);
             Sequencer = new TurnSequencer(Presenter, id => Connection.SendTurnDone(id));
         }
 
@@ -278,10 +307,16 @@ namespace CoachXuphir
                     Hud.SetTop3(lb);
                     break;
                 case LegendAddMsg la:
-                    room.wallOfLegend.Add(la.Legend, data, images, Sequencer.ActiveTurnId != null);
+                    room.wallOfLegend.Add(la.Legend, data, Sequencer.ActiveTurnId != null);
                     break;
                 case EnergyMsg en:
+                    // Server mengosongkan bar begitu penuh (event acak dimulai), jadi "penuh" terlihat sebagai turun ke 0.
+                    if (en.Percent == 0 && lastEnergy > 0 && (lastEnergy >= 80 || Time.time - lastEventStart < 1f)) sfx.Play(SfxId.EnergyFull);
+                    lastEnergy = en.Percent;
                     Hud.SetEnergy(en.Percent);
+                    break;
+                case AudioVolumeMsg av:
+                    AudioMix.SetVolumes(av.Voice, av.Sfx, av.Music);
                     break;
                 case EventStartMsg es:
                     OnEventStart(es, now);
@@ -293,7 +328,7 @@ namespace CoachXuphir
                     break;
                 case FxGiftMsg fx:
                     giftFx.Burst(fx.Size);
-                    sfx.Play(fx.Size == "big" ? SfxKind.GiftBig : fx.Size == "medium" ? SfxKind.GiftMedium : SfxKind.GiftSmall);
+                    sfx.Play(fx.Size == "big" ? SfxId.GiftBig : SfxId.GiftSmall, fx.Size == "medium" ? 1.2f : 1f);
                     Hud.ShowToast($"{Ui.Clip(fx.Name, 20)} kirim {fx.Coins} koin!", fx.Size == "big" ? 4f : 3f);
                     if (Sequencer.Phase == TurnPhase.None || Sequencer.Phase == TurnPhase.Entering) coach.Play(CoachGesture.Surprised);
                     break;
@@ -312,6 +347,7 @@ namespace CoachXuphir
 
         private void OnEventStart(EventStartMsg es, double now)
         {
+            lastEventStart = Time.time;
             if (es.Name == "musimbaru")
             {
                 // Musim Baru tanpa durasi: tanda sebentar, Top 3 direset lewat leaderboard.update.
@@ -393,8 +429,14 @@ namespace CoachXuphir
             sb.AppendLine($"turn.done {Sequencer.DoneSent}  (dipaksa deadline {Sequencer.ForcedDone})");
             sb.AppendLine($"Suara: antre {voice.Scheduler.QueueCount}  dibuang {voice.Scheduler.Dropped}");
             sb.AppendLine($"Audio {audioLibrary.Loaded}/{audioLibrary.Total}  gagal {audioLibrary.Failed}");
-            sb.AppendLine($"Avatar duduk {Presenter.Seated}  berdiri {Presenter.Standing}   Legend {room.wallOfLegend.Count}");
+            sb.AppendLine($"Avatar aktif {Avatars.ActiveCount}/{Avatars.maxActive} (maks {Avatars.MaxActiveSeen}, pool {Avatars.Capacity}" +
+                          $"{(Avatars.UsesCatalog ? "" : " placeholder")})  duduk {Presenter.Seated}  menunggu {Stage.Waiting}   Legend {room.wallOfLegend.Count}");
             sb.AppendLine($"Kamera {director.Current}   Mood {lighting.Current}");
+            if (portraits != null)
+                sb.AppendLine($"Potret avatar {portraits.LastMs:0.0} ms (maks {portraits.MaxMs:0.0})  giliran ini {portraits.TurnRenders}x (maks {portraits.MaxTurnRenders}x, per kartu maks {portraits.MaxCardRenders}x)  total {portraits.RenderCount}  RT {portraits.AllocatedTextures}");
+            if (sfx != null)
+                sb.AppendLine($"SFX aktif {sfx.Active}/{sfx.SourceCount} (maks {sfx.MaxActive})  diputar {sfx.PlayCount}  cooldown {sfx.SkippedCooldown}  dicuri {sfx.Stolen}  " +
+                              $"mixer {(AudioMix.Mixer != null ? "ya" : "tidak")}  vol V/S/M {AudioMix.Voice:0.00}/{AudioMix.Sfx:0.00}/{AudioMix.Music:0.00}");
             if (!string.IsNullOrEmpty(lastError)) sb.AppendLine("Error terakhir: " + lastError);
             sb.Append("F1: sembunyikan");
             return sb.ToString();

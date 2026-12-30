@@ -1,0 +1,37 @@
+10 AVATAR PEMAIN - COACH XUPHIR
+===============================
+
+Folder per pemain (jungle_a, jungle_b, roam_a, roam_b, gold_a, gold_b, exp_a, exp_b, mid_a, mid_b):
+- player_<nama>.glb          model siap Unity (444-756 segitiga, tinggi ±1,9 m, depan = +Z)
+- player_<nama>_atlas.png    tekstur warna + jersey depan/belakang + wajah normal
+- faces/face_*.png           4 ekspresi 20x20: normal, senang, kecewa, kaget
+- preview.png                render cek 3/4
+
+TULANG: sama persis dengan Coach Xuphir
+root > body > head, arm_upper_L > arm_lower_L, arm_upper_R > arm_lower_R ; root > leg_L, leg_R
+Jadi animasi procedural Coach (CoachAnimator) bisa dipakai ulang untuk pemain.
+
+MATERIAL
+- PlayerAtlas : badan, jersey, rambut, sepatu
+- PlayerFace  : wajah. Ganti ekspresi = ganti texture material ini ke faces/face_*.png
+
+IMPORT UNITY
+1. Package com.unity.cloud.gltfast (sudah ada kalau Coach sudah masuk).
+2. Taruh folder ini di unity/Assets/Characters/Players/
+3. Semua PNG: Filter Mode = Point, Compression = None, Mip Maps = off.
+
+PROMPT UNTUK CLAUDE CODE
+"Di unity/Assets/Characters/Players/ ada 10 avatar pemain (.glb) dengan tulang yang sama
+seperti Coach. Baca BACA-DULU.txt di folder itu. Ganti placeholder kapsul abu-abu avatar
+pemain dengan sistem PlayerAvatarPool:
+- Pilih avatar sesuai role penonton (jungle/roam/gold/exp/mid -> salah satu dari 2 varian,
+  dipilih deterministik dari hash userId supaya orang yang sama selalu dapat avatar sama).
+  Role acak (scout/all) memakai role hasil undian.
+- Pasang nametag (nama + foto profil) di atas kepala.
+- Buat PlayerAnimator.cs memakai tulang yang sama: jalan masuk dari pintu, duduk di kursi,
+  gugup menunggu (kaki goyang), selebrasi (Pro ke atas, ekspresi senang), lesu lalu jalan
+  keluar (Rookie/Dark System, ekspresi kecewa), kaget saat Legend.
+- PlayerFace: ganti texture material PlayerFace sesuai ekspresi.
+- Pakai pooling: maksimal 2 avatar aktif (yang masuk + yang keluar), jangan Instantiate
+  ulang tiap giliran.
+Tambahkan tombol di CoachTest.unity untuk memunculkan tiap avatar dan tiap animasi."

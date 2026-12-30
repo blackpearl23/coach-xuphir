@@ -48,6 +48,8 @@ chat(v('skipme'), 'gold');
 clock.advance(3_000);
 game.skip();
 clock.advance(1_000);
+// Operator menggeser slider volume SFX.
+game.updateSettings({ sfxVolume: 0.6 });
 // Bar energi penuh -> event acak; event manual; Double Scout (split).
 game.ingest({ kind: 'like', viewer: v('fans'), count: gc.config.energy.threshold });
 game.startEvent('double', 'operator');

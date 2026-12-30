@@ -3,8 +3,9 @@
   <!-- Hanya cek kompilasi test model (Assets/CoachXuphir/Tests/Model); test ini dijalankan di Unity Test Runner. -->
   <PropertyGroup>
     <AssemblyName>CoachXuphir.Tests.Model</AssemblyName>
-    <DefineConstants>$(UnityDefines);UNITY_EDITOR;UNITY_EDITOR_WIN;UNITY_INCLUDE_TESTS</DefineConstants>
+    <DefineConstants>$(UnityDefines);$(PackageDefines);UNITY_EDITOR;UNITY_EDITOR_WIN;UNITY_INCLUDE_TESTS</DefineConstants>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <UsePackageRefs>true</UsePackageRefs>
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="$(ProjectAssets)CoachXuphir\Tests\Model\**\*.cs" />

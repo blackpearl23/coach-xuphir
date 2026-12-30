@@ -12,6 +12,8 @@ namespace CoachXuphir.Core
         public string Rival;
         /// <summary>Path relatif ke folder aset server, atau null (placeholder).</summary>
         public string Logo;
+        /// <summary>Nomor plakat Draft Board di ruangan (1..9, field <c>plaque</c> di teams.json); 0 = otomatis.</summary>
+        public int Plaque;
     }
 
     public sealed class LabeledId
@@ -129,7 +131,7 @@ namespace CoachXuphir.Core
             {
                 var d = t.AsObj();
                 if (d == null) continue;
-                b.Teams.Add(new TeamInfo { Id = d.Str("id"), Name = d.Str("name", d.Str("id")), Color = d.Str("color", "#888888"), Rival = d.Str("rival"), Logo = d.Str("logo") });
+                b.Teams.Add(new TeamInfo { Id = d.Str("id"), Name = d.Str("name", d.Str("id")), Color = d.Str("color", "#888888"), Rival = d.Str("rival"), Logo = d.Str("logo"), Plaque = d.Int("plaque") });
             }
             foreach (var t in o.Arr("tiers"))
             {

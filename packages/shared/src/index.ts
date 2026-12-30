@@ -155,6 +155,8 @@ export type ServerToDisplay =
   | { type: 'event.end'; name: EventId; lineId: string | null }
   | { type: 'fx.gift'; name: string; coins: number; size: 'small' | 'medium' | 'big' }
   | { type: 'coach.say'; lineId: string; reason: 'idle' | 'gift' | 'limit' }
+  /** Volume grup mixer Unity (0..1) dari Operator Panel; juga dikirim saat display tersambung. */
+  | { type: 'audio.volume'; voice: number; sfx: number; music: number }
   | { type: 'session.start'; sessionId: string }
   | { type: 'session.end'; sessionId: string };
 
@@ -198,7 +200,15 @@ export interface OperatorSnapshot {
     errors: number;
     recent: LogItem[];
   };
-  config: { giftBoostEnabled: boolean; energyThreshold: number; turnDurationMs: number; allowSpicy: boolean };
+  config: {
+    giftBoostEnabled: boolean;
+    energyThreshold: number;
+    turnDurationMs: number;
+    allowSpicy: boolean;
+    voiceVolume: number;
+    sfxVolume: number;
+    musicVolume: number;
+  };
   sim: { stormRate: number; autoRate: number };
   legends: LegendEntry[];
   bans: string[];

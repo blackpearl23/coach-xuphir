@@ -3,7 +3,10 @@
     "rootNamespace": "CoachXuphir",
     "references": [
         "CoachXuphir.Core",
-        "UnityEngine.UI"
+        "UnityEngine.UI",
+        "Unity.Cinemachine",
+        "Unity.RenderPipelines.Core.Runtime",
+        "Unity.RenderPipelines.Universal.Runtime"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],
@@ -12,6 +15,12 @@
     "precompiledReferences": [],
     "autoReferenced": true,
     "defineConstraints": [],
-    "versionDefines": [],
+    "versionDefines": [
+        {
+            "name": "com.unity.cinemachine",
+            "expression": "3.0.0",
+            "define": "COACH_CINEMACHINE"
+        }
+    ],
     "noEngineReferences": false
 }

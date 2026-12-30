@@ -1,0 +1,27 @@
+KARTU PEMAIN COACH XUPHIR - player_card.glb
+===========================================
+
+ISI
+- player_card.glb      kartu 3D 2 sisi (6,4 MB). Satuan meter, depan kartu = +Z lokal.
+- textures/card_*.png  8 tekstur resolusi penuh, latar sudah transparan (cadangan / untuk UI 2D).
+- card_slots.json      posisi & ukuran semua slot per tier (meter lokal kartu + persen tekstur).
+- preview_kartu_terisi.png  contoh kartu terisi data dummy untuk cek posisi slot.
+
+STRUKTUR NODE
+PlayerCard
+ ├ Front_darksystem / Front_rookie / Front_prospect / Front_rising / Front_pro / Front_mpl / Front_legend
+ │    (aktifkan SATU sesuai tier; tiap Front punya anak Slot_*)
+ │    Slot_ovr, Slot_role, Slot_photo, Slot_portrait, Slot_name, Slot_tier, Slot_stamp,
+ │    Slot_stat1_label .. Slot_stat6_label, Slot_stat1_bar .. Slot_stat6_bar
+ ├ Back   (sisi "?" menghadap -Z)
+ └ Core   (inti tipis maroon, terlihat sebagai tepi kartu saat berputar)
+
+Urutan stat: stat1 MEK, stat2 MAK, stat3 ROT (kolom kiri); stat4 TFT, stat5 MEN, stat6 HPL (kolom kanan).
+Lebar jendela potret = 0,30 m di semua tier, jadi ukuran kartu konsisten saat ganti tier.
+
+PENTING
+- Bar stat di gambar sudah tergambar isi tetap (±3/5). Timpa seluruh area Slot_statN_bar dengan
+  latar bar gelap + bar dinamis sesuai nilai stat, plus angka di ujung kanan bar.
+- Material kartu: alpha BLEND (ada glow lembut di Pro, MPL, Legend). Di URP pakai shader
+  Unlit/Transparent atau Lit Transparent; render queue di atas objek ruangan.
+- Legend punya sinar emas & mahkota di luar bingkai: itu bagian dari tekstur, ikut berputar.

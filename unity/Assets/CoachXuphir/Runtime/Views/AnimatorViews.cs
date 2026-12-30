@@ -41,7 +41,7 @@ namespace CoachXuphir
     }
 
     /// <summary>
-    /// Avatar pemain dengan model 3D asli. Trigger Animator: Idle, Walk, Sit, Nervous, Celebrate, Sad.
+    /// Avatar pemain dengan model 3D asli. Trigger Animator: Idle, Walk, Sit, Nervous, Celebrate, Sad, Surprised.
     /// Float "Speed" untuk blend jalan. Jersey: warna material pada <see cref="jerseyRenderer"/>.
     /// </summary>
     [RequireComponent(typeof(Animator))]

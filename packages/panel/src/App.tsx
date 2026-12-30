@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import {
   EVENT_IDS,
   EVENT_LABELS,
@@ -505,7 +505,46 @@ function ConfigPanel({ snap, act }: { snap: OperatorSnapshot; act: Act }) {
         </label>
         <button>Simpan</button>
       </form>
+      <h3 className="sub">Volume audio (Unity)</h3>
+      <VolumeSlider label="Voice (suara Coach)" field="voiceVolume" value={c.voiceVolume} act={act} />
+      <VolumeSlider label="SFX" field="sfxVolume" value={c.sfxVolume} act={act} />
+      <VolumeSlider label="Music" field="musicVolume" value={c.musicVolume} act={act} />
+      <p className="muted small">Dikalikan dengan level dasar mixer (SFX −6 dB di bawah Voice). Tersimpan di database server.</p>
     </Panel>
+  );
+}
+
+function VolumeSlider({ label, field, value, act }: { label: string; field: 'voiceVolume' | 'sfxVolume' | 'musicVolume'; value: number; act: Act }) {
+  const [v, setV] = useState(Math.round(value * 100));
+  const timer = useRef<number | undefined>(undefined);
+  const dragging = useRef(false);
+  useEffect(() => {
+    if (!dragging.current) setV(Math.round(value * 100));
+  }, [value]);
+  const send = (n: number) => {
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => {
+      dragging.current = false;
+      void act('/api/config', { [field]: n / 100 });
+    }, 150);
+  };
+  return (
+    <label className="volume">
+      <span>{label}</span>
+      <input
+        type="range"
+        min={0}
+        max={100}
+        value={v}
+        onChange={(e) => {
+          const n = Number(e.target.value);
+          dragging.current = true;
+          setV(n);
+          send(n);
+        }}
+      />
+      <output>{v}%</output>
+    </label>
   );
 }
 

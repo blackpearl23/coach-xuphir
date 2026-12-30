@@ -99,7 +99,7 @@ export function createServer(game: Game, sim: Simulator, opts: ServerOptions): P
   route('GET', '/api/display/bootstrap', () => {
     const cfg = game.gc.config;
     return {
-      teams: game.gc.teams.map((t) => ({ id: t.id, name: t.name, color: t.color, rival: t.rival, logo: t.logo ?? null })),
+      teams: game.gc.teams.map((t) => ({ id: t.id, name: t.name, color: t.color, rival: t.rival, logo: t.logo ?? null, plaque: t.plaque ?? null })),
       tiers: cfg.card.tiers.map((t) => ({ id: t.id, label: t.label, ovrMin: t.ovrMin, ovrMax: t.ovrMax })),
       roles: ROLES.map((r) => ({ id: r, label: ROLE_LABELS[r] })),
       stats: STATS.map((s) => ({ id: s, label: STAT_LABELS[s] })),
