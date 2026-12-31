@@ -1,0 +1,23 @@
+PROP VT 5 - TOPI TOGA, MAP IJAZAH, AMPLOP (voxel, siap Unity)
+============================================================
+Skala sama dengan Coach & avatar pemain: 1 voxel = 5 cm, depan = +Z, kiri karakter = +X.
+Tekstur palet (Point filter), satu material per prop: TogaMat, IjazahMat, AmplopMat.
+
+1. topi_toga.glb  (144 segitiga)
+   - Origin = tengah bawah topi. Badan 11 x 10 voxel (pas di kepala 10 x 9), papan atas 16 x 16.
+   - Node "Tassel": rumbai, pivot di tepi papan -> bisa diayun (rotasi Z +-12 derajat).
+   - Pasang sebagai anak tulang "head" avatar, localPosition (0, 0.50, 0) m.
+     Kalau rambut avatar tembus, naikkan Y 0.01-0.03 atau sembunyikan mesh rambut bagian atas.
+
+2. map_ijazah.glb  (804 segitiga)
+   - Origin = tengah map tertutup. Ukuran 0,30 x 0,40 x 0,05 m.
+   - Node "CoverHinge": sampul depan, pivot di punggung map.
+     Tertutup = rotasi Y 0. Terbuka = rotasi Y -150 derajat (kertas ijazah terlihat).
+   - Pegang di tangan kanan: anak tulang "arm_lower_R", localPosition kira-kira (0, -0.25, 0.09) m.
+
+3. amplop.glb  (228 segitiga)
+   - Origin = tengah amplop. Ukuran 0,25 x 0,175 x 0,03 m, uang hijau nyembul di atas.
+   - Pegang di tangan kanan sama seperti ijazah.
+
+Nilai posisi di atas adalah titik awal; arah sumbu bisa bergeser setelah import glTFast,
+jadi cek di Scene view dan sesuaikan.

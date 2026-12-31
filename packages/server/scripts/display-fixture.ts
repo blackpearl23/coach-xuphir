@@ -66,6 +66,8 @@ for (let i = 0; i < 400 && !sent.some((m) => m.type === 'legend.add'); i++) {
 }
 // Antrean kosong -> idle filler.
 clock.advance(60_000);
+// Operator menekan "Reload kalimat" (lines.update), lalu Akhiri sesi (coach.say season).
+game.reloadLines();
 game.endSession();
 
 const byType = new Map<string, ServerToDisplay>();
@@ -78,7 +80,7 @@ const legendTurn = (() => {
   const result = reveal && sent.find((m) => m.type === 'turn.result' && m.turnId === (reveal as { turnId: number }).turnId);
   return [reveal, result, legend].filter(Boolean);
 })();
-const coachReasons = ['idle', 'gift', 'limit'].map((r) => sent.find((m) => m.type === 'coach.say' && m.reason === r)).filter(Boolean);
+const coachReasons = ['idle', 'gift', 'limit', 'season'].map((r) => sent.find((m) => m.type === 'coach.say' && m.reason === r)).filter(Boolean);
 
 // Varian penting selain contoh pertama: antrean/Top 3 yang terisi, semua event (termasuk Musim Baru).
 const variants = [
@@ -86,6 +88,10 @@ const variants = [
   sent.find((m) => m.type === 'leaderboard.update' && m.top3.length > 0),
   ...sent.filter((m) => m.type === 'event.start' || m.type === 'event.end'),
 ].filter(Boolean);
+
+// lines.update membawa semua kalimat; tiga contoh cukup untuk test parser.
+const linesUpdate = byType.get('lines.update');
+if (linesUpdate?.type === 'lines.update') byType.set('lines.update', { ...linesUpdate, lines: linesUpdate.lines.slice(0, 3) });
 
 const out = {
   generatedBy: 'packages/server/scripts/display-fixture.ts',

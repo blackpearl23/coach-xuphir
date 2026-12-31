@@ -10,6 +10,7 @@
     "test:watch": "vitest",
     "typecheck": "tsc -p tsconfig.json",
     "sim:1h": "tsx scripts/sim-1h.ts",
+    "check:lines": "tsx scripts/check-lines.ts",
     "fixture:display": "tsx scripts/display-fixture.ts"
   },
   "dependencies": {

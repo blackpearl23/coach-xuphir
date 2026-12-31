@@ -22,6 +22,8 @@ import type { GameConfig } from './config/schema.js';
 import { CardGenerator, type Card } from './card/generator.js';
 import { Drafter, type DraftResult } from './draft/draft.js';
 import { KeywordParser } from './keywords/parser.js';
+import { CATEGORY } from './dialog/categories.js';
+import { loadLines } from './config/loader.js';
 import { ScoutQueue, type QueueEntry } from './queue/queue.js';
 import { LineSelector } from './dialog/lineSelector.js';
 import { Moderation } from './moderation/moderation.js';
@@ -40,6 +42,8 @@ export interface RuntimeSettings {
   voiceVolume: number;
   sfxVolume: number;
   musicVolume: number;
+  /** Saklar darurat alias tim di parser komentar. */
+  aliasesEnabled: boolean;
 }
 
 const AUDIO_KEYS = ['voiceVolume', 'sfxVolume', 'musicVolume'] as const;
@@ -147,16 +151,17 @@ export class Game extends EventEmitter {
     const cfg = this.gc.config;
     this.cards = new CardGenerator(cfg);
     this.drafter = new Drafter(cfg, this.gc.teams);
-    this.parser = new KeywordParser(this.gc.keywords, this.gc.teams);
+    this.parser = new KeywordParser(this.gc.keywords, this.gc.teams, cfg.aliases.enabled);
     this.queue = new ScoutQueue(cfg.queue.p0ExpiryMs);
     this.moderation = new Moderation(this.store, this.gc.badwords, cfg.moderation.maskChar);
-    this.selector = new LineSelector(this.gc.lines, rngFrom(`${this.seed}:lines`));
+    this.selector = new LineSelector(this.gc.lines, rngFrom(`${this.seed}:lines`), { orangDalamOnly: cfg.dialog.orangDalamOnly });
     this.settings = {
       giftBoostEnabled: cfg.gift.giftBoostEnabled,
       energyThreshold: cfg.energy.threshold,
       turnDurationMs: cfg.turn.durationMs,
       allowSpicy: cfg.dialog.allowSpicy,
       ...cfg.audio,
+      aliasesEnabled: cfg.aliases.enabled,
     };
     const saved = this.store.getSetting<Partial<Record<(typeof AUDIO_KEYS)[number], number>>>('audio');
     for (const k of AUDIO_KEYS) {
@@ -294,6 +299,9 @@ export class Game extends EventEmitter {
     this.clock.clearTimeout(this.idleTimer);
     this.idleTimer = null;
     this.queue.clear();
+    // Penutup musim/sesi: Coach pamit (event.musimbaru.end), lalu sesi ditutup.
+    const farewell = this.lineId([CATEGORY.seasonEnd]);
+    if (farewell) this.display({ type: 'coach.say', lineId: farewell, reason: 'season' });
     this.note('session', 'Sesi diakhiri', { id: s.id, ...s.totals });
     this.store.updateSession(s.id, s.totals, this.now());
     this.store.flush();
@@ -336,7 +344,7 @@ export class Game extends EventEmitter {
         this.chatTimes.push(now);
         const parsed = this.parser.parse(ev.text ?? '');
         this.store.log(s.id, now, 'chat', { userId: v.userId, uniqueId: v.uniqueId, text: ev.text, parsed });
-        if (parsed.role) this.request(v, parsed.role, parsed.team);
+        if (parsed.role) this.request(v, parsed.role, parsed.team, 0, 0, parsed.alias);
         break;
       }
       case 'gift': {
@@ -350,7 +358,7 @@ export class Game extends EventEmitter {
         this.note('gift', `${name} gift ${coins} koin`, { userId: v.userId, coins, giftName: ev.giftName });
         this.display({ type: 'fx.gift', name, coins, size: this.fxSize(coins) });
         if (now - this.lastThanks >= this.gc.config.gift.thanksMinIntervalMs) {
-          const id = this.lineId([lane === 2 ? 'gift.big' : 'gift.small']);
+          const id = this.lineId([lane === 2 ? CATEGORY.giftBig : CATEGORY.giftSmall]);
           if (id) {
             this.lastThanks = now;
             this.display({ type: 'coach.say', lineId: id, reason: 'gift' });
@@ -383,7 +391,7 @@ export class Game extends EventEmitter {
   }
 
   /** Permintaan scout dari komentar atau gift. */
-  private request(v: Viewer, role: RequestedRole, team: string | null, lane: QueueLane = 0, giftCoins = 0): void {
+  private request(v: Viewer, role: RequestedRole, team: string | null, lane: QueueLane = 0, giftCoins = 0, teamAlias?: string): void {
     const s = this.session!;
     // Satu entri per penonton; komentar berikutnya diabaikan sampai gilirannya selesai.
     if (this.queue.has(v.userId) || this.inCurrentTurn(v.userId)) return;
@@ -394,12 +402,16 @@ export class Game extends EventEmitter {
     }
     if (role !== 'scout' && vs.used.has(role)) return; // role ini sudah dipakai di sesi ini
     const name = this.moderation.cleanName(v.nickname || v.uniqueId);
-    const entry = this.queue.add({ viewer: v, name, role, team, lane, enqueuedAt: this.now(), giftCoins });
+    const entry = this.queue.add({ viewer: v, name, role, team, lane, enqueuedAt: this.now(), giftCoins, ...(teamAlias ? { teamAlias } : {}) });
     if (!entry) return;
-    this.note('queue', `${name} masuk antrian (${role}${team ? ' ' + team : ''}, P${lane})`, {
+    // Log operator: keyword yang terbaca, mis. "BTR -> BEGITRON" (alias tidak pernah dikirim ke Unity).
+    const teamName = team ? (this.gc.teams.find((t) => t.id === team)?.name ?? team) : '';
+    const teamText = team ? ' ' + (teamAlias ? `${teamAlias.toUpperCase()} -> ${teamName}` : teamName) : '';
+    this.note('queue', `${name} masuk antrian (${role}${teamText}, P${lane})`, {
       userId: v.userId,
       role,
       team,
+      ...(teamAlias ? { teamAlias } : {}),
       lane,
       sessionId: s.id,
     });
@@ -414,7 +426,7 @@ export class Game extends EventEmitter {
     if (now - vs.lastLimitTaunt < d.limitTauntPerUserMs) return;
     vs.lastLimitTaunt = now;
     if (this.session!.rng() >= d.limitTauntChance) return;
-    const id = this.lineId(['limit']);
+    const id = this.lineId([CATEGORY.limit]);
     if (id) this.display({ type: 'coach.say', lineId: id, reason: 'limit' });
     this.note('limit', `${v.nickname || v.uniqueId} sudah 5 role`, { userId: v.userId });
   }
@@ -453,7 +465,7 @@ export class Game extends EventEmitter {
       this.idleTimer = null;
       if (!this.session || this.current) return;
       if (this.queue.length === 0) {
-        const id = this.lineId(['idle']);
+        const id = this.lineId([CATEGORY.idle]);
         if (id) this.display({ type: 'coach.say', lineId: id, reason: 'idle' });
         this.scheduleIdle();
       } else this.kick();
@@ -495,11 +507,11 @@ export class Game extends EventEmitter {
       });
 
       let statLine: string | null = null;
-      if (card.signature.value >= cfg.card.highStatLine) statLine = this.lineId([`stat.high.${card.signature.stat}`]);
+      if (card.signature.value >= cfg.card.highStatLine) statLine = this.lineId([CATEGORY.statHigh(card.signature.stat)]);
       else {
         let low: (typeof STATS)[number] = STATS[0];
         for (const k of STATS) if (card.stats[k] < card.stats[low]) low = k;
-        if (card.stats[low] <= cfg.card.lowStatLine) statLine = this.lineId([`stat.low.${low}`]);
+        if (card.stats[low] <= cfg.card.lowStatLine) statLine = this.lineId([CATEGORY.statLow(low)]);
       }
 
       const player: TurnPlayer = {
@@ -510,7 +522,7 @@ export class Game extends EventEmitter {
         role,
         requestedRole: entry.role,
         lane: entry.lane,
-        introLineId: this.lineId(entry.role === 'scout' ? ['intro.scout', `intro.${role}`] : [`intro.${role}`]),
+        introLineId: this.lineId(entry.role === 'scout' ? [CATEGORY.introScout, CATEGORY.intro(role)] : [CATEGORY.intro(role)]),
       };
       const cardData: CardData = {
         slot,
@@ -534,10 +546,10 @@ export class Game extends EventEmitter {
         text: draft.text,
         targetTeam: draft.targetTeam,
         targetRejected: draft.targetRejected,
-        reactLineId: this.lineId([`react.${card.tier}`]),
-        teamLineId: draft.team ? this.lineId([`team.${draft.team}`]) : null,
-        rejectLineId: draft.targetRejected && draft.targetTeam ? this.lineId([`team.${draft.targetTeam}.reject`]) : null,
-        rivalLineId: draft.rivalClash ? this.lineId(['rival']) : null,
+        reactLineId: this.lineId([CATEGORY.react(card.tier)]),
+        teamLineId: draft.team ? this.lineId([CATEGORY.team(draft.team)]) : null,
+        rejectLineId: draft.targetRejected && draft.targetTeam ? this.lineId([CATEGORY.teamReject(draft.targetTeam)]) : null,
+        rivalLineId: draft.rivalClash ? this.lineId([CATEGORY.rival]) : null,
       };
       slots.push({ entry, player, card, cardData, draft, result });
     });
@@ -756,9 +768,46 @@ export class Game extends EventEmitter {
     this.changed();
   }
 
+  /**
+   * Tombol "Reload kalimat": baca ulang lines.json dan cek audio tanpa restart dan tanpa memutus sesi.
+   * File yang bukan JSON ditolak (kalimat lama tetap dipakai); entri rusak dibuang dan dilaporkan.
+   * Unity menerima tabel kalimat baru lewat `lines.update`.
+   */
+  reloadLines(): { lines: number; warnings: string[]; added: number; removed: number } {
+    const res = loadLines(this.gc.configDir, this.gc.config, this.gc.teams.map((t) => t.id), this.gc.audioChecked);
+    if (!res.lines.length) {
+      throw new Error(`lines.json tidak berisi kalimat valid (${res.check.invalid.slice(0, 3).join('; ') || 'kosong'}), kalimat lama tetap dipakai`);
+    }
+    const before = new Set(this.gc.lines.map((l) => l.id));
+    const after = new Set(res.lines.map((l) => l.id));
+    const added = [...after].filter((id) => !before.has(id)).length;
+    const removed = [...before].filter((id) => !after.has(id)).length;
+    this.gc.lines = res.lines;
+    this.gc.warnings = res.warnings;
+    this.selector.setLines(res.lines);
+    this.display({ type: 'lines.update', lines: this.displayLines() });
+    this.note('operator', `Kalimat dimuat ulang: ${res.lines.length} kalimat (+${added}/-${removed}), ${res.warnings.length} peringatan`, {
+      lines: res.lines.length,
+      added,
+      removed,
+      warnings: res.warnings,
+    });
+    this.changed();
+    return { lines: res.lines.length, warnings: res.warnings, added, removed };
+  }
+
+  /** Tabel kalimat untuk Unity (bootstrap dan `lines.update`). */
+  displayLines(): { id: string; category: string; text: string; audio: string }[] {
+    return this.gc.lines.map((l) => ({ id: l.id, category: l.category, text: l.text, audio: l.audio }));
+  }
+
   updateSettings(p: Partial<RuntimeSettings>): RuntimeSettings {
     if (p.giftBoostEnabled !== undefined) this.settings.giftBoostEnabled = !!p.giftBoostEnabled;
     if (p.allowSpicy !== undefined) this.settings.allowSpicy = !!p.allowSpicy;
+    if (p.aliasesEnabled !== undefined) {
+      this.settings.aliasesEnabled = !!p.aliasesEnabled;
+      this.parser.aliasesEnabled = this.settings.aliasesEnabled;
+    }
     if (p.energyThreshold !== undefined) {
       const n = Math.floor(Number(p.energyThreshold));
       if (!(n > 0)) throw new Error('energyThreshold harus > 0');
@@ -803,7 +852,7 @@ export class Game extends EventEmitter {
 
   startEvent(name: EventId, source: 'energy' | 'operator' = 'operator'): void {
     if (!this.session) throw new Error('Tidak ada sesi berjalan');
-    const lineId = this.lineId([`event.${name}.start`]);
+    const lineId = this.lineId([CATEGORY.eventStart(name)]);
     if (name === 'musimbaru') {
       this.session.top3 = [];
       this.display({ type: 'event.start', name, durationMs: null, lineId });
@@ -828,7 +877,7 @@ export class Game extends EventEmitter {
     if (!e) return;
     this.clock.clearTimeout(e.timer);
     this.activeEvents.delete(name);
-    this.display({ type: 'event.end', name, lineId: this.lineId([`event.${name}.end`]) });
+    this.display({ type: 'event.end', name, lineId: this.lineId([CATEGORY.eventEnd(name)]) });
     this.note('event', `Event ${name} selesai`, { name });
     this.changed();
   }
@@ -902,7 +951,7 @@ export class Game extends EventEmitter {
             results: cur.resultApplied ? cur.slots.map((x) => x.result) : null,
           }
         : null,
-      queue: { length: this.queue.length, items: this.queue.view(50) },
+      queue: { length: this.queue.length, items: this.queue.operatorView(50) },
       top3: this.top3(),
       energy: { likes: this.energyLikes, threshold: this.settings.energyThreshold, percent: this.energyPercent() },
       activeEvents: [...this.activeEvents].map(([name, e]) => ({ name, endsAt: e.endsAt })),
@@ -921,7 +970,7 @@ export class Game extends EventEmitter {
       legends: this.legends(),
       bans: this.moderation.list(),
       warnings: this.gc.warnings,
-      teams: this.gc.teams.map((t) => ({ id: t.id, name: t.name, color: t.color })),
+      teams: this.gc.teams.map((t) => ({ id: t.id, name: t.name, color: t.color, keyword: t.keyword, aliases: [...t.aliases] })),
       now,
     };
   }

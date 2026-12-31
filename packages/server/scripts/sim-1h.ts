@@ -10,6 +10,7 @@ import { Store } from '../src/db/store.js';
 import { Game } from '../src/game.js';
 import { RealClock, VirtualClock } from '../src/core/clock.js';
 import { Simulator } from '../src/sim/simulator.js';
+import { probeAudio } from '../src/dialog/audio.js';
 import { createServer, explainListenError } from '../src/net/server.js';
 
 const args = process.argv.slice(2);
@@ -29,6 +30,30 @@ async function main() {
   game.on('error', (e) => {
     errors.push(e);
     console.error('[ERROR]', e);
+  });
+
+  // Setiap kalimat yang dikirim ke display: harus ada di lines.json dengan audio yang terbaca;
+  // kalimat pedas hanya boleh saat Coach Ngamuk aktif dan allowSpicy menyala.
+  const byId = new Map(gc.lines.map((l) => [l.id, l]));
+  const audioOk = new Map<string, boolean>();
+  const played = new Map<string, number>();
+  const badAudio = new Set<string>();
+  let spicyLeak = 0;
+  game.on('display', (m: unknown) => {
+    // lineId, introLineId, reactLineId, ... di mana pun dalam pesan.
+    const ids = new Set([...JSON.stringify(m).matchAll(/"(?:lineId|[a-z]+LineId)":"([^"]+)"/g)].map((x) => x[1]));
+    for (const id of ids) {
+      played.set(id, (played.get(id) ?? 0) + 1);
+      const line = byId.get(id);
+      if (!line) {
+        badAudio.add(`${id} (tidak ada di lines.json)`);
+        continue;
+      }
+      if (!audioOk.has(id)) audioOk.set(id, probeAudio(path.resolve(ROOT_DIR, gc.config.server.audioBase, line.audio)).ok);
+      if (!audioOk.get(id)) badAudio.add(`${id} (${line.audio})`);
+      const spicyNow = game.snapshot().config.allowSpicy && game.snapshot().activeEvents.some((e) => e.name === 'ngamuk');
+      if (line.mode === 'pedas' && !spicyNow) spicyLeak++;
+    }
   });
 
   let srv: Awaited<ReturnType<typeof createServer>> | null = null;
@@ -90,10 +115,13 @@ async function main() {
     console.log(`Komentar: ${totals.totalComments}, like: ${totals.totalLikes}, koin: ${totals.totalCoins}`);
     console.log('Tier:', Object.fromEntries(TIER_IDS.map((t) => [t, tiers[t] ?? 0])));
     console.log(`Event log: ${store.countLog(sessionId)} baris`);
+    const plays = [...played.values()].reduce((a, b) => a + b, 0);
+    console.log(`Kalimat dikirim ke display: ${plays} (unik ${played.size}), audio hilang/rusak: ${badAudio.size}, pedas di luar Ngamuk: ${spicyLeak}`);
+    for (const b of badAudio) console.log(`  - ${b}`);
     console.log(`Error: ${game.errors}`);
     if (srv) await srv.close();
     store.close();
-    const ok = errors.length === 0 && game.errors === 0;
+    const ok = errors.length === 0 && game.errors === 0 && badAudio.size === 0 && spicyLeak === 0;
     console.log(ok ? 'HASIL: LULUS — sesi berjalan tanpa error' : 'HASIL: GAGAL');
     process.exit(ok ? 0 : 1);
   };

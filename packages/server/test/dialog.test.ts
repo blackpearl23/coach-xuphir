@@ -70,11 +70,27 @@ describe('LineSelector', () => {
   });
 
   it('pemilihan berbobot', () => {
-    const s = new LineSelector([L('x', 'c', 'aman', 0, 9), L('y', 'c', 'aman', 0, 1)], rngFrom('w'));
+    // Pilihan pertama (belum ada riwayat) mengikuti bobot 9 : 1.
     let x = 0;
-    for (let i = 0; i < 5000; i++) if (s.select('c', { spicy: false })!.id === 'x') x++;
+    for (let i = 0; i < 5000; i++) {
+      const s = new LineSelector([L('x', 'c', 'aman', 0, 9), L('y', 'c', 'aman', 0, 1)], rngFrom(`w${i}`));
+      if (s.select('c', { spicy: false })!.id === 'x') x++;
+    }
     expect(x / 5000).toBeGreaterThan(0.85);
     expect(x / 5000).toBeLessThan(0.95);
+  });
+
+  it('kalimat yang sama tidak dipilih dua kali berturut-turut, berapa pun bobotnya', () => {
+    const s = new LineSelector([L('x', 'c', 'aman', 0, 9), L('y', 'c', 'aman', 0, 1)], rngFrom('w'));
+    let prev = '';
+    for (let i = 0; i < 1000; i++) {
+      const id = s.select('c', { spicy: false })!.id;
+      expect(id).not.toBe(prev);
+      prev = id;
+    }
+    // Kategori dengan satu kalimat tetap bisa bicara.
+    const one = new LineSelector([L('solo', 'c', 'aman', 0)], rngFrom('w'));
+    expect([one.select('c', { spicy: false })?.id, one.select('c', { spicy: false })?.id]).toEqual(['solo', 'solo']);
   });
 
   it('kalimat pedas tidak pernah dipilih saat spicy = false', () => {

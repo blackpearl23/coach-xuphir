@@ -39,6 +39,29 @@ namespace CoachXuphir
             foreach (var id in data.Lines.Keys) if (!clips.ContainsKey(id)) prefetch.Enqueue(id);
         }
 
+        /// <summary>
+        /// Ganti daftar kalimat tanpa memutus koneksi (lines.update). Klip yang file audionya berubah
+        /// atau kalimatnya dihapus dibuang; kalimat baru dan yang berubah dimuat ulang di latar.
+        /// </summary>
+        public void UpdateLines(Dictionary<string, LineInfo> lines)
+        {
+            if (bootstrap == null || lines == null) return;
+            var old = bootstrap.Lines;
+            bootstrap.Lines = lines;
+            foreach (var kv in old)
+            {
+                if (lines.TryGetValue(kv.Key, out var now) && now.Audio == kv.Value.Audio) continue;
+                if (clips.TryGetValue(kv.Key, out var clip))
+                {
+                    clips.Remove(kv.Key);
+                    if (clip != null) Destroy(clip);
+                }
+                failed.Remove(kv.Key);
+            }
+            foreach (var id in lines.Keys)
+                if (!clips.ContainsKey(id) && !pending.ContainsKey(id) && !failed.Contains(id)) prefetch.Enqueue(id);
+        }
+
         /// <summary>Panjang klip (detik) bila sudah dimuat.</summary>
         public double? Length(string lineId)
             => lineId != null && clips.TryGetValue(lineId, out var c) && c != null ? c.length : (double?)null;

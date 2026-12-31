@@ -69,6 +69,12 @@ audio:                        # volume awal grup mixer Unity (0..1); perubahan d
   sfxVolume: 1
   musicVolume: 1
 
+room:                         # tampilan Ruang Scouting di Unity (tidak memengaruhi logika game)
+  bannerSway: true            # banner motto di atas papan map berayun halus (±0,5°, 4 dtk); false = diam
+
+aliases:                      # alias tim incaran (teams.json → aliases), mis. "btr" → BEGITRON; hanya dibaca dari komentar
+  enabled: true               # saklar darurat: false = hanya nama parodi yang terbaca (bisa diubah dari Operator Panel)
+
 events:
   happyhour: { durationMs: 180000, eventBoost: 0.03 }
   ngamuk:    { durationMs: 180000 }
@@ -81,6 +87,10 @@ dialog:
   allowSpicy: true            # kalimat "pedas" hanya saat Coach Ngamuk DAN toggle ini menyala
   limitTauntChance: 0.35      # peluang Coach menyindir penonton yang slot rolenya habis
   limitTauntPerUserMs: 120000 # paling sering sekali per 2 menit per penonton
+  # Kalimat khusus Mode Orang Dalam (id → kategori tujuan): keluar dari pool kategori aslinya di lines.json,
+  # hanya dipilih lewat kategori tujuan. Teks di lines.json tidak diubah.
+  orangDalamOnly:
+    react.pro.02: mode.orang.dalam.high   # "Aslinya sih kamu cuma dark system..." hanya masuk akal untuk pengirim gift
 
 legend:
   wallSize: 30                # jumlah kartu Legend terbaru di Wall of Legend

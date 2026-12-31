@@ -118,6 +118,11 @@ export interface QueueItemView {
   role: RequestedRole;
   team: string | null;
   lane: QueueLane;
+  /**
+   * Khusus Operator Panel: teks alias yang terbaca (mis. "btr") bila tim incaran dikenali lewat alias.
+   * Tidak pernah ada di `queue.update` untuk Unity.
+   */
+  teamAlias?: string;
 }
 
 export interface LeaderEntry {
@@ -154,7 +159,10 @@ export type ServerToDisplay =
   | { type: 'event.start'; name: EventId; durationMs: number | null; lineId: string | null }
   | { type: 'event.end'; name: EventId; lineId: string | null }
   | { type: 'fx.gift'; name: string; coins: number; size: 'small' | 'medium' | 'big' }
-  | { type: 'coach.say'; lineId: string; reason: 'idle' | 'gift' | 'limit' }
+  /** `season` = Coach pamit saat sesi/musim ditutup (event.musimbaru.end). */
+  | { type: 'coach.say'; lineId: string; reason: 'idle' | 'gift' | 'limit' | 'season' }
+  /** Tabel kalimat baru setelah "Reload kalimat" di Operator Panel (sama dengan `lines` di bootstrap). */
+  | { type: 'lines.update'; lines: { id: string; category: string; text: string; audio: string }[] }
   /** Volume grup mixer Unity (0..1) dari Operator Panel; juga dikirim saat display tersambung. */
   | { type: 'audio.volume'; voice: number; sfx: number; music: number }
   | { type: 'session.start'; sessionId: string }
@@ -208,11 +216,14 @@ export interface OperatorSnapshot {
     voiceVolume: number;
     sfxVolume: number;
     musicVolume: number;
+    /** Saklar darurat alias tim (`aliases.enabled` di config.yaml). */
+    aliasesEnabled: boolean;
   };
   sim: { stormRate: number; autoRate: number };
   legends: LegendEntry[];
   bans: string[];
   warnings: string[];
-  teams: { id: string; name: string; color: string }[];
+  /** `keyword` dan `aliases` hanya untuk operator (read-only), tidak dikirim ke Unity. */
+  teams: { id: string; name: string; color: string; keyword: string; aliases: string[] }[];
   now: number;
 }

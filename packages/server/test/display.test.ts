@@ -36,10 +36,25 @@ describe('Bootstrap display', () => {
     expect(b.roles.map((x: any) => x.id)).toEqual([...ROLES]);
     expect(b.stats.map((x: any) => x.id)).toEqual([...STATS]);
     expect(b.turn).toEqual({ durationMs: 20000, introAtMs: 5000, revealAtMs: 9000, resultAtMs: 15000, doneTimeoutMs: 30000 });
+    expect(b.room).toEqual({ bannerSway: true });
     expect(b.lines).toHaveLength(t.game.gc.lines.length);
     expect(b.lines[0]).toEqual(
       expect.objectContaining({ id: expect.any(String), category: expect.any(String), text: expect.any(String), audio: expect.any(String) }),
     );
+  });
+});
+
+describe('Tampilan ruangan', () => {
+  it('room.bannerSway dari config.yaml bisa dimatikan', async () => {
+    const off = makeGame({ overrides: { room: { bannerSway: false } } });
+    const srv2 = await createServer(off.game, off.sim, { host: '127.0.0.1', port: 0 });
+    try {
+      const b = (await (await fetch(`http://127.0.0.1:${srv2.port}/api/display/bootstrap`)).json()) as any;
+      expect(b.room).toEqual({ bannerSway: false });
+    } finally {
+      await srv2.close();
+      off.store.close();
+    }
   });
 });
 

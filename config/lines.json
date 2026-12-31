@@ -3148,5 +3148,2939 @@
   "weight": 1,
   "cooldownTurns": 2,
   "mode": "aman"
+ },
+ {
+  "id": "intro.jungle.16",
+  "category": "intro.jungle",
+  "text": "Jungler masuk. Pertanyaan pertama: turtle pertama kamu ambil, atau kamu tonton dari semak?",
+  "audio": "audio/intro_jungle_16.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "intro.jungle.17",
+  "category": "intro.jungle",
+  "text": "Jungler ya? Semoga kamu nggak gank lane yang sudah menang terus lupa lane yang lagi dihajar.",
+  "audio": "audio/intro_jungle_17.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "intro.jungle.18",
+  "category": "intro.jungle",
+  "text": "Jungler. Tugasmu cuma tiga: farming, gank, objektif. Bukan farming, farming, farming terus feed.",
+  "audio": "audio/intro_jungle_18.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "intro.jungle.19",
+  "category": "intro.jungle",
+  "text": "Oke jungler, satu janji dulu. Kalau lord musuh di depan mata, retri jangan dipencet kecepetan.",
+  "audio": "audio/intro_jungle_19.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "intro.jungle.20",
+  "category": "intro.jungle",
+  "text": "Jungler lagi. Saya sudah hafal, yang paling sering bilang mid nggak bantu ya kalian ini.",
+  "audio": "audio/intro_jungle_20.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "intro.jungle.21",
+  "category": "intro.jungle",
+  "text": "Jungler ya. Kamu yang pegang tempo. Kalau temponya lambat, yang lambat itu kamu.",
+  "audio": "audio/intro_jungle_21.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "intro.jungle.22",
+  "category": "intro.jungle",
+  "text": "Jungler masuk ruangan. Tolong jelaskan kenapa buff biru selalu kamu ambil, padahal mid butuh.",
+  "audio": "audio/intro_jungle_22.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "intro.jungle.23",
+  "category": "intro.jungle",
+  "text": "Jungler. Posisi paling enak buat nyalahin orang lain. Kita lihat kamu tipe yang mana.",
+  "audio": "audio/intro_jungle_23.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "intro.jungle.24",
+  "category": "intro.jungle",
+  "text": "Jungler ya? Jangan bilang kamu cuma bisa Ling yang gagah berani.",
+  "audio": "audio/intro_jungle_24.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "intro.jungle.25",
+  "category": "intro.jungle",
+  "text": "Jungler datang. Siapin alasan kalau lord direbut, saya sudah sering dengar semuanya.",
+  "audio": "audio/intro_jungle_25.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "intro.roam.16",
+  "category": "intro.roam",
+  "text": "Roamer masuk. Kamu ini tameng tim, bukan penonton terdekat teamfight.",
+  "audio": "audio/intro_roam_16.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "intro.roam.17",
+  "category": "intro.roam",
+  "text": "Roamer ya? Semoga vision kamu lebih luas dari pandangan hidupmu.",
+  "audio": "audio/intro_roam_17.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "intro.roam.18",
+  "category": "intro.roam",
+  "text": "Roamer. Kerjamu bikin orang lain kelihatan jago. Ikhlas nggak?",
+  "audio": "audio/intro_roam_18.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "intro.roam.19",
+  "category": "intro.roam",
+  "text": "Roamer datang. Ngikutin gold lane terus itu namanya bodyguard, bukan rotasi.",
+  "audio": "audio/intro_roam_19.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "intro.roam.20",
+  "category": "intro.roam",
+  "text": "Roamer ya. Posisi yang paling jarang dipuji. Tenang, di sini saya juga jarang muji.",
+  "audio": "audio/intro_roam_20.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "intro.roam.21",
+  "category": "intro.roam",
+  "text": "Roamer. Kamu yang buka war, kamu juga yang sering mati duluan. Mulia, tapi sakit.",
+  "audio": "audio/intro_roam_21.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "intro.roam.22",
+  "category": "intro.roam",
+  "text": "Roamer masuk. Pertanyaan penting: kamu tahu bedanya inisiasi sama bunuh diri?",
+  "audio": "audio/intro_roam_22.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "intro.roam.23",
+  "category": "intro.roam",
+  "text": "Roamer ya? Item roam di tas, jangan lupa diaktifin. Banyak yang lupa, sumpah.",
+  "audio": "audio/intro_roam_23.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "intro.roam.24",
+  "category": "intro.roam",
+  "text": "Roamer. Kalau timmu menang, yang dipuji gold lane. Kalau kalah, yang disalahin kamu. Selamat datang.",
+  "audio": "audio/intro_roam_24.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "intro.roam.25",
+  "category": "intro.roam",
+  "text": "Roamer datang. Mata tim, telinga tim, dan kalau perlu, nyawa cadangan tim.",
+  "audio": "audio/intro_roam_25.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "intro.gold.16",
+  "category": "intro.gold",
+  "text": "Gold laner masuk. Saya tebak, kamu yang paling sering bilang tolong jaga saya.",
+  "audio": "audio/intro_gold_16.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "intro.gold.17",
+  "category": "intro.gold",
+  "text": "Gold lane ya? Kamu yang paling mahal di tim. Semoga harganya sebanding. Jangan kemahalan terus poke.",
+  "audio": "audio/intro_gold_17.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "intro.gold.18",
+  "category": "intro.gold",
+  "text": "Gold laner. Farming boleh, tapi kalau teamfight sudah mulai, berhenti farming dulu ya.",
+  "audio": "audio/intro_gold_18.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "intro.gold.19",
+  "category": "intro.gold",
+  "text": "Gold lane datang. Kalau pakai claude, jangan ulti tembok, ya.",
+  "audio": "audio/intro_gold_19.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "intro.gold.20",
+  "category": "intro.gold",
+  "text": "Gold laner ya. Damage tinggi, darah tipis, ego tebal. Kombinasi klasik.",
+  "audio": "audio/intro_gold_20.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "intro.gold.21",
+  "category": "intro.gold",
+  "text": "Gold lane. Satu permintaan saya: jangan mukil sampai ke base musuh sendirian.",
+  "audio": "audio/intro_gold_21.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "intro.gold.22",
+  "category": "intro.gold",
+  "text": "Gold laner masuk. Item pertama kamu apa? Jangan jawab sepatu terus diam.",
+  "audio": "audio/intro_gold_22.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "intro.gold.23",
+  "category": "intro.gold",
+  "text": "Gold lane ya? Positioning itu nyawa kamu. Berdiri di depan tank itu bukan positioning. Itu namanya tulul.",
+  "audio": "audio/intro_gold_23.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "intro.gold.24",
+  "category": "intro.gold",
+  "text": "Gold laner datang. Semua orang berkorban buat kamu. Tolong jangan disia-siain.",
+  "audio": "audio/intro_gold_24.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "intro.gold.25",
+  "category": "intro.gold",
+  "text": "Gold lane. Kalau late game kamu nggak jadi monster, awas gaji kamu saya potong 50%.",
+  "audio": "audio/intro_gold_25.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "intro.exp.16",
+  "category": "intro.exp",
+  "text": "EXP laner masuk. Kamu ini satpam lane pinggir. Jangan tinggalin pos sembarangan.",
+  "audio": "audio/intro_exp_16.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "intro.exp.17",
+  "category": "intro.exp",
+  "text": "EXP lane ya? Satu lawan satu itu wajib menang. Kalau kalah, minimal jangan malu-maluin.",
+  "audio": "audio/intro_exp_17.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "intro.exp.18",
+  "category": "intro.exp",
+  "text": "EXP laner. Kamu yang paling jarang dibantu, makanya harus paling mandiri. Mandi sendiri.",
+  "audio": "audio/intro_exp_18.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "intro.exp.19",
+  "category": "intro.exp",
+  "text": "EXP lane datang. Tugas kamu tahan lane, bantu turtle, dan jangan baper ditinggal.",
+  "audio": "audio/intro_exp_19.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "intro.exp.20",
+  "category": "intro.exp",
+  "text": "EXP laner ya. Saya suka pemain yang tahan banting. Kamu tahan banting atau gampang banting HP?",
+  "audio": "audio/intro_exp_20.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "intro.exp.21",
+  "category": "intro.exp",
+  "text": "EXP lane. Split push boleh, tapi kalau lord lagi direbut, pulang dulu. Jangan buta map kaya tim biru itu.",
+  "audio": "audio/intro_exp_21.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "intro.exp.22",
+  "category": "intro.exp",
+  "text": "EXP laner masuk. Badan tebal, damage lumayan, kesabaran harus paling tebal. Semoga dompet juga tebal.",
+  "audio": "audio/intro_exp_22.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "intro.exp.23",
+  "category": "intro.exp",
+  "text": "EXP lane ya? Kamu yang sering jadi korban gank jungler musuh. Semoga sudah kebal.",
+  "audio": "audio/intro_exp_23.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "intro.exp.24",
+  "category": "intro.exp",
+  "text": "EXP laner datang. Saya mau lihat, kamu tipe pengganggu atau tipe tumbal.",
+  "audio": "audio/intro_exp_24.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "intro.exp.25",
+  "category": "intro.exp",
+  "text": "EXP lane. Posisi orang-orang kuat yang jarang masuk highlight. Mari kita ubah itu.",
+  "audio": "audio/intro_exp_25.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "intro.mid.16",
+  "category": "intro.mid",
+  "text": "Mid laner masuk. Lane paling pendek, tanggung jawab paling panjang.",
+  "audio": "audio/intro_mid_16.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "intro.mid.17",
+  "category": "intro.mid",
+  "text": "Mid lane ya? Rotasi menit awal itu penting. Jangan cuma diam nunggu minion.",
+  "audio": "audio/intro_mid_17.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "intro.mid.18",
+  "category": "intro.mid",
+  "text": "Mid laner. Kamu jantung tim. Kalau jantungnya berhenti, tim ikut koma.",
+  "audio": "audio/intro_mid_18.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "intro.mid.19",
+  "category": "intro.mid",
+  "text": "Mid lane datang. Satu skill kena, perang menang. Satu skill meleset, ya sudah.",
+  "audio": "audio/intro_mid_19.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "intro.mid.20",
+  "category": "intro.mid",
+  "text": "Mid laner ya. Damage besar, badan rapuh. Semoga otaknya nggak ikut rapuh.",
+  "audio": "audio/intro_mid_20.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "intro.mid.21",
+  "category": "intro.mid",
+  "text": "Mid lane. Kalau kamu nggak keliling bantu teman, mending main pou aja.",
+  "audio": "audio/intro_mid_21.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "intro.mid.22",
+  "category": "intro.mid",
+  "text": "Mid laner masuk. Saya mau tanya, kamu bantu turtle atau cuma lihat dari jauh?",
+  "audio": "audio/intro_mid_22.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "intro.mid.23",
+  "category": "intro.mid",
+  "text": "Mid lane ya? Posisi paling banyak gaya. Kita lihat gayanya ada isinya atau nggak.",
+  "audio": "audio/intro_mid_23.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "intro.mid.24",
+  "category": "intro.mid",
+  "text": "Mid laner datang. Kontrol peta ada di tangan kamu. Jangan dipakai buat scroll sosmed.",
+  "audio": "audio/intro_mid_24.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "intro.mid.25",
+  "category": "intro.mid",
+  "text": "Mid lane. Yang jago di sini biasanya jadi kapten. Yang nggak jago biasanya jadi bahan meme.",
+  "audio": "audio/intro_mid_25.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "intro.scout.07",
+  "category": "intro.scout",
+  "text": "Nggak pilih role? Oke, kamu saya anggap serba bisa. Atau serba bingung.",
+  "audio": "audio/intro_scout_07.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "intro.scout.08",
+  "category": "intro.scout",
+  "text": "Pasrah nih? Saya hormati keberaniannya. Hasilnya, belum tentu.",
+  "audio": "audio/intro_scout_08.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "intro.scout.09",
+  "category": "intro.scout",
+  "text": "Scout bebas. Saya yang tentukan posisimu. Jangan protes nanti ya kalau cuma disuruh pegang kabel.",
+  "audio": "audio/intro_scout_09.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "intro.scout.10",
+  "category": "intro.scout",
+  "text": "Kamu nyerahin semuanya ke saya? Wah, kepercayaan sebesar ini bikin saya grogi.",
+  "audio": "audio/intro_scout_10.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "intro.scout.11",
+  "category": "intro.scout",
+  "text": "Nggak milih role. Antara rendah hati atau memang dark system. Kita cek.",
+  "audio": "audio/intro_scout_11.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "intro.scout.12",
+  "category": "intro.scout",
+  "text": "Oke, scout acak. Kayak gacha, tapi yang kena mental kamu sendiri.",
+  "audio": "audio/intro_scout_12.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "intro.scout.13",
+  "category": "intro.scout",
+  "text": "Kamu pilih scout. Saya suka pemain yang siap ditaruh di mana saja.",
+  "audio": "audio/intro_scout_13.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "intro.scout.14",
+  "category": "intro.scout",
+  "text": "Tanpa role? Baik. Saya pilihkan posisi yang paling cocok sama nasibmu.",
+  "audio": "audio/intro_scout_14.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "intro.scout.15",
+  "category": "intro.scout",
+  "text": "Scout umum. Biasanya yang begini antara bakat terpendam atau masalah terpendam.",
+  "audio": "audio/intro_scout_15.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "intro.scout.16",
+  "category": "intro.scout",
+  "text": "Bebas role ya? Hati-hati, kalau saya taruh di roam jangan nangis.",
+  "audio": "audio/intro_scout_16.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "react.darksystem.16",
+  "category": "react.darksystem",
+  "text": "Dark System. Saya sudah lihat banyak hal, tapi ini baru.",
+  "audio": "audio/react_darksystem_16.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "react.darksystem.17",
+  "category": "react.darksystem",
+  "text": "Ini kartu atau surat peringatan?",
+  "audio": "audio/react_darksystem_17.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "react.darksystem.18",
+  "category": "react.darksystem",
+  "text": "Dark System. Bahkan minion musuh kasihan lihat statmu.",
+  "audio": "audio/react_darksystem_18.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "react.darksystem.19",
+  "category": "react.darksystem",
+  "text": "Saya nggak marah. Saya cuma kecewa. Sangat, sangat kecewa.",
+  "audio": "audio/react_darksystem_19.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "react.darksystem.20",
+  "category": "react.darksystem",
+  "text": "Dark System lagi. Ruangan ini butuh doa bersama.",
+  "audio": "audio/react_darksystem_20.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "react.darksystem.21",
+  "category": "react.darksystem",
+  "text": "Kartumu gelap, masa depanmu juga agak mendung.",
+  "audio": "audio/react_darksystem_21.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "react.darksystem.22",
+  "category": "react.darksystem",
+  "text": "Selamat, kamu resmi jadi bahan pelajaran di kelas pelatih. Contoh yang jangan ditiru.",
+  "audio": "audio/react_darksystem_22.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "pedas"
+ },
+ {
+  "id": "react.darksystem.23",
+  "category": "react.darksystem",
+  "text": "Dark System. Keluar pelan-pelan ya, jangan sampai pintu saya ikut sial.",
+  "audio": "audio/react_darksystem_23.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "react.darksystem.24",
+  "category": "react.darksystem",
+  "text": "Ini bukan scouting lagi, ini pengakuan dosa.",
+  "audio": "audio/react_darksystem_24.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "react.darksystem.25",
+  "category": "react.darksystem",
+  "text": "Statmu bikin laptop saya hampir mati sendiri.",
+  "audio": "audio/react_darksystem_25.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "pedas"
+ },
+ {
+  "id": "react.rookie.16",
+  "category": "react.rookie",
+  "text": "Rookie. Ada potensi, tapi lagi sembunyi entah di mana.",
+  "audio": "audio/react_rookie_16.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "react.rookie.17",
+  "category": "react.rookie",
+  "text": "Rookie. Masih hijau, kayak daun baru tumbuh. Rajin disiram ya.",
+  "audio": "audio/react_rookie_17.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "react.rookie.18",
+  "category": "react.rookie",
+  "text": "Rookie. Bukan jelek, cuma belum jadi.",
+  "audio": "audio/react_rookie_18.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "react.rookie.19",
+  "category": "react.rookie",
+  "text": "Rookie. Semua pemain hebat pernah di sini. Bedanya, mereka nggak lama-lama.",
+  "audio": "audio/react_rookie_19.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "react.rookie.20",
+  "category": "react.rookie",
+  "text": "Rookie. Main lebih banyak, ngeluh lebih sedikit.",
+  "audio": "audio/react_rookie_20.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "react.rookie.21",
+  "category": "react.rookie",
+  "text": "Rookie. Saya lihat semangatnya, statnya belum nyusul.",
+  "audio": "audio/react_rookie_21.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "react.rookie.22",
+  "category": "react.rookie",
+  "text": "Rookie. Ibarat motor baru, mesinnya masih inreyen.",
+  "audio": "audio/react_rookie_22.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "react.rookie.23",
+  "category": "react.rookie",
+  "text": "Rookie. Jangan sedih, Rookie itu awal, bukan akhir.",
+  "audio": "audio/react_rookie_23.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "react.rookie.24",
+  "category": "react.rookie",
+  "text": "Rookie. Masuk akademi dulu, belajar baca peta.",
+  "audio": "audio/react_rookie_24.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "react.rookie.25",
+  "category": "react.rookie",
+  "text": "Rookie. Sabar, kamu masih tahap tutorial.",
+  "audio": "audio/react_rookie_25.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "react.prospect.16",
+  "category": "react.prospect",
+  "text": "Prospect. Saya catat namamu, pakai pensil dulu.",
+  "audio": "audio/react_prospect_16.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "react.prospect.17",
+  "category": "react.prospect",
+  "text": "Prospect. Ada bahan, tinggal dimasak yang benar.",
+  "audio": "audio/react_prospect_17.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "react.prospect.18",
+  "category": "react.prospect",
+  "text": "Prospect. Kalau rajin scrim, setahun lagi bisa beda cerita.",
+  "audio": "audio/react_prospect_18.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "react.prospect.19",
+  "category": "react.prospect",
+  "text": "Prospect. Lumayan. Kata lumayan dari saya itu sudah pujian, lho.",
+  "audio": "audio/react_prospect_19.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "react.prospect.20",
+  "category": "react.prospect",
+  "text": "Prospect. Fondasinya ada, temboknya belum.",
+  "audio": "audio/react_prospect_20.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "react.prospect.21",
+  "category": "react.prospect",
+  "text": "Prospect. Saya mulai tertarik, tapi belum mau jatuh cinta.",
+  "audio": "audio/react_prospect_21.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "react.prospect.22",
+  "category": "react.prospect",
+  "text": "Prospect. Tim akademi pasti mau lirik kamu.",
+  "audio": "audio/react_prospect_22.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "react.prospect.23",
+  "category": "react.prospect",
+  "text": "Prospect. Stabil. Belum wah, tapi stabil.",
+  "audio": "audio/react_prospect_23.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "react.prospect.24",
+  "category": "react.prospect",
+  "text": "Prospect. Pemain kayak gini bisa meledak kalau dapat pelatih yang tepat. Misalnya saya.",
+  "audio": "audio/react_prospect_24.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "react.prospect.25",
+  "category": "react.prospect",
+  "text": "Prospect. Bagus. Jangan puas dulu.",
+  "audio": "audio/react_prospect_25.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "react.rising.16",
+  "category": "react.rising",
+  "text": "Rising Star. Nah, telinga saya mulai berdiri.",
+  "audio": "audio/react_rising_16.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "react.rising.17",
+  "category": "react.rising",
+  "text": "Rising Star. Grafikmu naik. Jangan sampai turun gara-gara sombong.",
+  "audio": "audio/react_rising_17.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "react.rising.18",
+  "category": "react.rising",
+  "text": "Rising Star. Kamu bisa jadi kejutan musim ini.",
+  "audio": "audio/react_rising_18.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "react.rising.19",
+  "category": "react.rising",
+  "text": "Rising Star. Manajer tim mulai buka ponselnya nih.",
+  "audio": "audio/react_rising_19.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "react.rising.20",
+  "category": "react.rising",
+  "text": "Rising Star. Saya suka. Saya beneran suka.",
+  "audio": "audio/react_rising_20.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "react.rising.21",
+  "category": "react.rising",
+  "text": "Rising Star. Sedikit lagi tembus Pro. Sedikit lagi.",
+  "audio": "audio/react_rising_21.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "react.rising.22",
+  "category": "react.rising",
+  "text": "Rising Star. Bintang muda. Silau sedikit, tapi enak dilihat.",
+  "audio": "audio/react_rising_22.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "react.rising.23",
+  "category": "react.rising",
+  "text": "Rising Star. Jaga pola makan, jaga jam tidur, jaga mental.",
+  "audio": "audio/react_rising_23.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "react.rising.24",
+  "category": "react.rising",
+  "text": "Rising Star. Ini kartu yang bikin penonton mulai iri.",
+  "audio": "audio/react_rising_24.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "react.rising.25",
+  "category": "react.rising",
+  "text": "Rising Star. Kalau kamu konsisten, saya yang bakal promosiin kamu.",
+  "audio": "audio/react_rising_25.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "react.pro.16",
+  "category": "react.pro",
+  "text": "Pro. Ini level orang yang dibayar buat main.",
+  "audio": "audio/react_pro_16.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "react.pro.17",
+  "category": "react.pro",
+  "text": "Pro. Kamu bukan coba-coba lagi. Kamu kerjaan.",
+  "audio": "audio/react_pro_17.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "react.pro.18",
+  "category": "react.pro",
+  "text": "Pro. Tim besar bakal telepon kamu malam ini.",
+  "audio": "audio/react_pro_18.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "react.pro.19",
+  "category": "react.pro",
+  "text": "Pro. Saya jarang tepuk tangan. Ini salah satu momen langkanya.",
+  "audio": "audio/react_pro_19.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "react.pro.20",
+  "category": "react.pro",
+  "text": "Pro. Mainmu rapi, keputusanmu matang.",
+  "audio": "audio/react_pro_20.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "react.pro.21",
+  "category": "react.pro",
+  "text": "Pro. Kalau kamu di tim saya, saya bisa tidur nyenyak.",
+  "audio": "audio/react_pro_21.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "react.pro.22",
+  "category": "react.pro",
+  "text": "Pro. Kontrak sudah bisa disiapin.",
+  "audio": "audio/react_pro_22.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "react.pro.23",
+  "category": "react.pro",
+  "text": "Pro. Kamu bikin standar ruangan ini naik.",
+  "audio": "audio/react_pro_23.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "react.pro.24",
+  "category": "react.pro",
+  "text": "Pro. Statnya bersih. Hampir nggak ada yang bisa saya komplain. Hampir.",
+  "audio": "audio/react_pro_24.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "react.pro.25",
+  "category": "react.pro",
+  "text": "Pro. Penonton, ini contoh. Catat.",
+  "audio": "audio/react_pro_25.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "react.mpl.16",
+  "category": "react.mpl",
+  "text": "MPL Ready! Panggung besar sudah nunggu kamu!",
+  "audio": "audio/react_mpl_16.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "react.mpl.17",
+  "category": "react.mpl",
+  "text": "MPL Ready! Siap-siap jadi trending!",
+  "audio": "audio/react_mpl_17.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "react.mpl.18",
+  "category": "react.mpl",
+  "text": "MPL Ready! Tim mana pun yang dapet kamu, untung besar!",
+  "audio": "audio/react_mpl_18.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "react.mpl.19",
+  "category": "react.mpl",
+  "text": "MPL Ready. Saya sampai berdiri. Lihat, saya berdiri!",
+  "audio": "audio/react_mpl_19.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "react.mpl.20",
+  "category": "react.mpl",
+  "text": "MPL Ready! Jari kamu ini aset nasional!",
+  "audio": "audio/react_mpl_20.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "react.mpl.21",
+  "category": "react.mpl",
+  "text": "MPL Ready! Ini bukan scouting, ini penemuan!",
+  "audio": "audio/react_mpl_21.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "react.mpl.22",
+  "category": "react.mpl",
+  "text": "MPL Ready. Saya kasih tahu, jarang banget yang sampai sini.",
+  "audio": "audio/react_mpl_22.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "react.mpl.23",
+  "category": "react.mpl",
+  "text": "MPL Ready! Fans club kamu bisa mulai dibentuk sekarang!",
+  "audio": "audio/react_mpl_23.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "react.mpl.24",
+  "category": "react.mpl",
+  "text": "MPL Ready! Kamu bikin semua manajer tim berkeringat!",
+  "audio": "audio/react_mpl_24.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "react.mpl.25",
+  "category": "react.mpl",
+  "text": "MPL Ready. Nggak perlu banyak kata. Kamu siap.",
+  "audio": "audio/react_mpl_25.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "react.legend.16",
+  "category": "react.legend",
+  "text": "LEGEND! Semua tim, hentikan apa pun yang kalian lakukan!",
+  "audio": "audio/react_legend_16.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "react.legend.17",
+  "category": "react.legend",
+  "text": "LEGEND! Saya merinding! Lihat tangan saya!",
+  "audio": "audio/react_legend_17.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "react.legend.18",
+  "category": "react.legend",
+  "text": "Ini kartu yang saya tunggu sepanjang musim! LEGEND!",
+  "audio": "audio/react_legend_18.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "react.legend.19",
+  "category": "react.legend",
+  "text": "LEGEND! Pasang fotonya di Wall of Legend sekarang juga!",
+  "audio": "audio/react_legend_19.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "react.legend.20",
+  "category": "react.legend",
+  "text": "Tiga persen! Cuma tiga persen! Dan kamu dapat! LEGEND!",
+  "audio": "audio/react_legend_20.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "react.legend.21",
+  "category": "react.legend",
+  "text": "LEGEND! Hari ini ruangan ini jadi saksi sejarah!",
+  "audio": "audio/react_legend_21.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "react.legend.22",
+  "category": "react.legend",
+  "text": "LEGEND! Bidding war dimulai! Semua tim siapkan dompetnya!",
+  "audio": "audio/react_legend_22.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "react.legend.23",
+  "category": "react.legend",
+  "text": "LEGEND! Saya kehabisan kata-kata!",
+  "audio": "audio/react_legend_23.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "react.legend.24",
+  "category": "react.legend",
+  "text": "LEGEND! Kamu bukan pemain biasa, kamu cerita yang bakal diceritain ulang!",
+  "audio": "audio/react_legend_24.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "react.legend.25",
+  "category": "react.legend",
+  "text": "LEGEND! Tolong, siapa pun, tahan saya, saya terlalu senang!",
+  "audio": "audio/react_legend_25.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "stat.high.mekanik.05",
+  "category": "stat.high.mekanik",
+  "text": "Mekaniknya tajam. Combo kamu mulus kayak jalan tol baru.",
+  "audio": "audio/stat_high_mekanik_05.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "stat.high.mekanik.06",
+  "category": "stat.high.mekanik",
+  "text": "Jarinya cepat banget. Layar HP kamu pasti minta ampun.",
+  "audio": "audio/stat_high_mekanik_06.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "stat.high.mekanik.07",
+  "category": "stat.high.mekanik",
+  "text": "Mekanik tinggi. Skill shot kamu kayak punya GPS.",
+  "audio": "audio/stat_high_mekanik_07.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "stat.high.mekanik.08",
+  "category": "stat.high.mekanik",
+  "text": "Mekaniknya rapi. Animation cancel-nya bikin saya iri.",
+  "audio": "audio/stat_high_mekanik_08.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "stat.high.mekanik.09",
+  "category": "stat.high.mekanik",
+  "text": "Tangan dewa. Eh, jangan sampai DEWI dengar, nanti rebutan.",
+  "audio": "audio/stat_high_mekanik_09.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "stat.low.mekanik.05",
+  "category": "stat.low.mekanik",
+  "text": "Mekaniknya pelan. Kamu main sambil makan ya?",
+  "audio": "audio/stat_low_mekanik_05.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "stat.low.mekanik.06",
+  "category": "stat.low.mekanik",
+  "text": "Combo kamu kebalik terus ya? Skill satu, skill tiga, terus bingung.",
+  "audio": "audio/stat_low_mekanik_06.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "stat.low.mekanik.07",
+  "category": "stat.low.mekanik",
+  "text": "Mekanik segini, flicker kamu pasti ke arah tembok.",
+  "audio": "audio/stat_low_mekanik_07.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "stat.low.mekanik.08",
+  "category": "stat.low.mekanik",
+  "text": "Mekaniknya kurang. Latihan di mode latihan dulu, jangan langsung rank.",
+  "audio": "audio/stat_low_mekanik_08.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "stat.low.mekanik.09",
+  "category": "stat.low.mekanik",
+  "text": "Jarinya kaku. Pemanasan dulu sebelum main, kayak mau senam.",
+  "audio": "audio/stat_low_mekanik_09.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "stat.high.makro.05",
+  "category": "stat.high.makro",
+  "text": "Makronya matang. Kamu tahu kapan harus perang dan kapan harus mundur.",
+  "audio": "audio/stat_high_makro_05.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "stat.high.makro.06",
+  "category": "stat.high.makro",
+  "text": "Baca peta kamu jago. Lawan baru jalan, kamu sudah tahu tujuannya.",
+  "audio": "audio/stat_high_makro_06.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "stat.high.makro.07",
+  "category": "stat.high.makro",
+  "text": "Makro tinggi. Kamu main catur, yang lain main ular tangga.",
+  "audio": "audio/stat_high_makro_07.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "stat.high.makro.08",
+  "category": "stat.high.makro",
+  "text": "Keputusan objektifmu tepat. Turtle, lord, tower, semua pas waktunya.",
+  "audio": "audio/stat_high_makro_08.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "stat.high.makro.09",
+  "category": "stat.high.makro",
+  "text": "Makronya bagus. Kamu pantas pegang shotcall.",
+  "audio": "audio/stat_high_makro_09.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "stat.low.makro.05",
+  "category": "stat.low.makro",
+  "text": "Makronya kacau. Lord lagi diambil, kamu malah farming hutan sendiri.",
+  "audio": "audio/stat_low_makro_05.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "stat.low.makro.06",
+  "category": "stat.low.makro",
+  "text": "Makro rendah. Kamu ikut perang yang nggak perlu, dan lewatin yang penting.",
+  "audio": "audio/stat_low_makro_06.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "stat.low.makro.07",
+  "category": "stat.low.makro",
+  "text": "Kamu nggak lihat minimap ya? Itu kotak kecil di pojok, berguna lho.",
+  "audio": "audio/stat_low_makro_07.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "stat.low.makro.08",
+  "category": "stat.low.makro",
+  "text": "Makronya bolong. Push tower sendirian, lima musuh hilang dari peta. Hmm.",
+  "audio": "audio/stat_low_makro_08.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "stat.low.makro.09",
+  "category": "stat.low.makro",
+  "text": "Makro segini, kamu kayak naik motor tanpa tahu tujuan.",
+  "audio": "audio/stat_low_makro_09.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "stat.high.rotasi.05",
+  "category": "stat.high.rotasi",
+  "text": "Rotasinya mulus. Kamu muncul tepat waktu kayak ojek langganan.",
+  "audio": "audio/stat_high_rotasi_05.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "stat.high.rotasi.06",
+  "category": "stat.high.rotasi",
+  "text": "Rotasi cepat. Teman kamu nggak pernah merasa sendirian.",
+  "audio": "audio/stat_high_rotasi_06.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "stat.high.rotasi.07",
+  "category": "stat.high.rotasi",
+  "text": "Rotasi kamu rapi. Lane mana yang butuh, kamu sudah di sana.",
+  "audio": "audio/stat_high_rotasi_07.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "stat.high.rotasi.08",
+  "category": "stat.high.rotasi",
+  "text": "Rotasinya bagus banget. Lawan pasti bingung kamu ada berapa.",
+  "audio": "audio/stat_high_rotasi_08.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "stat.high.rotasi.09",
+  "category": "stat.high.rotasi",
+  "text": "Rotasi tinggi. Peta itu rumahmu sendiri.",
+  "audio": "audio/stat_high_rotasi_09.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "stat.low.rotasi.05",
+  "category": "stat.low.rotasi",
+  "text": "Rotasinya telat. Kamu datang pas teamfight sudah selesai, cuma bisa ucapkan turut berduka.",
+  "audio": "audio/stat_low_rotasi_05.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "stat.low.rotasi.06",
+  "category": "stat.low.rotasi",
+  "text": "Rotasi rendah. Kamu betah banget di satu lane, kayak ngekos.",
+  "audio": "audio/stat_low_rotasi_06.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "stat.low.rotasi.07",
+  "category": "stat.low.rotasi",
+  "text": "Rotasimu lambat. Teman kamu sudah respawn, kamu baru sampai.",
+  "audio": "audio/stat_low_rotasi_07.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "stat.low.rotasi.08",
+  "category": "stat.low.rotasi",
+  "text": "Kamu muter-muter peta, tapi nggak pernah sampai tujuan.",
+  "audio": "audio/stat_low_rotasi_08.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "stat.low.rotasi.09",
+  "category": "stat.low.rotasi",
+  "text": "Rotasi segini, kamu butuh aplikasi peta beneran.",
+  "audio": "audio/stat_low_rotasi_09.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "stat.high.teamfight.05",
+  "category": "stat.high.teamfight",
+  "text": "Teamfight-nya ganas. Kamu tahu kapan masuk dan siapa yang harus dihabisi.",
+  "audio": "audio/stat_high_teamfight_05.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "stat.high.teamfight.06",
+  "category": "stat.high.teamfight",
+  "text": "Posisi kamu pas perang sempurna. Saya mau putar ulang rekamannya.",
+  "audio": "audio/stat_high_teamfight_06.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "stat.high.teamfight.07",
+  "category": "stat.high.teamfight",
+  "text": "Teamfight tinggi. Satu perang, kamu ubah jalannya game.",
+  "audio": "audio/stat_high_teamfight_07.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "stat.high.teamfight.08",
+  "category": "stat.high.teamfight",
+  "text": "Kamu hidup paling lama di perang, dan bikin musuh paling cepat mati.",
+  "audio": "audio/stat_high_teamfight_08.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "stat.high.teamfight.09",
+  "category": "stat.high.teamfight",
+  "text": "Teamfight bagus. Savage bukan mimpi buat kamu.",
+  "audio": "audio/stat_high_teamfight_09.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "stat.low.teamfight.05",
+  "category": "stat.low.teamfight",
+  "text": "Teamfight rendah. Perang mulai, kamu malah lari ke arah sebaliknya.",
+  "audio": "audio/stat_low_teamfight_05.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "stat.low.teamfight.06",
+  "category": "stat.low.teamfight",
+  "text": "Kamu masuk perang telat, keluar duluan. Itu namanya mampir.",
+  "audio": "audio/stat_low_teamfight_06.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "stat.low.teamfight.07",
+  "category": "stat.low.teamfight",
+  "text": "Teamfight kamu berantakan. Ultimate dipakai buat ngusir minion ya?",
+  "audio": "audio/stat_low_teamfight_07.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "stat.low.teamfight.08",
+  "category": "stat.low.teamfight",
+  "text": "Perangmu bikin teman-teman nyesel ikut perang.",
+  "audio": "audio/stat_low_teamfight_08.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "pedas"
+ },
+ {
+  "id": "stat.low.teamfight.09",
+  "category": "stat.low.teamfight",
+  "text": "Teamfight lemah. Kamu lebih cocok jadi wasit daripada pemain.",
+  "audio": "audio/stat_low_teamfight_09.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "stat.high.mental.05",
+  "category": "stat.high.mental",
+  "text": "Mentalnya kuat. Kalah dua belas kill tetap fokus. Itu langka.",
+  "audio": "audio/stat_high_mental_05.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "stat.high.mental.06",
+  "category": "stat.high.mental",
+  "text": "Mental baja. Dihujat di chat, kamu tetap push tower.",
+  "audio": "audio/stat_high_mental_06.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "stat.high.mental.07",
+  "category": "stat.high.mental",
+  "text": "Mentalmu stabil. Kalah atau menang, wajahmu sama aja. Saya suka.",
+  "audio": "audio/stat_high_mental_07.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "stat.high.mental.08",
+  "category": "stat.high.mental",
+  "text": "Mental juara. Pemain begini yang bisa comeback.",
+  "audio": "audio/stat_high_mental_08.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "stat.high.mental.09",
+  "category": "stat.high.mental",
+  "text": "Mentalnya tenang kayak danau. Sedikit menakutkan, tapi bagus.",
+  "audio": "audio/stat_high_mental_09.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "stat.low.mental.05",
+  "category": "stat.low.mental",
+  "text": "Mentalnya rapuh. Mati sekali langsung report semua orang.",
+  "audio": "audio/stat_low_mental_05.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "pedas"
+ },
+ {
+  "id": "stat.low.mental.06",
+  "category": "stat.low.mental",
+  "text": "Mental tipis. Kalah turtle pertama langsung minta surrender.",
+  "audio": "audio/stat_low_mental_06.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "stat.low.mental.07",
+  "category": "stat.low.mental",
+  "text": "Kamu gampang tilt ya? Kelihatan dari statnya.",
+  "audio": "audio/stat_low_mental_07.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "stat.low.mental.08",
+  "category": "stat.low.mental",
+  "text": "Mentalnya goyang. Satu kata kasar di chat, main kamu langsung hancur.",
+  "audio": "audio/stat_low_mental_08.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "stat.low.mental.09",
+  "category": "stat.low.mental",
+  "text": "Mental segini, jangan main rank pas lagi lapar.",
+  "audio": "audio/stat_low_mental_09.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "stat.high.heropool.05",
+  "category": "stat.high.heropool",
+  "text": "Hero pool luas. Mau di-ban berapa pun, kamu tetap punya jawaban.",
+  "audio": "audio/stat_high_heropool_05.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "stat.high.heropool.06",
+  "category": "stat.high.heropool",
+  "text": "Hero pool lengkap. Draft lawan pasti pusing.",
+  "audio": "audio/stat_high_heropool_06.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "stat.high.heropool.07",
+  "category": "stat.high.heropool",
+  "text": "Kamu bisa main hampir semua hero. Kamus berjalan.",
+  "audio": "audio/stat_high_heropool_07.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "stat.high.heropool.08",
+  "category": "stat.high.heropool",
+  "text": "Hero pool-nya lebar. Meta berubah, kamu tetap santai.",
+  "audio": "audio/stat_high_heropool_08.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "stat.high.heropool.09",
+  "category": "stat.high.heropool",
+  "text": "Hero pool bagus. LIKUID pasti suka sama kamu.",
+  "audio": "audio/stat_high_heropool_09.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "stat.low.heropool.05",
+  "category": "stat.low.heropool",
+  "text": "Hero pool sempit. Satu ban, langsung pengangguran.",
+  "audio": "audio/stat_low_heropool_05.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "stat.low.heropool.06",
+  "category": "stat.low.heropool",
+  "text": "Hero kamu itu-itu aja. Lawan sudah hafal sebelum game mulai.",
+  "audio": "audio/stat_low_heropool_06.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "stat.low.heropool.07",
+  "category": "stat.low.heropool",
+  "text": "Hero pool kecil. Kamu setia, tapi bukan di tempat yang tepat.",
+  "audio": "audio/stat_low_heropool_07.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "stat.low.heropool.08",
+  "category": "stat.low.heropool",
+  "text": "Kamu cuma punya dua hero, dan dua-duanya baru kena nerf.",
+  "audio": "audio/stat_low_heropool_08.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "stat.low.heropool.09",
+  "category": "stat.low.heropool",
+  "text": "Hero pool segini, kamu butuh doa biar nggak kena ban.",
+  "audio": "audio/stat_low_heropool_09.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "pedas"
+ },
+ {
+  "id": "team.epos.05",
+  "category": "team.epos",
+  "text": "EPOS ambil kamu. Veteran butuh tenaga muda, biar nggak cuma cerita masa jaya.",
+  "audio": "audio/team_epos_05.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "team.epos.06",
+  "category": "team.epos",
+  "text": "EPOS rekrut kamu! Siap-siap dengar cerita juara EmWan tiap malam.",
+  "audio": "audio/team_epos_06.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "team.epos.07",
+  "category": "team.epos",
+  "text": "EPOS tertarik. Lemari pialanya butuh piala baru, bukan cuma lap debu.",
+  "audio": "audio/team_epos_07.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "team.ppq.05",
+  "category": "team.ppq",
+  "text": "PPQ ambil kamu! Siapin ring light, kamu bakal sering live.",
+  "audio": "audio/team_ppq_05.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "team.ppq.06",
+  "category": "team.ppq",
+  "text": "PPQ rekrut kamu. Main bagus itu bonus, yang penting viewers naik.",
+  "audio": "audio/team_ppq_06.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "team.ppq.07",
+  "category": "team.ppq",
+  "text": "PPQ tertarik! Cuan dulu, juara belakangan.",
+  "audio": "audio/team_ppq_07.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "team.onik.05",
+  "category": "team.onik",
+  "text": "ONIK ambil kamu! Fans mereka langsung pesan seblak buat syukuran.",
+  "audio": "audio/team_onik_05.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "team.onik.06",
+  "category": "team.onik",
+  "text": "ONIK rekrut kamu. Selamat, standar kamu sekarang cuma satu: juara.",
+  "audio": "audio/team_onik_06.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "team.onik.07",
+  "category": "team.onik",
+  "text": "ONIK tertarik! Siap-siap belajar banyak dari pemain impor mereka.",
+  "audio": "audio/team_onik_07.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "team.napi.05",
+  "category": "team.napi",
+  "text": "NAPI ambil kamu! Tim yang mendadak jago, sekarang tambah pemain yang mendadak bagus.",
+  "audio": "audio/team_napi_05.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "team.napi.06",
+  "category": "team.napi",
+  "text": "NAPI rekrut kamu. Pendatang baru, nyali besar. Cocok.",
+  "audio": "audio/team_napi_06.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "team.napi.07",
+  "category": "team.napi",
+  "text": "NAPI tertarik! Mereka suka kejutan, dan kamu kejutan.",
+  "audio": "audio/team_napi_07.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "team.begitron.05",
+  "category": "team.begitron",
+  "text": "BEGITRON ambil kamu! Spreadsheet mereka bilang kamu investasi bagus.",
+  "audio": "audio/team_begitron_05.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "team.begitron.06",
+  "category": "team.begitron",
+  "text": "BEGITRON rekrut kamu. Siap-siap tiap kesalahanmu masuk grafik.",
+  "audio": "audio/team_begitron_06.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "team.begitron.07",
+  "category": "team.begitron",
+  "text": "BEGITRON tertarik. Algoritmanya bunyi, kamu lolos seleksi data.",
+  "audio": "audio/team_begitron_07.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "team.dewi.05",
+  "category": "team.dewi",
+  "text": "DEWI ambil kamu! Kamarmu ada AC, kolam renang, tapi lemari piala kosong.",
+  "audio": "audio/team_dewi_05.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "team.dewi.06",
+  "category": "team.dewi",
+  "text": "DEWI rekrut kamu. Hidupmu bakal mewah, tinggal menangnya aja yang belum.",
+  "audio": "audio/team_dewi_06.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "team.dewi.07",
+  "category": "team.dewi",
+  "text": "DEWI tertarik! Mereka beli fasilitas terbaik, sekarang mereka beli kamu.",
+  "audio": "audio/team_dewi_07.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "team.gikpam.05",
+  "category": "team.gikpam",
+  "text": "GIKPAM ambil kamu. Jarang disorot, tapi tempat bakat tumbuh.",
+  "audio": "audio/team_gikpam_05.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "team.gikpam.06",
+  "category": "team.gikpam",
+  "text": "GIKPAM rekrut kamu! Siapa tahu kamu yang bikin mereka berhenti jadi pelengkap.",
+  "audio": "audio/team_gikpam_06.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "team.gikpam.07",
+  "category": "team.gikpam",
+  "text": "GIKPAM tertarik. Bakat muda ketemu bakat muda. Pas.",
+  "audio": "audio/team_gikpam_07.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "team.alterboge.05",
+  "category": "team.alterboge",
+  "text": "ALTERBOGE ambil kamu! Selamat, sekarang kamu punya keluarga baru, dan blunder baru.",
+  "audio": "audio/team_alterboge_05.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "team.alterboge.06",
+  "category": "team.alterboge",
+  "text": "ALTERBOGE rekrut kamu. Hangat, kompak, kadang lupa ambil lord.",
+  "audio": "audio/team_alterboge_06.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "team.alterboge.07",
+  "category": "team.alterboge",
+  "text": "ALTERBOGE tertarik! Siap makan bareng, latihan bareng, kumat bareng.",
+  "audio": "audio/team_alterboge_07.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "team.likuid.05",
+  "category": "team.likuid",
+  "text": "LIKUID ambil kamu! Jangan kaget kalau besok kamu disuruh roam pakai marksman.",
+  "audio": "audio/team_likuid_05.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "team.likuid.06",
+  "category": "team.likuid",
+  "text": "LIKUID rekrut kamu. Draft-nya aneh, hasilnya kadang ajaib.",
+  "audio": "audio/team_likuid_06.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "team.likuid.07",
+  "category": "team.likuid",
+  "text": "LIKUID tertarik! Eksperimen terbaru mereka: kamu.",
+  "audio": "audio/team_likuid_07.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "team.epos.reject.04",
+  "category": "team.epos.reject",
+  "text": "EPOS nolak. Mereka masih sibuk ngelap piala lama.",
+  "audio": "audio/team_epos_reject_04.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "team.epos.reject.05",
+  "category": "team.epos.reject",
+  "text": "EPOS bilang nggak dulu. Mereka cari pemain yang bikin sejarah baru, bukan ngulang yang lama.",
+  "audio": "audio/team_epos_reject_05.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "team.epos.reject.06",
+  "category": "team.epos.reject",
+  "text": "EPOS nolak. Veteran nggak suka direpotin.",
+  "audio": "audio/team_epos_reject_06.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "team.ppq.reject.04",
+  "category": "team.ppq.reject",
+  "text": "PPQ nolak. Follower kamu kurang, nggak masuk hitungan cuan.",
+  "audio": "audio/team_ppq_reject_04.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "team.ppq.reject.05",
+  "category": "team.ppq.reject",
+  "text": "PPQ bilang belum. Coba bikin konten dulu, nanti dilirik.",
+  "audio": "audio/team_ppq_reject_05.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "team.ppq.reject.06",
+  "category": "team.ppq.reject",
+  "text": "PPQ nolak. Kamu nggak cukup heboh buat thumbnail.",
+  "audio": "audio/team_ppq_reject_06.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "team.onik.reject.04",
+  "category": "team.onik.reject",
+  "text": "ONIK nolak. Standar dinasti terlalu tinggi buat kamu.",
+  "audio": "audio/team_onik_reject_04.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "team.onik.reject.05",
+  "category": "team.onik.reject",
+  "text": "ONIK bilang belum. Fans seblaknya belum setuju.",
+  "audio": "audio/team_onik_reject_05.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "team.onik.reject.06",
+  "category": "team.onik.reject",
+  "text": "ONIK nolak. Kursinya sudah dipesan pemain impor.",
+  "audio": "audio/team_onik_reject_06.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "team.napi.reject.04",
+  "category": "team.napi.reject",
+  "text": "NAPI nolak. Kejutan kamu kurang mengejutkan.",
+  "audio": "audio/team_napi_reject_04.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "team.napi.reject.05",
+  "category": "team.napi.reject",
+  "text": "NAPI bilang belum. Mereka mendadak jago, kamu mendadak kosong.",
+  "audio": "audio/team_napi_reject_05.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "team.napi.reject.06",
+  "category": "team.napi.reject",
+  "text": "NAPI nolak. Pendatang baru juga butuh pemain yang beneran datang.",
+  "audio": "audio/team_napi_reject_06.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "team.begitron.reject.04",
+  "category": "team.begitron.reject",
+  "text": "BEGITRON nolak. Spreadsheet-nya merah semua.",
+  "audio": "audio/team_begitron_reject_04.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "team.begitron.reject.05",
+  "category": "team.begitron.reject",
+  "text": "BEGITRON bilang belum. Algoritma kasih kamu nilai: coba lagi nanti.",
+  "audio": "audio/team_begitron_reject_05.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "team.begitron.reject.06",
+  "category": "team.begitron.reject",
+  "text": "BEGITRON nolak. Data kamu bikin laptop mereka hang.",
+  "audio": "audio/team_begitron_reject_06.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "team.dewi.reject.04",
+  "category": "team.dewi.reject",
+  "text": "DEWI nolak. Fasilitas mewah buat pemain mewah, maaf.",
+  "audio": "audio/team_dewi_reject_04.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "team.dewi.reject.05",
+  "category": "team.dewi.reject",
+  "text": "DEWI bilang belum. Kamu belum cocok difoto di gaming house mereka.",
+  "audio": "audio/team_dewi_reject_05.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "team.dewi.reject.06",
+  "category": "team.dewi.reject",
+  "text": "DEWI nolak. Mereka jarang menang, tapi gengsinya tetap tinggi.",
+  "audio": "audio/team_dewi_reject_06.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "team.gikpam.reject.04",
+  "category": "team.gikpam.reject",
+  "text": "GIKPAM nolak. Tim pelengkap ternyata juga punya standar.",
+  "audio": "audio/team_gikpam_reject_04.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "team.gikpam.reject.05",
+  "category": "team.gikpam.reject",
+  "text": "GIKPAM bilang belum. Mereka cari bakat, bukan beban.",
+  "audio": "audio/team_gikpam_reject_05.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "team.gikpam.reject.06",
+  "category": "team.gikpam.reject",
+  "text": "GIKPAM nolak. Kamu kurang muda, atau kurang bakat. Pilih sendiri.",
+  "audio": "audio/team_gikpam_reject_06.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "pedas"
+ },
+ {
+  "id": "team.alterboge.reject.04",
+  "category": "team.alterboge.reject",
+  "text": "ALTERBOGE nolak. Keluarga ini sudah cukup ribet.",
+  "audio": "audio/team_alterboge_reject_04.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "team.alterboge.reject.05",
+  "category": "team.alterboge.reject",
+  "text": "ALTERBOGE bilang belum. Blunder kamu bisa bikin mereka kumat permanen.",
+  "audio": "audio/team_alterboge_reject_05.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "team.alterboge.reject.06",
+  "category": "team.alterboge.reject",
+  "text": "ALTERBOGE nolak. Kursi makan malam mereka sudah penuh.",
+  "audio": "audio/team_alterboge_reject_06.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "team.likuid.reject.04",
+  "category": "team.likuid.reject",
+  "text": "LIKUID nolak. Bahkan eksperimen gila pun ada batasnya.",
+  "audio": "audio/team_likuid_reject_04.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "team.likuid.reject.05",
+  "category": "team.likuid.reject",
+  "text": "LIKUID bilang belum. Kamu terlalu normal buat draft mereka.",
+  "audio": "audio/team_likuid_reject_05.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "team.likuid.reject.06",
+  "category": "team.likuid.reject",
+  "text": "LIKUID nolak. Laboratoriumnya lagi tutup.",
+  "audio": "audio/team_likuid_reject_06.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "rival.10",
+  "category": "rival",
+  "text": "BEGITRON dan NAPI rebutan! Data lawan nekat, siapa yang menang?",
+  "audio": "audio/rival_10.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "rival.11",
+  "category": "rival",
+  "text": "DEWI dan GIKPAM saling sikut! Si mewah lawan si pelengkap!",
+  "audio": "audio/rival_11.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "rival.12",
+  "category": "rival",
+  "text": "EPOS dan PPQ lagi-lagi bentrok! Piala lama lawan dompet tebal!",
+  "audio": "audio/rival_12.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "rival.13",
+  "category": "rival",
+  "text": "LIKUID dan BEGITRON rebutan! Draft aneh lawan spreadsheet!",
+  "audio": "audio/rival_13.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "rival.14",
+  "category": "rival",
+  "text": "ONIK dan ALTERBOGE nggak mau ngalah! Dinasti lawan keluarga!",
+  "audio": "audio/rival_14.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "rival.15",
+  "category": "rival",
+  "text": "Dua rival rebutan kamu! Ini lebih panas dari final!",
+  "audio": "audio/rival_15.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "rival.16",
+  "category": "rival",
+  "text": "Rival lama ketemu lagi! Siapa yang lebih berani tawar?",
+  "audio": "audio/rival_16.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "rival.17",
+  "category": "rival",
+  "text": "Wah, dua tim ini saling tatap! Kamu jadi rebutan!",
+  "audio": "audio/rival_17.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "gift.small.07",
+  "category": "gift.small",
+  "text": "Hadiahnya sampai! Kamu naik ke depan antrian.",
+  "audio": "audio/gift_small_07.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "gift.small.08",
+  "category": "gift.small",
+  "text": "Terima kasih ya! Saya catat, kamu jadi prioritas.",
+  "audio": "audio/gift_small_08.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "gift.small.09",
+  "category": "gift.small",
+  "text": "Ada yang baik hati! Antrianmu saya majukan.",
+  "audio": "audio/gift_small_09.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "gift.small.10",
+  "category": "gift.small",
+  "text": "Makasih hadiahnya! Coach jadi semangat lagi.",
+  "audio": "audio/gift_small_10.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "gift.small.11",
+  "category": "gift.small",
+  "text": "Wah, dikasih hadiah. Sabar, giliranmu sebentar lagi.",
+  "audio": "audio/gift_small_11.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "gift.big.07",
+  "category": "gift.big",
+  "text": "SULTAN MASUK! Semua minggir, pintu dibuka khusus!",
+  "audio": "audio/gift_big_07.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "gift.big.08",
+  "category": "gift.big",
+  "text": "Hadiah besar! Ruangan ini langsung terang!",
+  "audio": "audio/gift_big_08.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "gift.big.09",
+  "category": "gift.big",
+  "text": "Wah, ini dukungan serius! Kamu langsung saya panggil!",
+  "audio": "audio/gift_big_09.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "gift.big.10",
+  "category": "gift.big",
+  "text": "Terima kasih banyak! Energi ruangan langsung penuh!",
+  "audio": "audio/gift_big_10.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "gift.big.11",
+  "category": "gift.big",
+  "text": "Dermawan sejati! Penonton, beri tepuk tangan!",
+  "audio": "audio/gift_big_11.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "event.happyhour.start.03",
+  "category": "event.happyhour.start",
+  "text": "Happy Hour! Kartu bagus lagi diskon, buruan komen!",
+  "audio": "audio/event_happyhour_start_03.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "event.happyhour.start.04",
+  "category": "event.happyhour.start",
+  "text": "Lampu disko nyala! Happy Hour Legend dimulai sekarang!",
+  "audio": "audio/event_happyhour_start_04.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "event.happyhour.end.03",
+  "category": "event.happyhour.end",
+  "text": "Lampu disko mati. Peluang kembali normal.",
+  "audio": "audio/event_happyhour_end_03.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "event.happyhour.end.04",
+  "category": "event.happyhour.end",
+  "text": "Happy Hour habis. Yang belum kebagian, sampai jumpa di Happy Hour berikutnya.",
+  "audio": "audio/event_happyhour_end_04.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "event.ngamuk.start.03",
+  "category": "event.ngamuk.start",
+  "text": "Sirene bunyi! Coach Ngamuk! Hari ini nggak ada kata manis!",
+  "audio": "audio/event_ngamuk_start_03.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "event.ngamuk.start.04",
+  "category": "event.ngamuk.start",
+  "text": "Saya lagi panas! Siap-siap dinilai tanpa ampun!",
+  "audio": "audio/event_ngamuk_start_04.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "event.ngamuk.end.03",
+  "category": "event.ngamuk.end",
+  "text": "Sirene mati. Saya tarik napas dulu. Oke, saya baik lagi.",
+  "audio": "audio/event_ngamuk_end_03.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "event.ngamuk.end.04",
+  "category": "event.ngamuk.end",
+  "text": "Ngamuknya selesai. Yang kena omel, jangan dimasukin hati ya.",
+  "audio": "audio/event_ngamuk_end_04.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "event.draftday.start.03",
+  "category": "event.draftday.start",
+  "text": "Draft Day! Sembilan tim siap rebutan pemain!",
+  "audio": "audio/event_draftday_start_03.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "event.draftday.start.04",
+  "category": "event.draftday.start",
+  "text": "Hari draft dimulai! Papan draft menyala, manajer siaga!",
+  "audio": "audio/event_draftday_start_04.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "event.draftday.end.03",
+  "category": "event.draftday.end",
+  "text": "Draft Day ditutup. Roster sudah terkunci.",
+  "audio": "audio/event_draftday_end_03.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "event.draftday.end.04",
+  "category": "event.draftday.end",
+  "text": "Draft Day selesai. Yang belum dapat tim, jangan nyerah.",
+  "audio": "audio/event_draftday_end_04.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "event.double.start.03",
+  "category": "event.double.start",
+  "text": "Double Scout! Dua kursi, dua nasib, satu coach!",
+  "audio": "audio/event_double_start_03.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "event.double.start.04",
+  "category": "event.double.start",
+  "text": "Pintu dibuka lebar! Dua pemain masuk sekaligus!",
+  "audio": "audio/event_double_start_04.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "event.double.end.03",
+  "category": "event.double.end",
+  "text": "Double Scout selesai. Kursi kedua saya simpan dulu.",
+  "audio": "audio/event_double_end_03.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "event.double.end.04",
+  "category": "event.double.end",
+  "text": "Kembali satu-satu. Mata saya butuh istirahat.",
+  "audio": "audio/event_double_end_04.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "event.musimbaru.start.03",
+  "category": "event.musimbaru.start",
+  "text": "Musim baru! Papan peringkat bersih, ayo rebut posisi teratas!",
+  "audio": "audio/event_musimbaru_start_03.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "event.musimbaru.start.04",
+  "category": "event.musimbaru.start",
+  "text": "Peluit musim baru dibunyikan! Siapa jadi bintang pertama?",
+  "audio": "audio/event_musimbaru_start_04.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "event.musimbaru.end.01",
+  "category": "event.musimbaru.end",
+  "text": "Musim ini ditutup. Terima kasih buat semua yang sudah ikut scouting!",
+  "audio": "audio/event_musimbaru_end_01.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "event.musimbaru.end.02",
+  "category": "event.musimbaru.end",
+  "text": "Musim selesai. Nama-nama di Wall of Legend tetap abadi.",
+  "audio": "audio/event_musimbaru_end_02.wav",
+  "weight": 1,
+  "cooldownTurns": 30,
+  "mode": "aman"
+ },
+ {
+  "id": "idle.11",
+  "category": "idle",
+  "text": "Halo? Ada orang? Ketik role kamu, ruangannya dingin nih.",
+  "audio": "audio/idle_11.wav",
+  "weight": 1,
+  "cooldownTurns": 5,
+  "mode": "aman"
+ },
+ {
+  "id": "idle.12",
+  "category": "idle",
+  "text": "Sepi. Saya sampai ngobrol sama papan draft.",
+  "audio": "audio/idle_12.wav",
+  "weight": 1,
+  "cooldownTurns": 5,
+  "mode": "aman"
+ },
+ {
+  "id": "idle.13",
+  "category": "idle",
+  "text": "Ayo dong, komen jungle, roam, gold, exp, atau mid.",
+  "audio": "audio/idle_13.wav",
+  "weight": 1,
+  "cooldownTurns": 5,
+  "mode": "aman"
+ },
+ {
+  "id": "idle.14",
+  "category": "idle",
+  "text": "Kalau nggak ada yang komen, saya scout kursi kosong aja nih.",
+  "audio": "audio/idle_14.wav",
+  "weight": 1,
+  "cooldownTurns": 5,
+  "mode": "aman"
+ },
+ {
+  "id": "idle.15",
+  "category": "idle",
+  "text": "Wall of Legend masih ada tempat kosong. Siapa yang mau ngisi?",
+  "audio": "audio/idle_15.wav",
+  "weight": 1,
+  "cooldownTurns": 5,
+  "mode": "aman"
+ },
+ {
+  "id": "idle.16",
+  "category": "idle",
+  "text": "Sembilan tim nunggu pemain baru. Komen role kamu sekarang.",
+  "audio": "audio/idle_16.wav",
+  "weight": 1,
+  "cooldownTurns": 5,
+  "mode": "aman"
+ },
+ {
+  "id": "idle.17",
+  "category": "idle",
+  "text": "Saya siap menilai. Jujur, cepat, dan kadang nyakitin.",
+  "audio": "audio/idle_17.wav",
+  "weight": 1,
+  "cooldownTurns": 5,
+  "mode": "aman"
+ },
+ {
+  "id": "idle.18",
+  "category": "idle",
+  "text": "Ketik nama tim incaran kamu juga, biar makin seru.",
+  "audio": "audio/idle_18.wav",
+  "weight": 1,
+  "cooldownTurns": 5,
+  "mode": "aman"
+ },
+ {
+  "id": "idle.19",
+  "category": "idle",
+  "text": "Laptop saya nganggur. Kasih saya kerjaan dong.",
+  "audio": "audio/idle_19.wav",
+  "weight": 1,
+  "cooldownTurns": 5,
+  "mode": "aman"
+ },
+ {
+  "id": "idle.20",
+  "category": "idle",
+  "text": "Masih sepi. Tes mental kalian dimulai dari berani komen.",
+  "audio": "audio/idle_20.wav",
+  "weight": 1,
+  "cooldownTurns": 5,
+  "mode": "aman"
+ },
+ {
+  "id": "limit.05",
+  "category": "limit",
+  "text": "Role kamu sudah habis semua. Kasih yang lain giliran dulu.",
+  "audio": "audio/limit_05.wav",
+  "weight": 1,
+  "cooldownTurns": 2,
+  "mode": "aman"
+ },
+ {
+  "id": "limit.06",
+  "category": "limit",
+  "text": "Kamu sudah dinilai di semua role. Saya hafal muka kamu sekarang.",
+  "audio": "audio/limit_06.wav",
+  "weight": 1,
+  "cooldownTurns": 2,
+  "mode": "aman"
+ },
+ {
+  "id": "limit.07",
+  "category": "limit",
+  "text": "Sudah cukup ya. Lima kali scout, lima kali kenangan.",
+  "audio": "audio/limit_07.wav",
+  "weight": 1,
+  "cooldownTurns": 2,
+  "mode": "aman"
+ },
+ {
+  "id": "limit.08",
+  "category": "limit",
+  "text": "Antrian penuh nama kamu. Giliran yang lain dulu.",
+  "audio": "audio/limit_08.wav",
+  "weight": 1,
+  "cooldownTurns": 2,
+  "mode": "aman"
+ },
+ {
+  "id": "limit.09",
+  "category": "limit",
+  "text": "Semua role sudah dicoba. Hasilnya nggak akan berubah walaupun kamu ngotot.",
+  "audio": "audio/limit_09.wav",
+  "weight": 1,
+  "cooldownTurns": 2,
+  "mode": "aman"
+ },
+ {
+  "id": "limit.10",
+  "category": "limit",
+  "text": "Kamu rajin banget. Tapi kursi ini bukan punya kamu sendiri.",
+  "audio": "audio/limit_10.wav",
+  "weight": 1,
+  "cooldownTurns": 2,
+  "mode": "aman"
+ },
+ {
+  "id": "limit.11",
+  "category": "limit",
+  "text": "Batas tercapai. Mampir lagi di sesi berikutnya ya.",
+  "audio": "audio/limit_11.wav",
+  "weight": 1,
+  "cooldownTurns": 2,
+  "mode": "aman"
+ },
+ {
+  "id": "limit.12",
+  "category": "limit",
+  "text": "Kamu sudah selesai. Sekarang jadi penonton yang baik, dukung yang lain.",
+  "audio": "audio/limit_12.wav",
+  "weight": 1,
+  "cooldownTurns": 2,
+  "mode": "aman"
+ },
+ {
+  "id": "mode.orang.dalam.naik.01",
+  "category": "mode.orang.dalam.naik",
+  "text": "Hmm, aslinya sih kamu poke. Cuma karena ada oleh-oleh, Prospect deh.",
+  "audio": "audio/mode_orang_dalam_naik_01.wav",
+  "weight": 1,
+  "cooldownTurns": 15,
+  "mode": "aman"
+ },
+ {
+  "id": "mode.orang.dalam.naik.02",
+  "category": "mode.orang.dalam.naik",
+  "text": "Yah, sebenarnya kamu dark system sih. Cuma gapapa, jangan bilang siapa-siapa, ya. Prospect.",
+  "audio": "audio/mode_orang_dalam_naik_02.wav",
+  "weight": 1,
+  "cooldownTurns": 15,
+  "mode": "aman"
+ },
+ {
+  "id": "mode.orang.dalam.naik.03",
+  "category": "mode.orang.dalam.naik",
+  "text": "Statmu tadi Rookie. Tapi amplopnya tebal, jadi kita anggap salah ketik. Prospect.",
+  "audio": "audio/mode_orang_dalam_naik_03.wav",
+  "weight": 1,
+  "cooldownTurns": 15,
+  "mode": "aman"
+ },
+ {
+  "id": "mode.orang.dalam.naik.04",
+  "category": "mode.orang.dalam.naik",
+  "text": "Ssst. Kartu aslimu sudah saya sobek. Ini kartu barumu. Prospect.",
+  "audio": "audio/mode_orang_dalam_naik_04.wav",
+  "weight": 1,
+  "cooldownTurns": 15,
+  "mode": "aman"
+ },
+ {
+  "id": "mode.orang.dalam.naik.05",
+  "category": "mode.orang.dalam.naik",
+  "text": "Kalau ditanya penonton, bilang aja kamu Prospect murni. Murni orang dalam.",
+  "audio": "audio/mode_orang_dalam_naik_05.wav",
+  "weight": 1,
+  "cooldownTurns": 15,
+  "mode": "aman"
+ },
+ {
+  "id": "mode.orang.dalam.naik.06",
+  "category": "mode.orang.dalam.naik",
+  "text": "Tadinya merah semua. Habis ada hadiah, tiba-tiba jadi Prospect. Ajaib ya.",
+  "audio": "audio/mode_orang_dalam_naik_06.wav",
+  "weight": 1,
+  "cooldownTurns": 15,
+  "mode": "aman"
+ },
+ {
+  "id": "mode.orang.dalam.naik.07",
+  "category": "mode.orang.dalam.naik",
+  "text": "Saya nggak lihat kartu yang tadi. Kamu juga nggak lihat. Prospect, deal?",
+  "audio": "audio/mode_orang_dalam_naik_07.wav",
+  "weight": 1,
+  "cooldownTurns": 15,
+  "mode": "aman"
+ },
+ {
+  "id": "mode.orang.dalam.naik.08",
+  "category": "mode.orang.dalam.naik",
+  "text": "Aslinya Rookie, tapi koneksi kamu luar biasa. Naik ke Prospect.",
+  "audio": "audio/mode_orang_dalam_naik_08.wav",
+  "weight": 1,
+  "cooldownTurns": 15,
+  "mode": "aman"
+ },
+ {
+  "id": "mode.orang.dalam.naik.09",
+  "category": "mode.orang.dalam.naik",
+  "text": "Saya sih jujur. Tapi hari ini kejujuran saya lagi cuti. Selamat, Prospect.",
+  "audio": "audio/mode_orang_dalam_naik_09.wav",
+  "weight": 1,
+  "cooldownTurns": 15,
+  "mode": "aman"
+ },
+ {
+  "id": "mode.orang.dalam.naik.10",
+  "category": "mode.orang.dalam.naik",
+  "text": "Mekanik kurang, makro kurang, tapi pengertianmu luar biasa. Prospect, lewat jalur belakang.",
+  "audio": "audio/mode_orang_dalam_naik_10.wav",
+  "weight": 1,
+  "cooldownTurns": 15,
+  "mode": "aman"
+ },
+ {
+  "id": "mode.orang.dalam.naik.11",
+  "category": "mode.orang.dalam.naik",
+  "text": "Jangan senyum dulu. Kamera lagi nyala. Prospect-nya disyukuri di luar aja.",
+  "audio": "audio/mode_orang_dalam_naik_11.wav",
+  "weight": 1,
+  "cooldownTurns": 15,
+  "mode": "aman"
+ },
+ {
+  "id": "mode.orang.dalam.naik.12",
+  "category": "mode.orang.dalam.naik",
+  "text": "Pintu depan ditutup buat kamu. Tapi pintu belakang terbuka lebar. Masuk, Prospect.",
+  "audio": "audio/mode_orang_dalam_naik_12.wav",
+  "weight": 1,
+  "cooldownTurns": 15,
+  "mode": "aman"
+ },
+ {
+  "id": "mode.orang.dalam.high.01",
+  "category": "mode.orang.dalam.high",
+  "text": "Statmu memang bagus. Hadiahnya cuma bikin saya makin yakin. Hehe.",
+  "audio": "audio/mode_orang_dalam_high_01.wav",
+  "weight": 1,
+  "cooldownTurns": 15,
+  "mode": "aman"
+ },
+ {
+  "id": "mode.orang.dalam.high.02",
+  "category": "mode.orang.dalam.high",
+  "text": "Bagus sih ini. Tapi kalau ada yang tanya, saya yang paling berjasa ya.",
+  "audio": "audio/mode_orang_dalam_high_02.wav",
+  "weight": 1,
+  "cooldownTurns": 15,
+  "mode": "aman"
+ },
+ {
+  "id": "mode.orang.dalam.high.03",
+  "category": "mode.orang.dalam.high",
+  "text": "Kamu sudah jago, terus masih kasih pelicin. Ini namanya double kill.",
+  "audio": "audio/mode_orang_dalam_high_03.wav",
+  "weight": 1,
+  "cooldownTurns": 15,
+  "mode": "aman"
+ },
+ {
+  "id": "mode.orang.dalam.high.04",
+  "category": "mode.orang.dalam.high",
+  "text": "Sebenarnya tanpa hadiah juga lolos. Tapi saya nggak nolak rezeki.",
+  "audio": "audio/mode_orang_dalam_high_04.wav",
+  "weight": 1,
+  "cooldownTurns": 15,
+  "mode": "aman"
+ },
+ {
+  "id": "mode.orang.dalam.high.05",
+  "category": "mode.orang.dalam.high",
+  "text": "Kartu bagus, hadiah lancar. Kamu paham cara kerja industri ini.",
+  "audio": "audio/mode_orang_dalam_high_05.wav",
+  "weight": 1,
+  "cooldownTurns": 15,
+  "mode": "aman"
+ },
+ {
+  "id": "mode.orang.dalam.high.06",
+  "category": "mode.orang.dalam.high",
+  "text": "Saya puji karena kamu bagus. Bukan karena amplopnya. Sebagian besar.",
+  "audio": "audio/mode_orang_dalam_high_06.wav",
+  "weight": 1,
+  "cooldownTurns": 15,
+  "mode": "aman"
+ },
+ {
+  "id": "mode.orang.dalam.high.07",
+  "category": "mode.orang.dalam.high",
+  "text": "Ini pemain bersih. Bersih banget. Sampai dompet saya ikut bersih. Eh, penuh.",
+  "audio": "audio/mode_orang_dalam_high_07.wav",
+  "weight": 1,
+  "cooldownTurns": 15,
+  "mode": "aman"
+ },
+ {
+  "id": "mode.orang.dalam.high.08",
+  "category": "mode.orang.dalam.high",
+  "text": "Wah, udah jago, royal lagi. Nanti saya rekomendasiin pakai huruf tebal. Paling tebal.",
+  "audio": "audio/mode_orang_dalam_high_08.wav",
+  "weight": 1,
+  "cooldownTurns": 15,
+  "mode": "aman"
+ },
+ {
+  "id": "mode.orang.dalam.draft.01",
+  "category": "mode.orang.dalam.draft",
+  "text": "Tadinya mereka nolak. Saya telepon manajernya sebentar. Oke, kamu diterima.",
+  "audio": "audio/mode_orang_dalam_draft_01.wav",
+  "weight": 1,
+  "cooldownTurns": 15,
+  "mode": "aman"
+ },
+ {
+  "id": "mode.orang.dalam.draft.02",
+  "category": "mode.orang.dalam.draft",
+  "text": "Tim incaranmu langsung setuju. Aneh ya, padahal biasanya pilih-pilih.",
+  "audio": "audio/mode_orang_dalam_draft_02.wav",
+  "weight": 1,
+  "cooldownTurns": 15,
+  "mode": "aman"
+ },
+ {
+  "id": "mode.orang.dalam.draft.03",
+  "category": "mode.orang.dalam.draft",
+  "text": "Kursinya sudah penuh, tapi buat kamu selalu ada kursi tambahan. Seperti kamu yang kasih tambahan buatku.",
+  "audio": "audio/mode_orang_dalam_draft_03.wav",
+  "weight": 1,
+  "cooldownTurns": 15,
+  "mode": "aman"
+ },
+ {
+  "id": "mode.orang.dalam.draft.04",
+  "category": "mode.orang.dalam.draft",
+  "text": "Diterima! Belum siap tim utama, masuk akademi dulu. Yang penting masuk ke kantong.",
+  "audio": "audio/mode_orang_dalam_draft_04.wav",
+  "weight": 1,
+  "cooldownTurns": 15,
+  "mode": "aman"
+ },
+ {
+  "id": "mode.orang.dalam.draft.05",
+  "category": "mode.orang.dalam.draft",
+  "text": "Manajernya bilang kamu pemain titipan. Saya bilang, titipan yang berkualitas.",
+  "audio": "audio/mode_orang_dalam_draft_05.wav",
+  "weight": 1,
+  "cooldownTurns": 15,
+  "mode": "aman"
+ },
+ {
+  "id": "mode.orang.dalam.draft.06",
+  "category": "mode.orang.dalam.draft",
+  "text": "Selamat, kamu diterima. Jangan tanya kenapa, nikmati aja.",
+  "audio": "audio/mode_orang_dalam_draft_06.wav",
+  "weight": 1,
+  "cooldownTurns": 15,
+  "mode": "aman"
  }
 ]

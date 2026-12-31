@@ -42,12 +42,24 @@ export function App() {
   const [toast, setToast] = useState<{ text: string; bad: boolean } | null>(null);
   const [lines, setLines] = useState<Lines>({});
 
-  useEffect(() => {
+  const fetchLines = () =>
     fetch('/api/lines')
       .then((r) => r.json())
       .then(setLines)
       .catch(() => {});
+  useEffect(() => {
+    void fetchLines();
   }, []);
+
+  const reloadLines = async () => {
+    try {
+      const r = await post<{ lines: number; added: number; removed: number; warnings: string[] }>('/api/lines/reload');
+      await fetchLines();
+      setToast({ text: `Kalimat dimuat ulang: ${r.lines} (+${r.added}/-${r.removed}), ${r.warnings.length} peringatan`, bad: false });
+    } catch (e) {
+      setToast({ text: `Reload kalimat gagal, kalimat lama tetap dipakai: ${(e as Error).message}`, bad: true });
+    }
+  };
 
   useEffect(() => {
     if (!toast) return;
@@ -93,18 +105,23 @@ export function App() {
           <MonitorPanel snap={snap} />
           <ModerationPanel snap={snap} act={act} />
           <BoardsPanel snap={snap} teamName={teamName} />
-          {snap.warnings.length > 0 && (
-            <Panel title="Peringatan konfigurasi" note={String(snap.warnings.length)}>
+          <Panel title="Kalimat Coach & peringatan" note={snap.warnings.length ? String(snap.warnings.length) : undefined}>
+            <p className="muted small">
+              {Object.keys(lines).length} kalimat. Ubah lines.json atau file audio lalu klik Reload: dibaca ulang tanpa restart dan tanpa
+              memutus sesi.
+            </p>
+            <button onClick={() => void reloadLines()}>Reload kalimat</button>
+            {snap.warnings.length > 0 && (
               <details>
-                <summary>Lihat daftar</summary>
+                <summary>Lihat peringatan</summary>
                 <ul className="warnings">
                   {snap.warnings.map((w) => (
                     <li key={w}>{w}</li>
                   ))}
                 </ul>
               </details>
-            </Panel>
-          )}
+            )}
+          </Panel>
         </div>
       </main>
     </div>
@@ -322,7 +339,8 @@ function QueuePanel({ snap, act }: { snap: OperatorSnapshot; act: Act }) {
               <span className="name">{e.name}</span>
               <span className="muted">
                 {e.role === 'scout' ? 'acak' : ROLE_LABELS[e.role]}
-                {e.team && ` · ${snap.teams.find((t) => t.id === e.team)?.name ?? e.team}`}
+                {e.team &&
+                  ` · ${e.teamAlias ? `${e.teamAlias.toUpperCase()} -> ` : ''}${snap.teams.find((t) => t.id === e.team)?.name ?? e.team}`}
               </span>
               <span className="row-actions">
                 <button className="ghost" title="Pindahkan ke atas" onClick={() => act(`/api/queue/${e.id}/top`)} disabled={i === 0}>
@@ -488,6 +506,30 @@ function ConfigPanel({ snap, act }: { snap: OperatorSnapshot; act: Act }) {
           <small>Kalimat pedas hanya saat Coach Ngamuk. Mati = tidak pernah muncul.</small>
         </span>
       </label>
+      <label className="toggle">
+        <input type="checkbox" checked={c.aliasesEnabled} onChange={(e) => act('/api/config', { aliasesEnabled: e.target.checked })} />
+        <span>
+          aliases.enabled
+          <small>Saklar darurat alias tim (mis. btr → BEGITRON). Mati = hanya nama parodi yang terbaca. Berlaku sampai server restart.</small>
+        </span>
+      </label>
+      <h3>Alias tim incaran</h3>
+      <p className="muted small">Hanya dibaca dari komentar. Yang tampil ke penonton selalu nama parodi.</p>
+      <table className="aliases">
+        <tbody>
+          {snap.teams.map((t) => (
+            <tr key={t.id} className={c.aliasesEnabled ? '' : 'muted'}>
+              <th>{t.name}</th>
+              <td>
+                <code>{t.keyword}</code>
+                {t.aliases.map((a) => (
+                  <code key={a}>{a}</code>
+                ))}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
       <form
         className="sim-row"
         onSubmit={(e) => {

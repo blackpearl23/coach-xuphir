@@ -8,3 +8,6 @@ data/*.db-*
 # dotnet (unity/Tools~)
 bin/
 obj/
+
+# Hasil rekaman video promo (besar, dibuat ulang dari Unity)
+recordings/

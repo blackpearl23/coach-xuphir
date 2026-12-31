@@ -62,6 +62,8 @@ namespace CoachXuphir.Core
         public List<LabeledId> Events = new List<LabeledId>();
         public TurnTiming Turn = new TurnTiming();
         public string AssetsBase = "/media/";
+        /// <summary>config.yaml room.bannerSway: banner motto di atas papan map berayun halus.</summary>
+        public bool BannerSway = true;
         public Dictionary<string, LineInfo> Lines = new Dictionary<string, LineInfo>();
 
         public TeamInfo Team(string id)
@@ -154,14 +156,23 @@ namespace CoachXuphir.Core
                 b.Turn.DoneTimeoutMs = turn.Num("doneTimeoutMs", d.DoneTimeoutMs);
             }
             b.AssetsBase = o.Str("assetsBase", "/media/");
-            foreach (var l in o.Arr("lines"))
+            b.BannerSway = o.Obj("room")?.Bool("bannerSway", true) ?? true;
+            b.Lines = ParseLines(o.Arr("lines"));
+            return b;
+        }
+
+        /// <summary>Daftar kalimat dari bootstrap atau pesan lines.update. Entri tanpa id dilewati.</summary>
+        public static Dictionary<string, LineInfo> ParseLines(IList<object> arr)
+        {
+            var lines = new Dictionary<string, LineInfo>();
+            foreach (var l in arr)
             {
                 var d = l.AsObj();
-                var id = d.Str("id");
+                var id = d?.Str("id");
                 if (id == null) continue;
-                b.Lines[id] = new LineInfo { Id = id, Category = d.Str("category"), Text = d.Str("text", ""), Audio = d.Str("audio") };
+                lines[id] = new LineInfo { Id = id, Category = d.Str("category"), Text = d.Str("text", ""), Audio = d.Str("audio") };
             }
-            return b;
+            return lines;
         }
 
         private static List<LabeledId> ParseLabeled(IList<object> arr, List<LabeledId> fallback)

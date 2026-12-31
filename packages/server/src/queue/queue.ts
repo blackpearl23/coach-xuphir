@@ -7,6 +7,8 @@ export interface QueueEntry {
   name: string;
   role: RequestedRole;
   team: string | null;
+  /** Alias yang terbaca untuk tim incaran (mis. "btr"); hanya untuk log/operator. */
+  teamAlias?: string;
   lane: QueueLane;
   enqueuedAt: number;
   /** Total koin gift selama mengantri (untuk giftBoost). */
@@ -106,10 +108,22 @@ export class ScoutQueue {
     return [...this.lanes[2], ...this.lanes[1], ...this.lanes[0]];
   }
 
+  /** Tampilan antrian untuk Unity/publik: tanpa alias. */
   view(limit = Infinity): QueueItemView[] {
     return this.list()
       .slice(0, limit)
       .map((e) => ({ id: e.id, userId: e.viewer.userId, name: e.name, role: e.role, team: e.team, lane: e.lane }));
+  }
+
+  /** Tampilan antrian untuk Operator Panel: ditambah alias yang terbaca. */
+  operatorView(limit = Infinity): QueueItemView[] {
+    return this.list()
+      .slice(0, limit)
+      .map((e) => {
+        const v: QueueItemView = { id: e.id, userId: e.viewer.userId, name: e.name, role: e.role, team: e.team, lane: e.lane };
+        if (e.teamAlias) v.teamAlias = e.teamAlias;
+        return v;
+      });
   }
 
   clear(): void {

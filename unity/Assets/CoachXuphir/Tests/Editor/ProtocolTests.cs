@@ -16,6 +16,7 @@ namespace CoachXuphir.Tests
         {
             "turn.start", "card.reveal", "turn.result", "turn.skip", "queue.update", "leaderboard.update", "legend.add",
             "energy.update", "event.start", "event.end", "fx.gift", "coach.say", "session.start", "session.end", "audio.volume",
+            "lines.update",
         };
 
         private static string FixturePath([CallerFilePath] string here = "")
@@ -45,6 +46,23 @@ namespace CoachXuphir.Tests
             Assert.AreEqual(1f, clamp.Voice);
             Assert.AreEqual(0f, clamp.Sfx);
             Assert.AreEqual(0.5f, clamp.Music, 1e-4);
+        }
+
+        [Test]
+        public void Reload_kalimat_dan_salam_akhir_musim()
+        {
+            var lu = Parsed().OfType<LinesUpdateMsg>().Single();
+            Assert.AreEqual(3, lu.Lines.Count);
+            foreach (var l in lu.Lines.Values)
+            {
+                Assert.IsNotEmpty(l.Category, l.Id);
+                StringAssert.StartsWith("audio/", l.Audio, l.Id);
+            }
+            var season = Parsed().OfType<CoachSayMsg>().Single(m => m.Reason == "season");
+            StringAssert.StartsWith("event.musimbaru.end.", season.LineId);
+            var manual = (LinesUpdateMsg)Protocol.Parse("{\"type\":\"lines.update\",\"lines\":[{\"id\":\"a\",\"category\":\"idle\",\"text\":\"t\",\"audio\":\"audio/a.wav\"},{\"text\":\"tanpa id\"}]}");
+            Assert.AreEqual(1, manual.Lines.Count);
+            Assert.AreEqual("audio/a.wav", manual.Lines["a"].Audio);
         }
 
         [Test]
@@ -169,6 +187,15 @@ namespace CoachXuphir.Tests
             Assert.AreEqual("Halo \"mid\"", b.Line("intro.mid.01").Text);
             Assert.AreEqual("audio/intro_mid_01.wav", b.Line("intro.mid.01").Audio);
             Assert.AreEqual(30000, b.Turn.DoneTimeoutMs);
+            Assert.IsTrue(b.BannerSway, "tanpa room: banner berayun (bawaan)");
+        }
+
+        [Test]
+        public void Bootstrap_room_bannerSway_dari_config_yaml()
+        {
+            Assert.IsFalse(BootstrapData.Parse("{\"room\":{\"bannerSway\":false}}").BannerSway);
+            Assert.IsTrue(BootstrapData.Parse("{\"room\":{\"bannerSway\":true}}").BannerSway);
+            Assert.IsTrue(BootstrapData.Parse("{\"room\":{}}").BannerSway);
         }
 
         [Test]

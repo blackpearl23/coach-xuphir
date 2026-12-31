@@ -31,7 +31,8 @@ dicetak saat server mulai.
 | `npm test` | semua test (vitest): server + bridge |
 | `npm run typecheck` | cek tipe server + panel + bridge |
 | `npm run bridge -- --user <username>` | Event Bridge: LIVE TikTok → Game Server (lihat bawah) |
-| `npm run sim:1h` | simulasi sesi 1 jam dengan jam virtual (beberapa detik) |
+| `npm run sim:1h` | simulasi sesi 1 jam dengan jam virtual (beberapa detik); `-- --minutes 5` untuk durasi lain |
+| `npm run check:lines` | cek `config/lines.json`: field, id ganda, mode, audio ada dan terbaca, jumlah per kategori, kategori tak terpakai (`-- --all` untuk daftar lengkap) |
 | `npm run sim:1h -- --realtime` | sesi 1 jam sungguhan + server, DB `data/sim.db` (panel/Unity bisa tersambung); **jangan bersamaan dengan `npm run dev`** (port 7420 bentrok → `[GAGAL START]`), atau pakai `PORT=7421` |
 | `npm run unity:check` | kompilasi kode Unity melawan DLL Unity + test EditMode (tanpa editor, butuh .NET 8) |
 | `npm run unity:test` | test EditMode Unity saja |
@@ -44,7 +45,7 @@ dicetak saat server mulai.
 ```
 config/                 semua angka dan teks yang bisa diatur (tanpa ubah kode)
   config.yaml           durasi giliran, tier, bobot OVR, event, toggle
-  teams.json            9 tim fiktif: nama, warna, rival, bobot draft, tier minimal tim incaran
+  teams.json            9 tim fiktif: nama, warna, rival, bobot draft, tier minimal tim incaran, alias keyword
   gifts.json            ambang koin gift kecil/besar, tabel boost, ukuran efek
   keywords.json         keyword dan alias role
   lines.json            bank kalimat Coach
@@ -68,6 +69,92 @@ packages/bridge         Event Bridge TikTok LIVE (tiktok-live-connector → /ws/
   src/link.ts           sambungan ke Game Server: sambung ulang otomatis, antrean saat putus
 data/                   coach.db (SQLite)
 ```
+
+## Keyword komentar
+
+Tidak peka huruf besar/kecil; tanda baca dan emoji dibuang; harus kata utuh (`btr` cocok, `subtract` tidak).
+Role pertama yang disebut dipakai, begitu juga tim pertama. Tim saja tanpa role = `scout`.
+
+| Role | Keyword (`config/keywords.json`) |
+| --- | --- |
+| Jungle | `jungle`, `jg` |
+| Roam | `roam`, `roamer` |
+| Gold | `gold`, `mm` |
+| EXP | `exp`, `explane` |
+| Mid | `mid`, `midlane` |
+| Acak | `all`, `scout` |
+
+Tim incaran (`config/teams.json`): keyword utama = nama parodi; `aliases` ikut dibaca.
+
+| Tim (tampil) | Keyword | Alias |
+| --- | --- | --- |
+| EPOS | `epos` | `evos` |
+| PPQ | `ppq` | `rrq` |
+| ONIK | `onik` | `onic` |
+| NAPI | `napi` | `navi` |
+| BEGITRON | `begitron` | `btr`, `bigetron` |
+| DEWI | `dewi` | `dewa`, `dewaunited` |
+| GIKPAM | `gikpam` | `geek`, `geekfam` |
+| ALTERBOGE | `alterboge` | `ae`, `alterego` |
+| LIKUID | `likuid` | `tlid`, `liquid` |
+
+- **Alias hanya untuk membaca input.** Yang tampil di layar, kartu, papan draft, log publik, dan dialog Coach
+  selalu nama parodi; pesan untuk Unity hanya membawa id tim. Alias yang terbaca hanya terlihat di
+  Operator Panel (antrian: `BTR -> BEGITRON`) dan log server.
+- Nama panjang boleh ditulis terpisah spasi: `alter ego`, `geek fam`, `dewa united`. Parser menggabungkan
+  sampai 3 kata berurutan bila hasilnya minimal 6 huruf (jadi `a e` tidak terbaca `ae`).
+- Alias pendek yang juga kata biasa (`ae`, `dewa`) tetap dihitung: `gold ae` = ALTERBOGE, `mainnya dewa` = DEWI.
+- Saklar darurat: `aliases.enabled` di `config.yaml` (default `true`), juga toggle di panel Konfigurasi
+  (berlaku sampai server restart). Mati = hanya nama parodi yang terbaca.
+- Alias tidak boleh sama dengan keyword role/scout atau keyword/alias tim lain: server menolak start.
+
+## Kalimat Coach (lines.json)
+
+- `npm run check:lines` memeriksa semua kalimat tanpa menyalakan server dan keluar dengan kode 1 bila ada
+  masalah. Pemeriksaan yang sama jalan saat server start: entri rusak dibuang, audio hilang/rusak dicetak
+  sebagai peringatan (server tetap jalan) dan tampil di panel.
+- **Reload kalimat** (panel, kotak "Kalimat Coach & peringatan"; atau `POST /api/lines/reload`) membaca ulang
+  lines.json dan mengecek audionya tanpa restart dan tanpa memutus sesi. Unity menerima `lines.update` dan
+  memuat audio baru/berubah di latar. File yang rusak atau tanpa kalimat valid ditolak; kalimat lama tetap dipakai.
+- Pedas hanya saat Coach Ngamuk aktif **dan** `allowSpicy` menyala. `cooldownTurns` dihormati, dan kalimat yang
+  sama tidak keluar dua kali berturut-turut dalam satu kategori (kecuali kategori itu hanya punya satu kalimat).
+- `event.musimbaru.end` diputar saat **Akhiri sesi** (`coach.say` alasan `season`), sebelum `session.end`.
+- `dialog.orangDalamOnly` di `config.yaml` memindahkan kalimat tertentu ke kategori Mode Orang Dalam tanpa
+  mengubah lines.json. Saat ini `react.pro.02` → `mode.orang.dalam.high`, jadi tidak keluar sebagai reaksi Pro biasa.
+- Kategori `mode.orang.dalam.naik/high/draft` sudah dikenali Dialog Engine, tetapi pemicunya belum dibuat.
+- Daftar kategori yang dipakai kode ada di `packages/server/src/dialog/categories.ts`.
+
+## Video promo VT 5 (scene PromoVT5)
+
+Video promo 60 detik 9:16 dirender dari Unity, tanpa Game Server. Semua teks, detik, kamera, aksi, suara, dan
+data kartu ada di **`docs/vt/vt5/vt5_timeline.json`**. Mengubah video cukup lewat JSON itu, tanpa menyentuh kode.
+
+| Ubah | Di JSON |
+| --- | --- |
+| Teks layar | `shots[].text[]` (`text` atau `lines` + `lineTimes`, `style`: `huge`/`big`), `label`, `stamps`, `badge`, `comment` (`place`: `middle`/`top`), `cta` |
+| Detik | `at` / `until` di tiap item, `start`/`end` shot (hard cut ada di `start`) |
+| Subtitle | `voices.<id>.text` (otomatis tampil selama klip diputar + `subtitles.holdAfter`) |
+| Suara | `shots[].voice[]` / `sfx[]` (`at`, `gainDb`); file ada di tabel `voices` dan `sfx` |
+| Musik/ducking | `audio.music.points` (gain per detik), `audio.duckDb`, `audio.targetLufs` |
+| Kamera | `shots[].camera`: `marker` (`Coach`, `Wide`, `Door`, `Card`, `banner`, `bannerCoach`, `board`, `board:dewi`, `sarjanaFace`), `move` (`cut`, `zoomShake`, `whip`, `pan`, `panTo`, `dolly`, `follow`) |
+| Aksi | `shots[].actions[]` (`coach.*`, `sarjana.*`, `prop.*`, `card.*`, `room.*`, `fx.*`) |
+| Data | `data` (username, kartu Rookie 52 / Prospect 61 + statistik, tim) |
+| Hook | `hooks.A/B/C`: hanya shot 1–3 (0–5 detik) yang berbeda |
+
+- Bangun scene: **Coach Xuphir → Promo VT5 → Bangun scene PromoVT5**. Hasilnya `Assets/Scenes/PromoVT5.unity`,
+  prefab `Assets/Promo/VT5/Prefabs/Avatar_Sarjana(2).prefab`, dan referensi prop untuk panel uji di CoachTest.
+  Tekan Play di scene itu untuk preview (hook dari field `hook`, atau env `XUPHIR_PROMO_HOOK`).
+- Rekam (Unity Recorder 1080×1920, 30 fps): **Coach Xuphir → Promo VT5 → Rekam hook A, B, C**, atau dari command line
+  `Unity -projectPath unity -executeMethod CoachXuphir.EditorTools.PromoVT5Recorder.Cli -promoHooks A,B,C -promoOut <folder>`.
+  Ketiga hook direkam dalam satu sesi Play. Video mentah, mix audio (`*_mix.wav`), dan laporan masuk ke folder itu.
+- Finishing: `python unity/Tools~/Promo/vt5_finish.py --raw <folder> --out recordings/vt5`. Skrip ini memotong tepat
+  1800 frame, memasang mix audio sebagai AAC, mengecek durasi, cut, sinkron, LUFS, dan true peak, lalu membuat
+  `VT5_contact_sheet.png`. Butuh ffmpeg.
+- Audio dicampur di Unity per sampel (PromoAudioMix): suara/SFX di detiknya, langkah kaki dihitung dari model
+  animator, musik di-duck −8 dB saat ada yang bicara, lalu dinormalisasi ke −14 LUFS (BS.1770) dengan limiter.
+  SFX dan musik chiptune buatan sendiri dibuat ulang dengan `python unity/Tools~/Promo/vt5_synth.py`.
+- Scene CoachTest otomatis mendapat panel **Uji prop VT5** (pojok kanan atas): topi, ijazah, buka/tutup, jatuhkan,
+  tukar ke amplop.
 
 ## Event Bridge TikTok LIVE
 

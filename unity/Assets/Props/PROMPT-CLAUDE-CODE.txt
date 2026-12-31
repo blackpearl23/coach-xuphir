@@ -1,0 +1,30 @@
+Konteks: proyek Coach Xuphir. Prop baru untuk video promo VT 5 (dan bisa dipakai di game nanti):
+unity/Assets/Props/topi_toga.glb, map_ijazah.glb, amplop.glb. Baca BACA-DULU.txt di folder itu.
+Tunjukkan rencana singkat dulu.
+
+1. Import
+   - glTFast, tekstur palet Filter Mode = Point, Compression = None. Material URP Lit/Simple Lit.
+
+2. Komponen PropAttach
+   - Pasang prop ke tulang avatar: topi toga ke "head", ijazah dan amplop ke "arm_lower_R",
+     dengan offset dari BACA-DULU.txt (bisa diatur di Inspector).
+   - Prefab "Avatar_Sarjana" = player_exp_a + topi toga + map ijazah di tangan.
+     Prefab "Avatar_Sarjana2" = player_exp_b + topi toga.
+   - Fungsi: SwapHandProp(ijazah -> amplop) dengan animasi kecil (tangan masuk saku, keluar membawa amplop).
+
+3. Animasi prop
+   - Tassel topi toga: ayun lembut (rotasi Z +-12 derajat) mengikuti gerak kepala dan langkah.
+   - Map ijazah: OpenDiploma() memutar CoverHinge 0 -> -150 derajat dalam 0,4 s; CloseDiploma() sebaliknya.
+   - DropDiploma(): map lepas dari tangan dan jatuh ke lantai (Rigidbody sementara, 1 detik, lalu diam).
+
+4. PromoRecorder (scene rekam VT, kalau sudah ada tambahkan; kalau belum buat yang sederhana)
+   - Langkah VT 5: Sarjana masuk membawa ijazah -> Coach "membaca" ijazah (OpenDiploma di meja)
+     -> shot 3 DropDiploma -> shot 11-12 SwapHandProp ke amplop -> Mode Orang Dalam.
+   - Ikuti urutan waktu di storyboard VT 5 (15 shot, 60 detik). Kamera pakai marker ruangan.
+   - Rekam Unity Recorder 1080x1920, 30 fps.
+
+5. Uji
+   - CoachTest.unity: tombol pasang/lepas topi, buka/tutup ijazah, jatuhkan ijazah, tukar ke amplop.
+   - Topi tidak tembus kepala/rambut di Camera_Coach dan Camera_Wide; ijazah tidak tembus badan.
+
+Batasan: jangan ubah logika Game Server dan model avatar asli. Ringkas perubahan + screenshot.

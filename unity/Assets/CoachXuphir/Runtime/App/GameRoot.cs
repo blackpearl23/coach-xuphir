@@ -17,6 +17,7 @@ namespace CoachXuphir
         {
             if (FindAnyObjectByType<GameRoot>() != null) return;
             if (FindAnyObjectByType<CoachTestBench>() != null) return; // scene uji Coach, tanpa Game Server
+            if (FindAnyObjectByType<Promo.PromoDirector>() != null) return; // scene video promo, tanpa Game Server
             if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-noAutoStart") >= 0) return;
             new GameObject("CoachXuphir").AddComponent<GameRoot>();
         }
@@ -246,6 +247,7 @@ namespace CoachXuphir
                     Sequencer.Timing = data.Turn;
                     audioLibrary.Configure(data, Connection);
                     if (!bootstrapped) room.draftBoard.SetTeams(data.Teams, Connection, data.AssetsBase, images);
+                    if (room.banner != null) room.banner.SetSway(data.BannerSway);
                     bootstrapped = true;
                     break;
                 case ConnectionEventKind.Connected:
@@ -334,6 +336,10 @@ namespace CoachXuphir
                     break;
                 case CoachSayMsg say:
                     OnCoachSay(say, now);
+                    break;
+                case LinesUpdateMsg lu:
+                    if (data != null) audioLibrary.UpdateLines(lu.Lines);
+                    Debug.Log($"[CoachXuphir] kalimat dimuat ulang: {lu.Lines.Count}");
                     break;
                 case SessionMsg s:
                     sessionActive = s.Started;

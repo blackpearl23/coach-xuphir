@@ -1,0 +1,17 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c419cdb7ca85c8640acf33b4f8a46bac, type: 3}
+  m_Name: PromoProps
+  m_EditorClassIdentifier: CoachXuphir.Runtime::CoachXuphir.Promo.PromoPropSet
+  toga: {fileID: -4683310174790776080, guid: e6792b83cc068494ab0ff25383083124, type: 3}
+  ijazah: {fileID: -1023400402719392653, guid: 9fcae843d45fbb94ab2489fd542ea70f, type: 3}
+  amplop: {fileID: -630864934575139729, guid: 3890ff7efeabd9e448119f2eab48ea1a, type: 3}

@@ -182,8 +182,14 @@ namespace CoachXuphir.Core
     public sealed class CoachSayMsg : DisplayMessage
     {
         public string LineId;
-        /// <summary>idle | gift | limit</summary>
+        /// <summary>idle | gift | limit | season</summary>
         public string Reason;
+    }
+
+    /// <summary>Operator menekan "Reload kalimat": daftar kalimat lengkap yang baru.</summary>
+    public sealed class LinesUpdateMsg : DisplayMessage
+    {
+        public Dictionary<string, LineInfo> Lines = new Dictionary<string, LineInfo>();
     }
 
     public sealed class SessionMsg : DisplayMessage
@@ -281,6 +287,9 @@ namespace CoachXuphir.Core
                     break;
                 case "coach.say":
                     msg = new CoachSayMsg { LineId = o.Str("lineId"), Reason = o.Str("reason", "idle") };
+                    break;
+                case "lines.update":
+                    msg = new LinesUpdateMsg { Lines = BootstrapData.ParseLines(o.Arr("lines")) };
                     break;
                 case "session.start":
                 case "session.end":

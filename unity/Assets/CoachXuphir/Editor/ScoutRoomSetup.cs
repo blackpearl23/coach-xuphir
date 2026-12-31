@@ -63,11 +63,20 @@ namespace CoachXuphir.EditorTools
         public const float WideDistance = 7.6f;
         public const float WideHeight = 2.0f;
         /// <summary>Naikkan bila tata letak prefab berubah: prefab lama dibuat ulang otomatis.</summary>
-        public const string LayoutMarker = "Layout_v4";
+        public const string LayoutMarker = "Layout_v5";
         /// <summary>Tengah Draft Board (arah hadap saat selebrasi).</summary>
         public static readonly Vector3 BoardCenter = G(1.0f, 0, -2.5f);
         public static readonly Vector3 CoatStandTo = G(-1.9f, 0, 2.15f);
         public static readonly Vector3 TrashBinTo = G(-1.9f, 0, 1.28f);
+        /// <summary>Papan map (node Whiteboard) diturunkan 7 voxel supaya banner motto muat di bawah neon.</summary>
+        public const float WhiteboardDrop = 0.35f;
+        /// <summary>Rak trofi di bawahnya ikut turun, 1 voxel lebih jauh: di glb ujung piala sudah menyentuh tepi bawah papan.</summary>
+        public const float TrophyShelfDrop = 0.40f;
+        public const string BannerTexturePath = "Assets/Art/Room/banner_motto.png";
+        public const float BannerAspect = 2262f / 763f;
+        /// <summary>Jarak banner dari permukaan dinding (anti z-fighting) dan dari bawah neon.</summary>
+        public const float BannerWallOffset = 0.01f;
+        public const float BannerNeonGap = 0.02f;
         public const float PlayerSeatHeight = 0.57f;
         public const float CoachSeatHeight = 0.5f;
 
@@ -91,14 +100,14 @@ namespace CoachXuphir.EditorTools
 
         private static void AutoSetup()
         {
-            if (SessionState.GetBool("CoachXuphir.ScoutRoomSetup.v4", false)) return;
+            if (SessionState.GetBool("CoachXuphir.ScoutRoomSetup.v5", false)) return;
             if (!File.Exists(ModelPath) || (File.Exists(PrefabPath) && IsCurrentLayout())) return;
             if (EditorApplication.isPlayingOrWillChangePlaymode || EditorApplication.isCompiling || EditorApplication.isUpdating)
             {
                 EditorApplication.delayCall += AutoSetup;
                 return;
             }
-            SessionState.SetBool("CoachXuphir.ScoutRoomSetup.v4", true);
+            SessionState.SetBool("CoachXuphir.ScoutRoomSetup.v5", true);
             if (AssetDatabase.LoadAssetAtPath<GameObject>(ModelPath) == null)
             {
                 Debug.LogWarning($"[CoachXuphir] {ModelPath} belum terimpor sebagai model (glTFast). Jalankan Coach Xuphir → Ruangan → Buat Prefab ScoutRoom.");
@@ -370,6 +379,7 @@ namespace CoachXuphir.EditorTools
                 BuildVolume(root.transform);
                 BuildFx(root.transform, inst.transform, room);
                 BuildDraftBoard(inst.transform, room);
+                BuildBanner(root.transform, inst.transform, room);
                 BuildWall(root.transform, inst.transform, room, materials);
                 BuildShots(root.transform, inst.transform, room);
                 BuildColliders(inst.transform, room);
@@ -428,6 +438,10 @@ namespace CoachXuphir.EditorTools
         /// <summary>Gantungan jas dan tempat sampah digeser keluar lajur pemain; kursi pemain dipindah ke depan meja.</summary>
         private static void MoveProps(Transform inst)
         {
+            // Papan map turun (override di prefab; scout_room.glb tidak diubah). Rak trofi + piala di bawahnya ikut turun.
+            Need(inst, "Whiteboard").position += Vector3.down * WhiteboardDrop;
+            Need(inst, "TrophyShelf").position += Vector3.down * TrophyShelfDrop;
+
             var coat = Need(inst, "CoatStand");
             coat.position = CoatStandTo;
             coat.rotation = Quaternion.Euler(0, 180, 0) * coat.rotation;
@@ -909,6 +923,81 @@ namespace CoachXuphir.EditorTools
         }
 
         /// <summary>MeshCollider statis di benda padat (untuk uji tembus; tidak dipakai gameplay).</summary>
+        /// <summary>
+        /// Banner motto (banner_motto.png, rantai ±16% atas) di atas papan map: Quad selebar papan, rasio 2262:763,
+        /// 0,01 m di depan dinding belakang, ujung atas rantai tergantung 2 cm di bawah garis neon ungu.
+        /// Poros di titik gantung atas (ayunan Z ±0,5°). Material URP Unlit + Alpha Clipping 0,5 (opaque, bukan Transparent).
+        /// </summary>
+        private static void BuildBanner(Transform root, Transform inst, RoomView room)
+        {
+            if (AssetDatabase.IsValidFolder(RoomArtImportRules.Folder.TrimEnd('/'))) RoomArtImportRules.ReimportAll();
+            var tex = AssetDatabase.LoadAssetAtPath<Texture2D>(BannerTexturePath);
+            if (tex == null)
+            {
+                Debug.LogWarning($"[CoachXuphir] {BannerTexturePath} tidak ada: Banner_Motto dilewati.");
+                return;
+            }
+            var board = Bounds(Need(inst, "Whiteboard"));
+            var neon = Bounds(Need(inst, "Neon_Back"));
+            var width = board.size.x;
+            var height = width / BannerAspect;
+            var top = neon.min.y - BannerNeonGap;
+            // Permukaan dinding belakang = sisi belakang papan (menempel dinding), banner sedikit di depannya.
+            var wallZ = board.max.z;
+            var pivot = new GameObject("Banner_Motto").transform;
+            pivot.SetParent(root, false);
+            pivot.position = new Vector3(board.center.x, top, wallZ - BannerWallOffset);
+            pivot.rotation = Quaternion.identity;
+
+            var quad = GameObject.CreatePrimitive(PrimitiveType.Quad);
+            quad.name = "Quad";
+            Object.DestroyImmediate(quad.GetComponent<Collider>());
+            quad.transform.SetParent(pivot, false);
+            quad.transform.localPosition = new Vector3(0, -height / 2f, 0);
+            quad.transform.localScale = new Vector3(width, height, 1);
+            var r = quad.GetComponent<MeshRenderer>();
+            r.sharedMaterial = BannerMaterial(tex);
+            r.shadowCastingMode = ShadowCastingMode.Off;
+            r.receiveShadows = false;
+
+            room.banner = pivot.gameObject.AddComponent<BannerSway>();
+            if (top - height < board.max.y)
+                Debug.LogWarning($"[CoachXuphir] Banner_Motto ({top - height:0.00}–{top:0.00} m) menimpa papan map (atas {board.max.y:0.00} m).");
+        }
+
+        public const string BannerMaterialName = "BannerMotto";
+
+        private static Material BannerMaterial(Texture2D tex)
+        {
+            CoachModelSetup.EnsureFolder(MaterialsDir);
+            var path = $"{MaterialsDir}/{BannerMaterialName}.mat";
+            var shader = Shader.Find("Universal Render Pipeline/Unlit");
+            var mat = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (mat == null)
+            {
+                mat = new Material(shader) { name = BannerMaterialName };
+                AssetDatabase.CreateAsset(mat, path);
+            }
+            else if (mat.shader != shader) mat.shader = shader;
+            mat.SetTexture("_BaseMap", tex);
+            mat.SetColor("_BaseColor", Color.white);
+            // Opaque + Alpha Clipping: tidak ada urutan render transparan.
+            mat.SetFloat("_Surface", 0f);
+            mat.SetFloat("_Blend", 0f);
+            mat.SetFloat("_AlphaClip", 1f);
+            mat.SetFloat("_Cutoff", 0.5f);
+            mat.SetFloat("_SrcBlend", 1f);
+            mat.SetFloat("_DstBlend", 0f);
+            mat.SetFloat("_ZWrite", 1f);
+            mat.SetFloat("_Cull", 2f);
+            mat.EnableKeyword("_ALPHATEST_ON");
+            mat.DisableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            mat.SetOverrideTag("RenderType", "TransparentCutout");
+            mat.renderQueue = (int)RenderQueue.AlphaTest;
+            EditorUtility.SetDirty(mat);
+            return mat;
+        }
+
         private static void BuildColliders(Transform inst, RoomView room)
         {
             var list = new List<Collider>();

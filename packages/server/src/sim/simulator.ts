@@ -65,11 +65,27 @@ export class Simulator {
     const teams = this.game.gc.teams;
     if (r < 0.15) return FILLER[Math.floor(this.rng() * FILLER.length)];
     if (r < 0.25) return `${this.rng() < 0.5 ? 'scout' : 'all'} dong coach`;
-    if (r < 0.35) return `pengen masuk ${teams[Math.floor(this.rng() * teams.length)].keyword}`;
+    if (r < 0.35) return `pengen masuk ${this.teamWord(teams[Math.floor(this.rng() * teams.length)])}`;
     const kw = this.game.gc.keywords.roles[ROLES[Math.floor(this.rng() * ROLES.length)]];
     const word = kw[Math.floor(this.rng() * kw.length)];
-    if (r < 0.5) return `${word} ${teams[Math.floor(this.rng() * teams.length)].keyword}`;
+    if (r < 0.5) return `${word} ${this.teamWord(teams[Math.floor(this.rng() * teams.length)])}`;
     return this.rng() < 0.5 ? word.toUpperCase() : `aku ${word} coach`;
+  }
+
+  /**
+   * Nama tim seperti yang diketik penonton: keyword parodi atau alias, dengan huruf besar/kecil acak;
+   * alias panjang kadang dipisah spasi ("alter ego").
+   */
+  private teamWord(t: { keyword: string; aliases: string[] }): string {
+    const pick = this.rng();
+    if (pick < 0.4 || t.aliases.length === 0) return t.keyword;
+    let w = t.aliases[Math.floor(this.rng() * t.aliases.length)];
+    if (w.length >= 6 && this.rng() < 0.4) {
+      const cut = 2 + Math.floor(this.rng() * (w.length - 3));
+      w = `${w.slice(0, cut)} ${w.slice(cut)}`;
+    }
+    const c = this.rng();
+    return c < 0.33 ? w.toUpperCase() : c < 0.5 ? w[0].toUpperCase() + w.slice(1) : w;
   }
 
   /** Mode badai: `rate` komentar keyword per detik (uji beban). 0 = berhenti. */

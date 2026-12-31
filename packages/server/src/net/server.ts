@@ -106,7 +106,8 @@ export function createServer(game: Game, sim: Simulator, opts: ServerOptions): P
       events: EVENT_IDS.map((e) => ({ id: e, label: EVENT_LABELS[e] })),
       turn: { durationMs: cfg.turn.durationMs, introAtMs: cfg.turn.introAtMs, revealAtMs: cfg.turn.revealAtMs, resultAtMs: cfg.turn.resultAtMs, doneTimeoutMs: cfg.turn.doneTimeoutMs },
       assetsBase: '/media/',
-      lines: game.gc.lines.map((l) => ({ id: l.id, category: l.category, text: l.text, audio: l.audio })),
+      room: { bannerSway: cfg.room.bannerSway },
+      lines: game.displayLines(),
     };
   });
   route('POST', '/api/session/start', () => ({ sessionId: guard(() => game.startSession()) }));
@@ -140,6 +141,7 @@ export function createServer(game: Game, sim: Simulator, opts: ServerOptions): P
   });
   route('POST', '/api/events/:name/end', (_, p) => (game.endEvent(p.name as EventId), { ok: true }));
   route('POST', '/api/config', (b) => guard(() => game.updateSettings(b)));
+  route('POST', '/api/lines/reload', () => guard(() => game.reloadLines()));
   route('POST', '/api/sim/comment', (b) => {
     const text = str(b.text);
     if (!text) throw new HttpError(400, 'text wajib diisi');

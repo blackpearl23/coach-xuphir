@@ -32,7 +32,7 @@
           "role": "jungle",
           "requestedRole": "jungle",
           "lane": 0,
-          "introLineId": "intro.jungle.14"
+          "introLineId": "intro.jungle.23"
         }
       ]
     },
@@ -62,7 +62,7 @@
           "boosted": false,
           "giftBoost": 0,
           "eventBoost": 0,
-          "statLineId": "stat.low.makro.04"
+          "statLineId": "stat.low.makro.08"
         }
       ]
     },
@@ -79,9 +79,9 @@
           "text": "Poke nih dasar Dark System",
           "targetTeam": "epos",
           "targetRejected": true,
-          "reactLineId": "react.darksystem.05",
+          "reactLineId": "react.darksystem.07",
           "teamLineId": null,
-          "rejectLineId": "team.epos.reject.03",
+          "rejectLineId": "team.epos.reject.06",
           "rivalLineId": null
         }
       ]
@@ -94,7 +94,7 @@
     },
     {
       "type": "coach.say",
-      "lineId": "gift.small.01",
+      "lineId": "gift.small.02",
       "reason": "gift"
     },
     {
@@ -111,12 +111,12 @@
       "type": "event.start",
       "name": "happyhour",
       "durationMs": 180000,
-      "lineId": "event.happyhour.start.02"
+      "lineId": "event.happyhour.start.04"
     },
     {
       "type": "event.end",
       "name": "double",
-      "lineId": "event.double.end.02"
+      "lineId": "event.double.end.04"
     },
     {
       "type": "legend.add",
@@ -139,6 +139,29 @@
         "createdAt": 1767226436200,
         "id": 1
       }
+    },
+    {
+      "type": "lines.update",
+      "lines": [
+        {
+          "id": "intro.jungle.01",
+          "category": "intro.jungle",
+          "text": "Jungler ya? Semoga bukan tipe yang farming sampai menit dua belas terus nanya kok kalah.",
+          "audio": "audio/intro_jungle_01.wav"
+        },
+        {
+          "id": "intro.jungle.02",
+          "category": "intro.jungle",
+          "text": "Jungler lagi jungler lagi. Posisi paling sibuk, paling sering disalahin kalau lord diambil musuh.",
+          "audio": "audio/intro_jungle_02.wav"
+        },
+        {
+          "id": "intro.jungle.03",
+          "category": "intro.jungle",
+          "text": "Oke jungler. Aku cuma mau tahu satu hal: kamu jago ambil buff musuh atau ambil semua minion temanmu?",
+          "audio": "audio/intro_jungle_03.wav"
+        }
+      ]
     },
     {
       "type": "session.end",
@@ -182,18 +205,18 @@
       "type": "event.start",
       "name": "double",
       "durationMs": 120000,
-      "lineId": "event.double.start.02"
+      "lineId": "event.double.start.04"
     },
     {
       "type": "event.start",
       "name": "musimbaru",
       "durationMs": null,
-      "lineId": "event.musimbaru.start.01"
+      "lineId": "event.musimbaru.start.02"
     },
     {
       "type": "event.end",
       "name": "happyhour",
-      "lineId": "event.happyhour.end.02"
+      "lineId": "event.happyhour.end.03"
     },
     {
       "type": "turn.start",
@@ -208,7 +231,7 @@
           "role": "exp",
           "requestedRole": "exp",
           "lane": 0,
-          "introLineId": "intro.exp.06"
+          "introLineId": "intro.exp.10"
         },
         {
           "slot": 1,
@@ -217,7 +240,7 @@
           "role": "roam",
           "requestedRole": "roam",
           "lane": 0,
-          "introLineId": "intro.roam.05"
+          "introLineId": "intro.roam.08"
         }
       ]
     },
@@ -247,7 +270,7 @@
           "boosted": false,
           "giftBoost": 0,
           "eventBoost": 0,
-          "statLineId": "stat.high.makro.02"
+          "statLineId": "stat.high.makro.09"
         }
       ]
     },
@@ -268,8 +291,8 @@
           "text": "BIDDING WAR! ONIK menang",
           "targetTeam": null,
           "targetRejected": false,
-          "reactLineId": "react.legend.13",
-          "teamLineId": "team.onik.01",
+          "reactLineId": "react.legend.01",
+          "teamLineId": "team.onik.07",
           "rejectLineId": null,
           "rivalLineId": null
         }
@@ -277,13 +300,18 @@
     },
     {
       "type": "coach.say",
-      "lineId": "idle.03",
+      "lineId": "idle.05",
       "reason": "idle"
     },
     {
       "type": "coach.say",
-      "lineId": "limit.04",
+      "lineId": "limit.12",
       "reason": "limit"
+    },
+    {
+      "type": "coach.say",
+      "lineId": "event.musimbaru.end.02",
+      "reason": "season"
     }
   ]
 }

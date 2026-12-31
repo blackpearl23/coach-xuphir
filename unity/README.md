@@ -346,6 +346,7 @@ Sumber: `Assets/Environment/scout_room.glb` (1 voxel = 5 cm; lihat `BACA-DULU.tx
 | Cahaya | Point Light hangat di `Light_Desk`, Spot Light di `Spotlight_01..04` ke kolom bingkai, `Light_Ceiling` biru redup, Volume Bloom. Ruangan dibuat terang seolah ada jendela besar di belakang kamera: directional light hangat (intensitas 1,5, arah `sunEuler` (32,−12,0) menuju Draft Board) plus ambient terang netral (0,62/0,62/0,66), keduanya diatur di `ScoutRoomFx` dan diterapkan `LightingRig.UseRoom`. Ngamuk/Happy Hour mewarnai keduanya sebesar `moodTint` 0,55. Semua realtime tanpa bake; lampu meja dan matahari berbayang lembut. |
 | Draft Board | `Plaque_01..09`; tim → plakat dari field `plaque` di `config/teams.json` (bila dobel/kosong: plakat bebas pertama). Tim draft → plakat menyala + `Bulb` berkedip 2 detik. Quad logo di `LogoAnchor` (muncul bila `logo` tim diisi). |
 | Wall of Legend | `Frame_01..12 > Picture`. Legend baru → bingkai kosong berikutnya diisi render kartu lengkap dengan potret avatar (`LegendCardRenderer`, 512×768, Bilinear), disimpan ke `<persistentDataPath>/WallOfLegend/` (PNG + `index.txt`), dimuat lagi setelah restart. Penuh → bingkai tertua diganti. Contoh foto Frame_01/Frame_08 dikosongkan saat start. |
+| Papan map + banner | Papan map/strategi = node `Whiteboard` (dinding belakang kiri). Diturunkan 0,35 m (7 voxel) sebagai override di prefab (glb tidak diubah); `TrophyShelf` + `Trophy` ikut turun 0,40 m supaya trofi tidak menyentuh papan. `Banner_Motto` (pivot di rantai, Quad anak 1,30 × 0,44 m, rasio 2262:763) tergantung 2 cm di bawah `Neon_Back`, 1 cm di depan dinding, ±0,24 m di atas papan. Material `Generated/Materials/BannerMotto.mat`: URP Unlit, opaque + Alpha Clipping 0,5 (bukan Transparent), warna putih = gambar tampil 100% tanpa terpengaruh lampu (Unlit tidak punya slot emissive; boost HDR di atas 1 memicu Bloom dan membuat teks kabur). Tekstur `Assets/Art/Room/*.png` diatur otomatis oleh `RoomArtImportRules` (Default, Alpha Is Transparency, Max 2048, Compressed HQ, Bilinear, Mip Maps, Clamp). Ayunan `BannerSway` Z ±0,5° periode 4 dtk, nyala/mati lewat `room.bannerSway` di `config/config.yaml` (dikirim server di bootstrap). |
 | Event | Coach Ngamuk: `Siren_CoachNgamuk` aktif berkedip + neon merah. Happy Hour: `DiscoBall_HappyHour` berputar + neon emas + confetti. Selesai → normal. Sirene/disco nonaktif saat start. |
 
 Penyimpangan dari spesifikasi (disengaja):
@@ -361,6 +362,15 @@ Penyimpangan dari spesifikasi (disengaja):
 **Scene `CoachTest`** punya panel **Ruangan** (tombol "Panel" diklik 2×): tombol tiap shot, buka/tutup pintu,
 Normal/Ngamuk/Happy Hour, "Draft tim acak", "Isi Wall of Legend" (folder simpan terpisah `WallOfLegend-CoachTest`),
 "Kosongkan Wall", dan giliran 1 pemain / Double Scout di ruangan asli.
+
+**Screenshot Game view dengan HUD** (1080×1920, Wide/Coach/Card, tersambung ke server/simulasi; dilewati bila
+`XUPHIR_SHOT_DIR` kosong):
+
+```bash
+XUPHIR_SHOT_DIR=D:/shots XUPHIR_SHOT_NAME=sesudah XUPHIR_SHOT_WAIT=20 "C:/Program Files/Unity/Hub/Editor/6000.7.1f1/Editor/Unity.exe" -batchmode -projectPath unity -runTests -testPlatform PlayMode -testFilter GameViewShots -testResults shots.xml -gameServer http://127.0.0.1:7498
+```
+
+Hasil: `sesudah_wide.png`, `sesudah_coach.png`, `sesudah_card.png`.
 
 **Lembar shot**: menu **Coach Xuphir → Ruangan → Render Lembar Shot** menyimpan `Temp/RoomShotSheet/room_shots.png`
 (5 shot + Ngamuk + Happy Hour).

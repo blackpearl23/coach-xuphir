@@ -65,6 +65,10 @@ export const configSchema = z.object({
   audio: z
     .object({ voiceVolume: z.number().min(0).max(1), sfxVolume: z.number().min(0).max(1), musicVolume: z.number().min(0).max(1) })
     .default({ voiceVolume: 1, sfxVolume: 1, musicVolume: 1 }),
+  /** Tampilan ruangan di Unity (dikirim lewat /api/display/bootstrap, tidak memengaruhi logika game). */
+  room: z.object({ bannerSway: z.boolean().default(true) }).default({ bannerSway: true }),
+  /** Saklar darurat alias tim di parser komentar (nilai awal; bisa diubah dari Operator Panel). */
+  aliases: z.object({ enabled: z.boolean().default(true) }).default({ enabled: true }),
   events: z.object({
     happyhour: z.object({ durationMs: z.number().int().positive(), eventBoost: z.number().min(0).max(0.2) }),
     ngamuk: z.object({ durationMs: z.number().int().positive() }),
@@ -76,6 +80,11 @@ export const configSchema = z.object({
     allowSpicy: z.boolean(),
     limitTauntChance: z.number().min(0).max(1),
     limitTauntPerUserMs: z.number().int().nonnegative(),
+    /**
+     * Kalimat khusus Mode Orang Dalam: id → kategori tujuan. Kalimat ini dikeluarkan dari kategori aslinya di
+     * lines.json (tidak pernah dipilih di pool biasa) dan hanya dipilih lewat kategori tujuan. Teksnya tidak diubah.
+     */
+    orangDalamOnly: z.record(z.string(), z.string()).default({}),
   }),
   legend: z.object({ wallSize: z.number().int().positive() }),
   moderation: z.object({ badwordsFile: z.string(), maskChar: z.string().length(1) }),
@@ -98,6 +107,11 @@ export const teamSchema = z.object({
   id: z.string().regex(/^[a-z0-9]+$/),
   name: z.string(),
   keyword: z.string().regex(/^[\p{L}\p{N}]+$/u),
+  /**
+   * Alias yang juga dibaca dari komentar (singkatan/nama panjang). Hanya untuk input: yang tampil ke penonton
+   * selalu `name`. Satu kata tanpa spasi; varian berspasi ("alter ego") dicocokkan otomatis oleh parser.
+   */
+  aliases: z.array(z.string().regex(/^[\p{L}\p{N}]+$/u)).default([]),
   identity: z.string(),
   color: z.string(),
   logo: z.string().nullable(),
@@ -161,4 +175,6 @@ export interface GameConfig {
   warnings: string[];
   rootDir: string;
   configDir: string;
+  /** File audio kalimat dicek saat load (false di test). Tombol "Reload kalimat" mengikuti nilai ini. */
+  audioChecked: boolean;
 }

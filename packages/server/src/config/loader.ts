@@ -7,12 +7,12 @@ import {
   configSchema,
   giftsSchema,
   keywordsSchema,
-  linesSchema,
   teamsFileSchema,
   type Config,
   type GameConfig,
   type Line,
 } from './schema.js';
+import { checkLines, checkWarnings, type LinesCheck } from '../dialog/check.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 export const ROOT_DIR = path.resolve(here, '../../../..');
@@ -21,7 +21,17 @@ export const DEFAULT_CONFIG_DIR = path.join(ROOT_DIR, 'config');
 export class ConfigError extends Error {}
 
 function readJson(file: string): unknown {
-  return JSON.parse(fs.readFileSync(file, 'utf8'));
+  let text: string;
+  try {
+    text = fs.readFileSync(file, 'utf8');
+  } catch (err) {
+    throw new ConfigError(`${path.basename(file)} tidak bisa dibaca: ${(err as Error).message}`);
+  }
+  try {
+    return JSON.parse(text);
+  } catch (err) {
+    throw new ConfigError(`${path.basename(file)} bukan JSON yang valid: ${(err as Error).message}`);
+  }
 }
 
 function parse<T>(schema: { safeParse(v: unknown): { success: true; data: T } | { success: false; error: { issues: { path: (string | number)[]; message: string }[] } } }, value: unknown, file: string): T {
@@ -77,19 +87,14 @@ export function validateLines(lines: Line[], teamIds: string[], audioDir: string
     if (n < 4) warnings.push(`lines.json: event "${e}" berisi ${n} kalimat (start+end), minimal PRD 4`);
   }
   if (audioDir) {
-    const missing = lines.filter((l) => !fs.existsSync(path.join(audioDir, l.audio)));
-    if (missing.length) {
-      warnings.push(
-        `lines.json: ${missing.length} file audio tidak ditemukan (contoh: ${missing.slice(0, 3).map((l) => l.audio).join(', ')})`,
-      );
-    }
+    // File audio hilang/rusak dilaporkan oleh checkLines (dialog/check.ts).
     const nonOgg = lines.filter((l) => !l.audio.endsWith('.ogg')).length;
     if (nonOgg) warnings.push(`lines.json: ${nonOgg} audio bukan .ogg (PRD: .ogg 48 kHz)`);
   }
   return warnings;
 }
 
-function semanticChecks(cfg: Config, gc: Omit<GameConfig, 'warnings'>): void {
+function semanticChecks(cfg: Config, gc: Omit<GameConfig, 'warnings' | 'audioChecked'>): void {
   const sum = cfg.card.tiers.reduce((a, t) => a + t.chance, 0);
   if (Math.abs(sum - 1) > 1e-9) throw new ConfigError(`config.yaml: total peluang tier = ${sum}, harus 1`);
   cfg.card.tiers.forEach((t, i) => {
@@ -123,8 +128,30 @@ function semanticChecks(cfg: Config, gc: Omit<GameConfig, 'warnings'>): void {
   for (const r of ROLES) gc.keywords.roles[r].forEach((k) => claim(k, `role ${r}`));
   gc.keywords.scout.forEach((k) => claim(k, 'scout'));
   gc.teams.forEach((t) => claim(t.keyword, `tim ${t.id}`));
+  gc.teams.forEach((t) => t.aliases.forEach((a) => claim(a, `alias tim ${t.id}`)));
 
   if (gc.gifts.bigMinCoins <= gc.gifts.smallMinCoins) throw new ConfigError('gifts.json: bigMinCoins harus > smallMinCoins');
+}
+
+/**
+ * Baca dan cek lines.json (dipakai saat start dan tombol "Reload kalimat"). Entri rusak dibuang, audio hilang/rusak
+ * hanya jadi warning. Melempar ConfigError hanya bila file tidak bisa dibaca sebagai JSON.
+ */
+export function loadLines(
+  configDir: string,
+  config: Config,
+  teamIds: string[],
+  checkAudio = true,
+): { lines: Line[]; check: LinesCheck; warnings: string[] } {
+  const rootDir = path.dirname(configDir);
+  const audioDir = checkAudio ? path.resolve(rootDir, config.server.audioBase) : null;
+  const check = checkLines(readJson(path.join(configDir, 'lines.json')), {
+    teamIds,
+    audioDir,
+    orangDalamOnly: config.dialog.orangDalamOnly,
+  });
+  const warnings = [...checkWarnings(check), ...validateLines(check.lines, teamIds, audioDir)];
+  return { lines: check.lines, check, warnings };
 }
 
 export interface LoadOptions {
@@ -156,7 +183,8 @@ export function loadConfig(opts: LoadOptions = {}): GameConfig {
   const teams = parse(teamsFileSchema, readJson(file('teams.json')), 'teams.json').teams;
   const gifts = parse(giftsSchema, readJson(file('gifts.json')), 'gifts.json');
   const keywords = parse(keywordsSchema, readJson(file('keywords.json')), 'keywords.json');
-  const lines = parse(linesSchema, readJson(file('lines.json')), 'lines.json');
+  const linesFile = loadLines(configDir, config, teams.map((t) => t.id), opts.checkAudio !== false);
+  const lines = linesFile.lines;
 
   const bwPath = path.resolve(configDir, config.moderation.badwordsFile);
   const badwords = fs.existsSync(bwPath)
@@ -169,8 +197,7 @@ export function loadConfig(opts: LoadOptions = {}): GameConfig {
 
   const base = { config, teams, gifts, keywords, lines, badwords, rootDir, configDir };
   semanticChecks(config, base);
-  const audioDir = opts.checkAudio === false ? null : path.resolve(rootDir, config.server.audioBase);
-  const warnings = validateLines(lines, teams.map((t) => t.id), audioDir);
+  const warnings = linesFile.warnings;
   if (config.gift.giftBoostEnabled) warnings.push('giftBoostEnabled = true: pastikan aturan LIVE TikTok sudah dicek');
-  return { ...base, warnings };
+  return { ...base, warnings, audioChecked: opts.checkAudio !== false };
 }

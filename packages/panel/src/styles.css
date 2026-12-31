@@ -204,3 +204,14 @@ details summary { cursor: pointer; color: var(--muted); font-size: 12px; }
 .volume input { accent-color: var(--accent); }
 .volume output { text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); }
 h3.sub { font-size: 13px; color: var(--muted); margin: 14px 0 8px; font-weight: 600; }
+
+/* Daftar alias tim (read-only) */
+table.aliases { width: 100%; border-collapse: collapse; margin: 4px 0 12px; font-size: 13px; }
+table.aliases th { text-align: left; font-weight: 600; padding: 4px 8px 4px 0; width: 7.5em; vertical-align: top; }
+table.aliases td { padding: 4px 0; border-bottom: 1px solid var(--line); }
+table.aliases tr.muted td code:not(:first-child) { opacity: 0.4; text-decoration: line-through; }
+table.aliases code {
+  display: inline-block; margin: 0 4px 4px 0; padding: 1px 6px; border-radius: 4px;
+  background: var(--panel-2); color: var(--text); font-size: 12px;
+}
+table.aliases code:first-child { color: var(--accent); }

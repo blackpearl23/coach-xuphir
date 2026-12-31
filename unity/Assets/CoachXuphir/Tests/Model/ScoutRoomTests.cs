@@ -80,6 +80,104 @@ namespace CoachXuphir.Tests
             Assert.IsNotNull(whiteboard.GetTexture("_BaseMap"), "WhiteboardTex memakai tekstur glb");
         }
 
+        private static Bounds BoundsOf(Transform t)
+        {
+            var rs = t.GetComponentsInChildren<Renderer>();
+            var b = rs[0].bounds;
+            foreach (var r in rs) b.Encapsulate(r.bounds);
+            return b;
+        }
+
+        [Test]
+        public void Papan_map_dan_rak_trofi_turun_tanpa_saling_tembus()
+        {
+            var board = BoundsOf(Node("Whiteboard"));
+            // glb: papan 1,61–2,65 m; turun 0,35 m.
+            Assert.AreEqual(1.61f - ScoutRoomSetup.WhiteboardDrop, board.min.y, 0.02f, "tepi bawah papan");
+            Assert.AreEqual(2.65f - ScoutRoomSetup.WhiteboardDrop, board.max.y, 0.02f, "tepi atas papan");
+            var shelfNode = Node("TrophyShelf");
+            var own = shelfNode.GetComponent<Renderer>();
+            var shelf = own != null ? own.bounds : BoundsOf(shelfNode);
+            var trophy = BoundsOf(Node("Trophy"));
+            Assert.AreEqual(1.40f - ScoutRoomSetup.TrophyShelfDrop, shelf.max.y, 0.06f, "rak trofi ikut turun");
+            Assert.Less(trophy.max.y, board.min.y - 0.01f, "ujung piala di bawah papan");
+            Assert.Greater(shelf.min.y, 0.5f, "rak tetap di dinding, jauh di atas lantai");
+            // Tidak ada benda padat lain (meja, kursi, kabinet, DraftBoard) yang beririsan dengan papan, rak, atau piala.
+            foreach (var name in new[] { "Desk", "CoachChair", "PlayerChair", "PlayerChair2", "DraftBoard", "Cabinet" })
+            {
+                var other = BoundsOf(Node(name));
+                foreach (var (label, b) in new[] { ("papan", board), ("rak", shelf), ("piala", trophy) })
+                    Assert.IsFalse(b.Intersects(other), $"{label} menembus {name}");
+            }
+        }
+
+        [Test]
+        public void DraftBoard_tidak_berubah()
+        {
+            // Transform DraftBoard sama persis dengan node di scout_room.glb.
+            var model = AssetDatabase.LoadAssetAtPath<GameObject>(ScoutRoomSetup.ModelPath);
+            var src = ScoutRoomSetup.Find(model.transform, "DraftBoard");
+            var db = Node("DraftBoard");
+            Assert.AreEqual(src.localPosition, db.localPosition, "posisi DraftBoard");
+            Assert.AreEqual(src.localRotation, db.localRotation, "rotasi DraftBoard");
+            Assert.AreEqual(src.localScale, db.localScale, "skala DraftBoard");
+        }
+
+        [Test]
+        public void Banner_motto_di_atas_papan_rasio_gambar_di_bawah_neon()
+        {
+            Assert.IsNotNull(room.banner, "RoomView.banner");
+            var banner = room.banner.transform;
+            Assert.AreEqual("Banner_Motto", banner.name);
+            var quad = banner.GetComponentInChildren<MeshRenderer>();
+            Assert.IsNotNull(quad);
+            var b = quad.bounds;
+            var board = BoundsOf(Node("Whiteboard"));
+            var neon = BoundsOf(Node("Neon_Back"));
+            Assert.AreEqual(board.size.x, b.size.x, 0.01f, "lebar = lebar papan");
+            Assert.AreEqual(2262f / 763f, b.size.x / b.size.y, 0.01f, "rasio 2262:763, tidak gepeng");
+            Assert.AreEqual(board.center.x, b.center.x, 0.01f, "tepat di atas papan");
+            Assert.Less(b.max.y, neon.min.y, "tidak menembus neon");
+            Assert.AreEqual(neon.min.y - ScoutRoomSetup.BannerNeonGap, b.max.y, 0.005f, "rantai tergantung tepat di bawah neon");
+            Assert.Greater(b.min.y, board.max.y, "tidak menimpa papan");
+            // Menempel dinding belakang (sisi belakang papan), 1 cm di depannya.
+            Assert.AreEqual(board.max.z - ScoutRoomSetup.BannerWallOffset, b.center.z, 0.002f, "0,01 m di depan dinding");
+            Assert.IsNull(quad.GetComponent<Collider>(), "banner tidak menghalangi jalur");
+            // Ayunan ±0,5° berporos di atas: sudut tetap di bawah neon dan tidak keluar dari bidang dinding.
+            var reach = b.size.x / 2f * Mathf.Sin(0.5f * Mathf.Deg2Rad);
+            Assert.Less(b.max.y + reach, neon.min.y, "ayunan tidak menyentuh neon");
+            Assert.AreEqual(0.5f, room.banner.amplitude, 1e-4);
+            Assert.AreEqual(4f, room.banner.period, 1e-4);
+        }
+
+        [Test]
+        public void Material_BannerMotto_unlit_alpha_clip_bukan_transparan()
+        {
+            var mat = room.banner.GetComponentInChildren<MeshRenderer>().sharedMaterial;
+            Assert.AreEqual(ScoutRoomSetup.BannerMaterialName, mat.name);
+            Assert.AreEqual("Universal Render Pipeline/Unlit", mat.shader.name);
+            Assert.AreEqual(1f, mat.GetFloat("_AlphaClip"));
+            Assert.AreEqual(0.5f, mat.GetFloat("_Cutoff"), 1e-4);
+            Assert.AreEqual(0f, mat.GetFloat("_Surface"), "Opaque, bukan Transparent");
+            Assert.IsTrue(mat.IsKeywordEnabled("_ALPHATEST_ON"));
+            Assert.AreEqual((int)UnityEngine.Rendering.RenderQueue.AlphaTest, mat.renderQueue);
+            Assert.AreEqual(AssetDatabase.LoadAssetAtPath<Texture2D>(ScoutRoomSetup.BannerTexturePath), mat.GetTexture("_BaseMap"));
+        }
+
+        [Test]
+        public void Tekstur_banner_diimport_sesuai_setelan()
+        {
+            var t = (TextureImporter)AssetImporter.GetAtPath(ScoutRoomSetup.BannerTexturePath);
+            Assert.IsNotNull(t, ScoutRoomSetup.BannerTexturePath);
+            Assert.AreEqual(TextureImporterType.Default, t.textureType);
+            Assert.IsTrue(t.alphaIsTransparency);
+            Assert.AreEqual(2048, t.maxTextureSize);
+            Assert.AreEqual(TextureImporterCompression.CompressedHQ, t.textureCompression);
+            Assert.AreEqual(FilterMode.Bilinear, t.filterMode);
+            Assert.IsTrue(t.mipmapEnabled);
+            Assert.AreEqual(TextureWrapMode.Clamp, t.wrapMode);
+        }
+
         [Test]
         public void Skala_voxel_5_cm_dan_marker_di_tempatnya()
         {

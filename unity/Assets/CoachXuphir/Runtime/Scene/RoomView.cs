@@ -16,6 +16,8 @@ namespace CoachXuphir
         [Header("Pintu")]
         [Tooltip("Engsel pintu (diputar pada sumbu Y).")]
         public Transform doorPivot;
+        [Tooltip("Banner motto di atas papan map (Banner_Motto); ayunan halus dimatikan lewat config.yaml room.bannerSway.")]
+        public BannerSway banner;
         public float doorOpenAngle = -105f;
         [Tooltip("Lampu lorong: sedikit lebih terang saat pintu terbuka (opsional).")]
         public Light hallwayLight;

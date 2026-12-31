@@ -1,0 +1,110 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1001 &8297981379330234863
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 148633131195117610, guid: 6ac5e7bc293128844a76ba72ffb14af5, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 148633131195117610, guid: 6ac5e7bc293128844a76ba72ffb14af5, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 148633131195117610, guid: 6ac5e7bc293128844a76ba72ffb14af5, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 148633131195117610, guid: 6ac5e7bc293128844a76ba72ffb14af5, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 148633131195117610, guid: 6ac5e7bc293128844a76ba72ffb14af5, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 148633131195117610, guid: 6ac5e7bc293128844a76ba72ffb14af5, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 148633131195117610, guid: 6ac5e7bc293128844a76ba72ffb14af5, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 148633131195117610, guid: 6ac5e7bc293128844a76ba72ffb14af5, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 148633131195117610, guid: 6ac5e7bc293128844a76ba72ffb14af5, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 148633131195117610, guid: 6ac5e7bc293128844a76ba72ffb14af5, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4304296840550511301, guid: 6ac5e7bc293128844a76ba72ffb14af5, type: 3}
+      propertyPath: m_Name
+      value: Avatar_Sarjana2
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 4304296840550511301, guid: 6ac5e7bc293128844a76ba72ffb14af5, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2966997859083127134}
+  m_SourcePrefab: {fileID: 100100000, guid: 6ac5e7bc293128844a76ba72ffb14af5, type: 3}
+--- !u!4 &2357368879043096633 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 6025627842487019990, guid: 6ac5e7bc293128844a76ba72ffb14af5, type: 3}
+  m_PrefabInstance: {fileID: 8297981379330234863}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &5229722819986828074 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 4304296840550511301, guid: 6ac5e7bc293128844a76ba72ffb14af5, type: 3}
+  m_PrefabInstance: {fileID: 8297981379330234863}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &2966997859083127134
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5229722819986828074}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9daf937563eb41348b28304ad47b7d2a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CoachXuphir.Runtime::CoachXuphir.Promo.PropAttach
+  head: {fileID: 2357368879043096633}
+  handR: {fileID: 6909533446530072399}
+  armUpperR: {fileID: 6487262869517327298}
+  togaPrefab: {fileID: -4683310174790776080, guid: e6792b83cc068494ab0ff25383083124, type: 3}
+  ijazahPrefab: {fileID: -1023400402719392653, guid: 9fcae843d45fbb94ab2489fd542ea70f, type: 3}
+  amplopPrefab: {fileID: -630864934575139729, guid: 3890ff7efeabd9e448119f2eab48ea1a, type: 3}
+  hat: 1
+  togaPosition: {x: 0, y: 0.5, z: 0}
+  togaEuler: {x: 0, y: 0, z: 0}
+  tasselSwing: 12
+  hand: 0
+  handPosition: {x: 0, y: -0.25, z: 0.09}
+  handEuler: {x: 0, y: 0, z: 0}
+  amplopEuler: {x: 0, y: 0, z: 0}
+  openAngle: -150
+  openSeconds: 0.4
+--- !u!4 &6487262869517327298 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 2967653544458551853, guid: 6ac5e7bc293128844a76ba72ffb14af5, type: 3}
+  m_PrefabInstance: {fileID: 8297981379330234863}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &6909533446530072399 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 3227886958354245280, guid: 6ac5e7bc293128844a76ba72ffb14af5, type: 3}
+  m_PrefabInstance: {fileID: 8297981379330234863}
+  m_PrefabAsset: {fileID: 0}
